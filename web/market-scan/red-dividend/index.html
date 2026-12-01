@@ -88,9 +88,25 @@ const LV = {
   strong_reduce:['强减仓','#059669',{bg:'rgba(5,150,105,.1)',bd:'rgba(5,150,105,.3)'}],
   reduce:['减仓','#10b981',{bg:'rgba(16,185,129,.08)',bd:'rgba(16,185,129,.25)'}],
   caution:['谨慎','#f59e0b',{bg:'rgba(245,158,11,.08)',bd:'rgba(245,158,11,.25)'}],
+  neutral:['中性','#8b8b90',{bg:'rgba(139,139,144,.06)',bd:'rgba(139,139,144,.2)'}],
   hold:['观望','#8b8b90',{bg:'rgba(139,139,144,.06)',bd:'rgba(139,139,144,.2)'}]
 };
 
+
+// advice 字段兼容：部分接口返回字符串，部分返回对象（含 label/reasons）
+function advText(it) {
+  if (!it) return '—';
+  const a = it.advice;
+  if (a == null) return it.advice_label || '—';
+  if (typeof a === 'string') return a;
+  return a.label || it.advice_label || '—';
+}
+function advReasons(it) {
+  const a = it && it.advice;
+  if (a && typeof a === 'object' && Array.isArray(a.reasons) && a.reasons.length) return a.reasons;
+  if (it && Array.isArray(it.advice_reasons) && it.advice_reasons.length) return it.advice_reasons;
+  return null;
+}
 
 // 指数投资 tab 切换
 function switchIvTab(tab) {
@@ -144,7 +160,7 @@ async function load() {
       redHtml += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../dividend-advice-detail.html?code=' + x.code + '&date=' + date + '\')">';
       redHtml += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
       redHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
-      redHtml += '<div class="tx">' + x.advice + '</div>';
+      redHtml += '<div class="tx">' + advText(x) + '</div>';
       redHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV + '</div>';
       redHtml += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
       redHtml += '</div>';
@@ -162,7 +178,7 @@ async function load() {
     wideHtml += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../dividend-advice-detail.html?code=' + x.code + '&date=' + date + '\')">';
     wideHtml += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
     wideHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
-    wideHtml += '<div class="tx">' + x.advice + '</div>';
+    wideHtml += '<div class="tx">' + advText(x) + '</div>';
     wideHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV + '</div>';
     wideHtml += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
     wideHtml += '</div>';
@@ -207,9 +223,20 @@ async function load() {
         fcfHtml += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../fcf-advice-detail.html?code=' + fx.code + '&date=' + date + '\')">';
         fcfHtml += '<div class="sc-title">' + fx.name + ' <span class="code">' + fx.code + '</span></div>';
         fcfHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
-        fcfHtml += '<div class="tx">' + fx.advice + '</div>';
+        const _fxLv = (LV[fx.advice_level] || LV.hold)[0];
+        const _fxLabel = advText(fx);
+        const _fxAdv = (fx.advice && typeof fx.advice === 'object') ? fx.advice : null;
+        // 等级徽标已显示「中性」，正文不再重复同一词，改显示双维度打分
+        const _fxTx = (_fxLabel.indexOf(_fxLv) === 0 && _fxAdv)
+          ? ('买入分 ' + (_fxAdv.buy_score != null ? _fxAdv.buy_score : '—') +
+             ' / 风险分 ' + (_fxAdv.risk_score != null ? _fxAdv.risk_score : '—'))
+          : _fxLabel;
+        fcfHtml += '<div class="tx">' + _fxTx + '</div>';
         fcfHtml += '<div class="meta">回撤 ' + fx.dd_250 + '% · PE分位 ' + peV + ' · PB分位 ' + pbV + ' · 股息率分位 ' + dyV + '</div>';
-        fcfHtml += '<div class="sig">信号: ' + (fx.signals && fx.signals.length ? fx.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
+        const _fxRs = advReasons(fx);
+        const _fxSig = (fx.signals && fx.signals.length) ? ('信号: ' + fx.signals.map(s => SIG_CN[s] || s).join(' · '))
+          : (_fxRs ? _fxRs[0] : '—');
+        fcfHtml += '<div class="sig">' + _fxSig + '</div>';
         fcfHtml += '</div>';
       });
       fcfHtml += '</div>';
@@ -235,7 +262,7 @@ async function load() {
       coalHtml += '<div class="sector-card" style="background:' + clv[2].bg + ';border-color:' + clv[2].bd + '" onclick="window.open(\'../coal-advice-detail.html?date=' + ca.date + '\')">';
       coalHtml += '<div class="sc-title">' + ca.name + ' <span class="code">' + ca.code + '</span></div>';
       coalHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + clv[1] + '">' + clv[0] + '</span></div>';
-      coalHtml += '<div class="tx">' + ca.advice + '</div>';
+      coalHtml += '<div class="tx">' + advText(ca) + '</div>';
       coalHtml += '<div class="meta">第' + (g.level != null ? g.level : '—') + '档 ' + (g.grid_low != null ? g.grid_low + '~' + g.grid_high : '—') + ' · 250日位置 ' + ca.pos_250 + '% · 回撤 ' + ca.dd_250 + '%</div>';
       coalHtml += '<div class="sig">2018起网格 +' + (g.ret_2018 != null ? g.ret_2018 + '%' : '—') + ' vs 持有 +' + (g.hold_2018 != null ? g.hold_2018 + '%' : '—') + ' · 间距 ' + g.step_pct + '%</div>';
       coalHtml += '</div>';
@@ -266,7 +293,7 @@ async function load() {
         hkHtml += '<span style="font-size:12px;font-weight:600;color:' + chgCls + '">' + (x.chg > 0 ? '+' : '') + x.chg + '%</span>';
         hkHtml += '<span style="font-size:11px;font-weight:600;color:' + lv[1] + ';border:1px solid ' + lv[1] + '66;border-radius:6px;padding:1px 6px">' + lv[0] + '</span>';
         hkHtml += '</div>';
-        hkHtml += '<div class="tx" style="font-size:0.62rem">' + x.advice + '</div>';
+        hkHtml += '<div class="tx" style="font-size:0.62rem">' + advText(x) + '</div>';
         hkHtml += '<div class="meta">' + (x.is_otc ? '场外联接 · 行情为跟踪指数' : '成立来年化 ' + (x.ann > 0 ? '+' : '') + x.ann + '%（价格口径）') + ' · 费率 ' + x.fee + '% · 回撤 ' + (x.dd_250 != null ? x.dd_250 : '—') + '%</div>';
         hkHtml += '<div class="sig" style="color:var(--accent)">📌 跟踪指数：' + (x.index_name || '—') + '</div>';
         hkHtml += '<div class="sig">' + (x.mgr || '') + '</div>';
@@ -345,7 +372,7 @@ ovHtml += '<div class="note">📊 口径说明：① 回撤：全部红利指数
         '<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0">' +
         '<span style="font-family:var(--font-display);font-size:1.5rem;font-weight:400;color:var(--text-primary)">' + t.close + '</span>' +
         '<span style="font-size:11px;font-weight:600;color:' + lv[1] + ';border:1px solid ' + lv[1] + '66;border-radius:6px;padding:1px 6px">' + lv[0] + '</span></div>' +
-        '<div class="tx" style="font-size:0.62rem">' + item.advice + '</div>' +
+        '<div class="tx" style="font-size:0.62rem">' + advText(item) + '</div>' +
         '<div class="meta">20日 ' + pct(t.chg_20, 1) + ' · 60日 ' + pct(t.chg_60, 1) + ' · 位置 ' + (t.pos_250 != null ? t.pos_250 + '%' : '—') + ' · 回撤 ' + (t.dd_250 != null ? t.dd_250 + '%' : '—') + (t.pb != null ? ' · PE ' + t.pe + '(' + t.pe_pct + '%) · PB ' + t.pb + '(<b style="color:' + (t.pb_pct > 80 ? '#ef4444' : '#8b8b90') + '">' + t.pb_pct + '%</b>) · 股息率 ' + t.dyr + '%(' + t.dyr_pct + '%)' : '') + '</div>' +
         '<div class="sig">' + item.note + '</div>' +
         '</div></div>' +

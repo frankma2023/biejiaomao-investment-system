@@ -949,6 +949,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <script>Nav.init({brandIcon:"⬤",brandText:"项目进展",currentPage:"progress"})</script>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-01 · 自由现金流卡片显示 [object Object]：接口字段从字符串换成对象，前端没跟着改</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>现象</b>：<code>market-scan/red-dividend/</code> 的自由现金流 tab 里，国证自由现金流（980092）与中证现金流（932365）两张卡片的建议文本显示 <code>[object Object]</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>根因</b>：<code>/api/market-scan/fcf-advice</code> 的 <code>advice</code> 字段已改成对象（含 <code>label</code> / <code>buy_score</code> / <code>risk_score</code> / <code>reasons</code>），页面仍用 <code>'&lt;div&gt;' + fx.advice + '&lt;/div&gt;'</code> 直接拼接，对象被字符串化就成了 <code>[object Object]</code>。同一卡片没有 <code>signals</code>，信号行也一直是「—」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修法</b>：新增兼容函数 <code>advText()</code>（字符串直出、对象取 <code>label</code>、缺失回退 <code>advice_label</code>）与 <code>advReasons()</code>，六处卡片统一改用它。自由现金流卡片正文改为显示「买入分 / 风险分」（等级徽标已经显示「中性」，不再重复同一词），信号行改显示锚定回撤落在哪一档</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>顺带</b>：<code>LV</code> 配色表补 <code>neutral</code>。原来 <code>neutral</code> 落到 <code>hold</code>，徽标显示「观望」，与接口给出的「中性区」不一致</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：Playwright 遍历 9 个 tab，<code>[object Object]</code> / <code>undefined</code> / <code>NaN</code> 计数均为 0、0 pageerror；两张卡片分别显示「中性 · 买入分 30 / 风险分 0 · 锚定回撤 22.0% 落在 20~30% 档」与「中性 · 买入分 53 / 风险分 0 · 27.4%」</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 262</b>：后端把一个字段从字符串升级成对象时，前端所有 <code>+ x.field +</code> 都会静默变成 <code>[object Object]</code>——不报错、不影响同页其他卡片。字段类型变更要么保留旧字符串字段，要么前端加类型分支，并按 tab 逐个核验</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 263</b>：用 PowerShell 的 <code>Get-Content -Raw</code> 读、<code>Set-Content -Encoding UTF8</code> 写，会先按默认（GBK）解码 UTF-8 中文再写回，整页变乱码，浏览器报 <code>Unexpected identifier '涔扮偣'</code>。改文本内容一律用编辑工具或 Python 显式指定编码，不用 PowerShell 管道重写</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-11-25 · 单独跑 11-25 指汇盈拉取与大盘总结：补正文、补关键词别名、报指数到位率</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>现象</b>：11-25 两篇文章已入库但 <code>body</code> 为空（正文 0 字），第七章只能拿 <code>brief</code> 拼判断；<code>7.2</code> 关键词核对表 8 行里 5 行显示「未找到对应指数」</td></tr>
