@@ -163,6 +163,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pages', type=int, default=None, help='最多翻几页（每页 20 篇）')
     ap.add_argument('--backfill', action='store_true', help='不因命中已入库而提前停止')
+    ap.add_argument('--since-days', type=int, default=None,
+                    help='回看 N 天：翻到该窗口以外才停，窗口内缺的文章全部补拉（默认行为仍为增量）')
     ap.add_argument('--body', action='store_true', help='同时抓正文')
     ap.add_argument('--fill-body', action='store_true',
                     help='为库内正文为空的文章补抓正文（不翻页、不插新文章）')
@@ -213,7 +215,15 @@ def main():
 
     known = set(r[0] for r in db.execute('SELECT id FROM gzh_articles'))
 
-    max_pages = args.pages or (10 if args.backfill else 3)
+    # 回看窗口：窗口内「有文章但库里没有」一律补拉，不因命中已入库而提前停。
+    # 起因：公众号文章常在日更跑完之后才发布，第二天再跑时日更又是增量逻辑，
+    # 前一天那篇永远不会被拉回来（2026-12-02 用户报告 §七 一直停在 11-27）。
+    since_cut = None
+    if args.since_days:
+        since_cut = (dt.datetime.now(TZ) - dt.timedelta(days=args.since_days)).strftime('%Y-%m-%d')
+        print('回看窗口：%s 起（%d 天）' % (since_cut, args.since_days))
+
+    max_pages = args.pages or (10 if (args.backfill or args.since_days) else 3)
     total_new = 0
     for acc in accounts:
         uid = str(acc.get('sohu_id') or '').strip()
@@ -257,10 +267,18 @@ def main():
                 total_new += 1
             if not args.list:
                 db.commit()
-            if not args.backfill and not fresh:
+            # 本页最老一篇的日期：翻过回看窗口就停
+            page_dates = [to_local(a.get('publicTime'))[:10] for a in arts
+                          if a.get('publicTime')]
+            page_oldest = min(page_dates) if page_dates else ''
+            if since_cut and page_oldest and page_oldest < since_cut:
+                print('  p%d 已翻到 %s（早于窗口起点 %s），停止'
+                      % (page, page_oldest, since_cut))
+                break
+            if not since_cut and not args.backfill and not fresh:
                 print('  本页无新文章，停止')
                 break
-            if fresh and len(fresh) < len(arts) and not args.backfill:
+            if not since_cut and fresh and len(fresh) < len(arts) and not args.backfill:
                 print('  命中已入库，增量停止')
                 break
             if len(arts) < 20:

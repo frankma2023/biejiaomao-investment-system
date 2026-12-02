@@ -596,7 +596,8 @@ def keyword_check(articles, ranked):
 
 # ── LLM 叙事层：把当日全部事实压成 JSON，交给模型写判断 ──
 SECTION_KEYS = ['health', 'broad', 'subs', 'sector', 'flow', 'margin',
-                'netin', 'sector_margin', 'lhb', 'article']
+                'netin', 'sector_margin', 'lhb',
+                'article_points', 'article_check', 'article_trade']
 
 PROMPT_SYS = """你是一名 A 股盘面复盘分析师，服务对象是做红利与指数研究的个人投资者。
 每天早上你要写一份「当日大盘交易总结」，读者已经能看到全部数据表格，所以你不要复述数字。
@@ -607,16 +608,24 @@ PROMPT_SYS = """你是一名 A 股盘面复盘分析师，服务对象是做红�
 3. 每个区块写 1~3 段，每段 50~130 字。先给结论，再给依据。
 4. 不写「表格显示」「如上表」这类指代，直接讲判断。
 5. 一句话一个意思。不用分号把两句话连起来。不堆「可能 / 也许 / 或许」。
-6. 不给买入卖出指令，只描述仓位状态、条件与观察点。
-7. 第七章（article）必须建立在当日文章的具体观点上：先概括文章讲了什么主线，
-   再对照 A 股同类板块当日表现，再判断 A 股与美股/外围是否联动（同向、背离、还是只兑现一部分），
-   最后给一个可验证的观察点。不要逐段摘抄文章。
-8. 只输出 JSON 对象，不要 markdown 代码块，不要解释。
+6. 不给具体个股的买卖指令，不给目标价，不给仓位百分比。可以描述仓位状态、条件与观察点。
+7. 第七章的目标是「从最新文章提取观点，验证这些观点，再找可能的方向与操作手段」，分三段写：
+   - article_points（观点提取）：3~6 条，每条一句话，只写文章明确说过的判断，不改写、不补充、
+     不评价。文章讲的是逻辑就写逻辑，讲的是资金就写资金。
+   - article_check（逐条验证）：逐条判断「成立 / 部分成立 / 不成立」，用 JSON 里的当日盘面、
+     行业分组健康分、资金活跃度、两融、龙虎榜去核对，说清哪一部分被兑现、哪一部分没有。
+     articles.date 早于 date 时，用文章发布之后到 date 这段走势来验证，并在文中点明这一点。
+   - article_trade（交易方向与操作手段）：给 1~3 个可执行方向。每个方向写
+     「方向 → 依据（引用前面的数据或验证结论）→ 工具类型（板块指数、宽基、ETF 类别，不点名
+     具体基金代码）→ 触发条件 → 失效条件」。最后必须写反方风险：什么情况下这些方向会失败。
+8. chapter 7 不逐段摘抄文章。文章里的数字只作为观点出处，不要当成行情数据。
+9. 只输出 JSON 对象，不要 markdown 代码块，不要解释。
 
 输出 JSON 结构（所有键都必须有，值为字符串数组）：
 {"lead": "一句话结论，60~90 字，含当日最关键的一组数字与判断",
  "health": [], "broad": [], "subs": [], "sector": [], "flow": [],
- "margin": [], "netin": [], "sector_margin": [], "lhb": [], "article": []}
+ "margin": [], "netin": [], "sector_margin": [], "lhb": [],
+ "article_points": [], "article_check": [], "article_trade": []}
 """
 
 
@@ -710,6 +719,11 @@ def facts(d):
             'brief': (a.get('brief') or '')[:200],
             'text': (a.get('text') or '')[:2600],
         })
+    # 文章日期与当日是否同日：不同日时，验证要用「发布日到当日」这段走势
+    out['article_date'] = d.get('article_date')
+    if d.get('article_date') and d.get('article_date') != d.get('date'):
+        out['article_note'] = (f"文章发布于 {d['article_date']}，早于统计日 {d.get('date')}；"
+                               f"验证时请说明这一点，并用发布日之后到当日的走势核对。")
     return out
 
 
@@ -721,8 +735,10 @@ def ask_llm(f, provider=None):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import llm_client
     user = ('以下是 %s 的当日盘面事实（JSON）：\n```json\n%s\n```\n\n'
-            '请按系统提示的结构输出 JSON。记住：数字只能来自上面的 JSON，'
-            '文章部分要提炼观点并与 A 股同类板块、美股隔夜表现做联动判断。'
+            '请按系统提示的结构输出 JSON。记住：数字只能来自上面的 JSON。'
+            '第七章三段各有分工：article_points 只提取文章观点（3~6 条，不评价），'
+            'article_check 逐条判成立/部分成立/不成立并引用当日数据核对，'
+            'article_trade 给 1~3 个「方向 → 依据 → 工具类型 → 触发条件 → 失效条件」并附反方风险。'
             % (f['date'], json.dumps(f, ensure_ascii=False)))
     try:
         txt = llm_client.chat(
@@ -1210,6 +1226,35 @@ def render(d):
                 + '。方向相反的主题，说明文章讲的是逻辑、盘面走的是资金，两者还没合上。')
     read_article = rbox(*a_paras)
 
+    # ── §7.2 观点提取（模板兜底：标题 + 开篇要点，只陈列不改写） ──
+    pts_paras = []
+    for a in d['articles'][:4]:
+        br = re.sub(r'\s+', ' ', (a['brief'] or '')).strip()
+        head = f'《{esc(a["title"])}》'
+        pts_paras.append(head + (f'：{esc(br[:110])}' if br else ''))
+    if not pts_paras:
+        pts_paras.append('当日没有可用正文，观点提取跳过。启用 LLM（--llm）后这一节会由模型从正文提炼。')
+    read_points = rbox(*pts_paras)
+
+    # ── §7.4 交易方向（模板兜底：只给观察方向与失效条件，不给操作手段） ──
+    trade_paras = []
+    short3 = d['flow']['10d'][:3]
+    long3 = d['flow']['250d'][:3]
+    if short3:
+        trade_paras.append(
+            '<b>方向一：短线资金停留处。</b>当日短线活跃度前三为 '
+            + '、'.join(esc(x['name']) for x in short3)
+            + '。成立条件是次日同一批板块继续留在前十，失效条件是一夜之间全部换掉。')
+    if long3:
+        trade_paras.append(
+            '<b>方向二：长线资金仍在的方向。</b>长线活跃度前三为 '
+            + '、'.join(esc(x['name']) for x in long3)
+            + '。这类方向的变化慢，适合当观察名单，不适合当当日买点。')
+    trade_paras.append(
+        '模板兜底只给观察方向，不给具体操作手段。启用 LLM（--llm）后，'
+        '这一节会按「方向 → 依据 → 工具类型 → 触发条件 → 失效条件」逐条写，并附反方风险。')
+    read_trade = rbox(*trade_paras)
+
     # 文章日期提示：公众号晚上才发，收盘后跑日更时拿到的是最近一篇
     art_date_note = ''
     ad = d.get('article_date')
@@ -1245,7 +1290,9 @@ def render(d):
         read_netin = llm_box('netin', read_netin)
         read_sector_margin = llm_box('sector_margin', read_sector_margin)
         read_lhb = llm_box('lhb', read_lhb)
-        read_article = llm_box('article', read_article)
+        read_points = llm_box('article_points', read_points)
+        read_check = llm_box('article_check', read_article)
+        read_trade = llm_box('article_trade', read_trade)
         lead_llm = (llm.get('lead') or '').strip()
         if len(lead_llm) >= 20:
             lead_txt = lead_llm if lead_llm.endswith(('。', '！', '？')) else lead_llm + '。'
@@ -1325,15 +1372,18 @@ def render(d):
 <div class="tw"><table><tr><th>个股</th><th>上榜原因</th><th>净额</th><th>机构净额</th></tr>{lhb_rows}</table></div>
 {read_lhb}
 
-<h2>七、指汇盈观点与联动判断</h2>
-<h3>7.1 当日文章{art_date_note}</h3>
+<h2>七、指汇盈观点：提取、验证与交易方向</h2>
+<h3>7.1 最新文章{art_date_note}</h3>
 {art_html}
-<h3>7.2 文中板块与当日指数方向核对</h3>
+<h3>7.2 文章说了什么（观点提取）</h3>
+{read_points}
+<h3>7.3 逐条验证（当日盘面对照）</h3>
 <div class="tw"><table><tr><th>关键词</th><th>文中语气</th><th>对应指数</th><th>当日涨跌</th><th>判定</th></tr>{kw_rows}</table></div>
 <p class="pts">判定规则：取关键词前后 60 字，数「涨/反弹/新高」与「跌/回落/走弱」出现次数定语气；
 语气与对应指数当日涨跌同向记「一致」，反向记「相反」。这是粗筛，不替代人工阅读。</p>
-<h3>7.3 我们怎么看</h3>
-{read_article}
+{read_check}
+<h3>7.4 可见的交易方向与操作手段</h3>
+{read_trade}
 
 <h2>八、口径与数据缺口</h2>
 <ul style="font-size:13.5px;color:var(--tx)">

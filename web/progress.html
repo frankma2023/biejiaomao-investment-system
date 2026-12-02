@@ -949,6 +949,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <script>Nav.init({brandIcon:"⬤",brandText:"项目进展",currentPage:"progress"})</script>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-02 · 指汇盈文章加补拉窗口，第七章改为「提取观点 → 验证 → 交易方向」</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>现象</b>：<code>market-logic</code> 第七章一直停在 11-27 的文章。日更跑在收盘后，公众号常在次日早盘才发前一天的复盘，增量抓取「命中已入库就停」，那篇永远进不来</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>定位</b>：搜狐号接口的列表键是 <code>data.pcArticleVOS</code>（早前探针写成 <code>data.list</code> 取到 0 条，误判接口异常）。实际缺口是 12-02 09:46 与 09:54 两篇；11-28 ~ 12-01 该作者确实没发文（第一页 20 篇直接跨到 11-06）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修 1（补拉窗口）</b>：<code>fetch_gzh_articles.py</code> 新增 <code>--since-days N</code>，回看窗口内「有文章但库里没有」一律补拉；窗口内不再因「命中已入库」提前停。实测 <code>--since-days 8 --body</code> 拉回 2 篇（正文均抓到），库内 <b>68 篇全部有正文</b></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修 2（日更接入）</b>：40a 改为 <code>--body --since-days 8</code>；收尾新增一行 <code>[文章] 指汇盈最新一篇：日期</code>，当日未发时注明「属正常，次日回看窗口会补」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修 3（第七章改版）</b>：目标从「联动判断」改为「提取观点 → 逐条验证 → 找方向」。LLM 输出结构拆成三个键：<code>article_points</code>（3~6 条只提取不改写）、<code>article_check</code>（逐条判成立/部分成立/不成立并引当日数据核对，文章早于当日时用发布后走势验证）、<code>article_trade</code>（1~3 个「方向 → 依据 → 工具类型 → 触发条件 → 失效条件」+ 反方风险）。页面同步改成 7.1 最新文章 / 7.2 观点提取 / 7.3 逐条验证 / 7.4 交易方向与操作手段</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：12-01 总结重新生成 36.0 KB，四段小标题正确、3 个解读块、0 pageerror。模型给出的验证结论含「第一条部分成立……第二条不成立……第四条不成立，当日成交额 19,175.6 亿元低于文章所说的两万亿」，三个方向均写明工具类型与失效条件</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 264</b>：日更的增量抓取不能只靠「命中已入库就停」，因为上游的发布时刻、发布批次都不受本地控制。抓取要么带固定时间回看窗口，要么带「最新发布日期」对账，否则晚发布的那一条永远补不回来</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 265</b>：想让模型写三件事，就要给三个输出键。写成一段自由文本的叮嘱，模型会退化成一段混合叙述；拆成 <code>points / check / trade</code> 三个键，它才会按顺序分步写</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-01 · 自由现金流卡片显示 [object Object]：接口字段从字符串换成对象，前端没跟着改</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>现象</b>：<code>market-scan/red-dividend/</code> 的自由现金流 tab 里，国证自由现金流（980092）与中证现金流（932365）两张卡片的建议文本显示 <code>[object Object]</code></td></tr>

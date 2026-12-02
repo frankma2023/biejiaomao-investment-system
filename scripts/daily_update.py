@@ -443,10 +443,14 @@ TASKS.append(("39.自选股入条件评估",
 # 步骤 40：指汇盈公众号文章（2026-11-13）
 # 40a 拉取：走搜狐号镜像免登录接口，增量写 data/gzh.db（与主库分开，避免锁库）；
 #     加 --body：正文供 41 步 LLM 提炼观点（只抓 brief 写不出判断，见教训 259）。
+#     加 --since-days 8：公众号常在日更跑完之后才发当天文章，次日增量只会命中已入库就停，
+#     前一天那篇永远补不回来（2026-12-02 用户报告 §七 一直停在旧日期）。
+#     回看窗口内「有文章但库里没有」一律补拉。
 # 40a2 正文补齐：为历史漏抓正文的行补抓（40a 只对新文章抓正文）。
 # 40b 导出：Playwright 渲染原页取图片真实地址，下载后存自包含 HTML 到 docs/gzh/html/
 # （公众号原页 <img src> 是加密串，必须渲染后才拿到 https 地址，见 progress 教训 202 203）。
-TASKS.append(("40a.指汇盈文章拉取", [PYTHON_EXE, "scripts/fetch_gzh_articles.py", "--body"],
+TASKS.append(("40a.指汇盈文章拉取", [PYTHON_EXE, "scripts/fetch_gzh_articles.py",
+                                     "--body", "--since-days", "8"],
               {"timeout": 1800}))
 TASKS.append(("40a2.指汇盈正文补齐", [PYTHON_EXE, "scripts/fetch_gzh_articles.py",
                                   "--fill-body"], {"timeout": 1800}))
@@ -568,6 +572,24 @@ def fresh_check(target_date):
 
 stale_tables = fresh_check(today_str)
 
+
+def gzh_latest():
+    """指汇盈最新一篇的发布日期（独立库 data/gzh.db）。"""
+    p = os.path.join(PROJECT_DIR, "data", "gzh.db")
+    if not os.path.exists(p):
+        return None
+    c = sqlite3.connect(p)
+    try:
+        row = c.execute("SELECT MAX(substr(publish_at,1,10)) FROM gzh_articles").fetchone()
+        return row[0] if row else None
+    except sqlite3.Error:
+        return None
+    finally:
+        c.close()
+
+
+gzh_date = gzh_latest()
+
 # ═══════════════════════════════════════════════
 # 汇总
 # ═══════════════════════════════════════════════
@@ -596,6 +618,12 @@ if stale_tables:
         "次日重跑会自动补齐；页面在此之前会停在旧日期。")
 else:
     log(f"[FRESH] 关键表均已到 {today_str}")
+
+if gzh_date:
+    log(f"[文章] 指汇盈最新一篇：{gzh_date}"
+        + ("（当日已拉到）" if gzh_date >= today_str else "（当日篇尚未发布，属正常；次日回看窗口会补）"))
+else:
+    log("[文章] gzh.db 无记录")
 
 log(f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
