@@ -949,6 +949,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <script>Nav.init({brandIcon:"⬤",brandText:"项目进展",currentPage:"progress"})</script>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-03 · 微盘加买点诊断（6 板块）+ 红利页挂微盘入口</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：微盘页只有水温，没有买点判定；红利页有八类资产 tab，缺微盘入口</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新脚本</b>：<code>scripts/gen_microcap_advice.py</code> → <code>web/index-scan/microcap-advice.json</code>（150 KB）。输出回撤分档前瞻、RSI 分位、中证2000 估值、三档加仓价位</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>页面</b>：<code>microcap.html</code> 加 6 个板块 —— 三法结论卡、点位与回撤双轴图、分档前瞻表、RSI20 曲线、估值披露表、加仓档与减仓信号</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结论口径</b>：主信号用最大回撤（−23.18%，在 −20~−30 档，250 日均值 +36.85%）；RSI20 43.6 只做档内排序；PE 121 倍失真，估值只披露不决策</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>入口</b>：红利页 tab 条末尾加 <code>🔬 微盘股 ↗</code>，链接 <code>../index-scan/microcap.html</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>日更</b>：<code>daily_update.py</code> 新增 <code>42b.微盘买点数据</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：9 个 panel、4 张结论卡、4 行分档、3 行估值、4 个价位卡；切 100 只口径整块重绘；0 pageerror；<code>undefined/NaN/[object Object]</code> 计数 0</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>口径订正</b>：口径声明原写「对齐万得 868008 月频调仓」，实际万得是每日调整样本，本站是月末定池、日度等权。已在页面写明两处差异与 0.68~1.04pp 的实测落差</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训</b>：① 微盘没有可用的估值序列，中证2000 PE 121 倍是亏损面大导致的分母塌陷，只能披露不能当买点依据；② ECharts 只设 <code>lineStyle.color</code> 不改图例色块，必须同时给 <code>itemStyle.color</code>；③ 按天口径的分档前瞻，同一段行情里几百个样本点高度重叠，250 日胜率 70~99% 不能当概率读；④ 说「对齐某指数」时必须写清哪一处没复刻，这次差在「每日调整样本」</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-02 · 指汇盈文章加补拉窗口，第七章改为「提取观点 → 验证 → 交易方向」</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>现象</b>：<code>market-logic</code> 第七章一直停在 11-27 的文章。日更跑在收盘后，公众号常在次日早盘才发前一天的复盘，增量抓取「命中已入库就停」，那篇永远进不来</td></tr>

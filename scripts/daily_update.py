@@ -482,6 +482,11 @@ TASKS.append(("41.大盘交易总结", [PYTHON_EXE, "scripts/gen_daily_market_su
 # 纯读本地库现算，约 1 秒；幂等，同一天重跑覆盖。
 TASKS.append(("42.板块资金与两融", [PYTHON_EXE, "scripts/gen_sector_flow.py"]))
 
+# 步骤 42b：微盘买点诊断数据（2026-12-03）
+# 输出 web/index-scan/microcap-advice.json，供 microcap.html 的买点板块读取。
+# 依赖：microcap_index_daily（27 步之前的微盘重建）、index_fundamental_daily（3 步估值）。
+TASKS.append(("42b.微盘买点数据", [PYTHON_EXE, "scripts/gen_microcap_advice.py"]))
+
 # 步骤 43：市场底部判断（2026-11-17）
 # 依赖：指数 K 线、指数估值、个股 PB、两融、健康分、卖出分 —— 必须排在它们之后。
 # 产出 market_bottom_daily，供大盘扫描页顶部区块读取。

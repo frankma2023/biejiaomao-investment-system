@@ -770,7 +770,8 @@ def ask_llm(f, provider=None):
         return [x for x in vals if len(x) >= min_len][:cap]
 
     for k in SECTION_KEYS:
-        vals = pick(raw, k)
+        # 观点提取要多留几条：文章常点名多个标的，截到 4 条会把次要但实质的观点挤掉
+        vals = pick(raw, k, cap=(6 if k == 'article_points' else 4))
         if vals:
             out[k] = vals
 

@@ -37,6 +37,21 @@
   .comp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
   .comp-head .info{font-size:0.6rem;color:var(--muted)}
   .scroll{max-height:420px;overflow-y:auto}
+  .adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+  .adv{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:12px;padding:9px 12px}
+  .adv .k{font-size:.56rem;color:var(--muted);letter-spacing:.05em}
+  .adv .v{font-family:var(--font-display);font-size:1.02rem;font-weight:800;margin-top:2px;color:var(--text-primary)}
+  .adv .s{font-size:.55rem;margin-top:3px;color:var(--muted);line-height:1.5}
+  .sig{display:inline-block;padding:1px 7px;border-radius:7px;font-size:.55rem;font-weight:600;white-space:nowrap}
+  .sig.buy{background:rgba(16,185,129,.14);color:#10b981;border:1px solid rgba(16,185,129,.35)}
+  .sig.mid{background:rgba(245,158,11,.14);color:#f59e0b;border:1px solid rgba(245,158,11,.35)}
+  .sig.no{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+  .adv-t td,.adv-t th{font-size:.63rem}
+  .lv-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .lv{flex:1 1 150px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+  .lv .k{font-size:.55rem;color:var(--muted)}
+  .lv .v{font-family:var(--font-mono);font-size:.95rem;font-weight:700;color:var(--text-primary)}
+  .lv.now{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.07)}
   @media(max-width:700px){.layout{padding:0 8px 20px}.chart{height:260px}.chart.h{height:200px}}
 </style>
 </head>
@@ -47,7 +62,7 @@
   <nav id="top-nav"></nav>
   <div class="layout">
     <div class="hdr">
-      <h1>🔬 微盘股指数 <span style="font-size:0.55rem;color:var(--muted);font-weight:400">自建 · 万得口径复刻 · 月频调仓等权</span></h1>
+      <h1>🔬 微盘股指数 <span style="font-size:0.55rem;color:var(--muted);font-weight:400">自建 · 月频换池 · 日度等权</span></h1>
       <div class="tabs">
         <span class="tab on" id="tab400" onclick="setType('400')">400 只（官方口径）</span>
         <span class="tab" id="tab100" onclick="setType('100')">100 只（极端）</span>
@@ -55,11 +70,43 @@
     </div>
     <div class="wt-cards" id="wt-cards"></div>
 
+    <div class="panel" id="panel-summary">
+      <h3>买点诊断 · 三法结论 <span id="adv-date" style="color:var(--muted);font-weight:400"></span></h3>
+      <div class="adv-grid" id="adv-cards"></div>
+      <div class="foot" id="adv-lead" style="margin-top:2px"></div>
+    </div>
+
     <div class="panel"><h3>走势 · 点位 <span id="chart-title" style="color:var(--muted);font-weight:400"></span></h3>
       <div class="chart" id="chart-main"></div>
     </div>
     <div class="panel"><h3>风格对照 · 归一化（2018-08 = 1，932000 数据起点）</h3>
       <div class="chart h" id="chart-cmp"></div>
+    </div>
+    <div class="panel"><h3>点位与回撤 · 四档区间</h3>
+      <div class="chart" id="chart-dd"></div>
+      <div class="foot">左轴点位，右轴锚定回撤（%）。虚线为 −10 / −20 / −30 三档边界；回撤按「波段最高点被突破即更新」计算。</div>
+    </div>
+    <div class="panel"><h3>分档前瞻 · 60 / 120 / 250 个交易日</h3>
+      <table class="adv-t" id="table-bucket">
+        <thead><tr><th>回撤档</th><th>样本（交易日）</th><th>60 日均值</th><th>60 日胜率</th><th>120 日均值</th><th>120 日胜率</th><th>250 日均值</th><th>250 日胜率</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="foot" id="bucket-note"></div>
+    </div>
+    <div class="panel"><h3>RSI 回调法 · RSI20</h3>
+      <div class="chart h" id="chart-rsi"></div>
+      <div class="foot" id="rsi-note"></div>
+    </div>
+    <div class="panel"><h3>估值披露 · 中证2000（932000）</h3>
+      <table class="adv-t" id="table-val">
+        <thead><tr><th>指标</th><th>当前</th><th>分位</th><th>窗口区间</th><th>可用性</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="foot" id="val-note"></div>
+    </div>
+    <div class="panel"><h3>可执行清单 · 加仓档与减仓信号</h3>
+      <div class="lv-row" id="adv-levels"></div>
+      <div class="foot" id="adv-rules" style="margin-top:8px"></div>
     </div>
     <div class="panel">
       <div class="comp-head"><h3 style="margin:0">成分股明细 <span id="comp-type"></span></h3>
@@ -72,7 +119,7 @@
       </table></div>
     </div>
     <div class="foot">
-      <b>口径声明</b>：自建微盘指数对齐万得 868008（月频调仓/等权/总市值最小 400/100 只）。差异：次新按上市&lt;60 自然日近似、ST 历史段未剔（无历史状态数据，避免前视）、月末最后交易日定池。选池用真实收盘×当日总股本；点位用前复权收益等权连乘。历史回算 2016-01-04 = 1000。仅供风格/水温观测，<b>非可交易标的</b>。
+      <b>口径声明</b>：自建微盘指数参照万得 868008（总市值最小 400/100 只、等权）。<b>与万得的两处差异</b>：① 万得每日调整样本（涨上去即剔除、跌下来即纳入），本站<b>月末最后一个交易日定池、次月首个交易日换池</b>，月内只做日度等权再平衡；② 次新按上市&lt;60 自然日近似，ST 历史段未剔（无历史状态数据，避免前视）。选池用真实收盘×当日总股本；点位用前复权收益等权连乘。历史回算 2016-01-04 = 1000。据本报告测算，「日度等权」与「月内权重漂移」年化只差 0.68~1.04pp，但「每日换池」会额外增加换手与选样收益，本站未复刻。仅供风格/水温观测，<b>非可交易标的</b>。
     </div>
   </div>
 </div>
@@ -83,6 +130,7 @@ let TYPE = '400';
 let allDaily = {};
 let compCache = {};
 let charts = {};
+let ADV = null;
 let resizeTimer = null;
 
 function toggleTheme(){ /* 共享 nav.js 已处理 */ }
@@ -93,7 +141,7 @@ async function init(){
   document.getElementById('date-label');
   // 逐个加载并互相隔离：任一失败不能让后面的加载和 resize 绑定都不执行。
   // 原来 loadDaily() 一抛错，主图、风格对照、水温卡、成分股表全部空白且没有任何提示。
-  const steps=[['日线',loadDaily],['水温',loadWT],['对比日期',loadCompDates]];
+  const steps=[['日线',loadDaily],['水温',loadWT],['对比日期',loadCompDates],['买点诊断',loadAdvice]];
   for (const [name,fn] of steps){
     try{ await fn(); }catch(e){ console.error('[microcap] '+name+' 加载失败', e); }
   }
@@ -116,6 +164,172 @@ function setType(t){
   renderMain();
   loadCompDates();
   loadWT();
+  try{ renderAdvice(); }catch(e){ console.error('[microcap] 买点诊断重绘失败', e); }
+}
+
+/* ===== 买点诊断（数据来自 microcap-advice.json，由 scripts/gen_microcap_advice.py 生成） ===== */
+async function loadAdvice(){
+  ADV = await fetchJSON('./microcap-advice.json');
+  renderAdvice();
+}
+
+function sigHTML(cls, text){ return '<span class="sig '+cls+'">'+text+'</span>'; }
+
+function renderAdvice(){
+  if (!ADV || !ADV[TYPE]) return;
+  const a = ADV[TYPE];
+  const v = ADV.valuation || {};
+  const r = a.rsi['20'];
+
+  const ddSig = a.dd <= -30 ? ['buy','深度回撤，可加仓']
+              : a.dd <= -20 ? ['buy','已进分批区']
+              : a.dd <= -10 ? ['mid','观察，未到分批区']
+                            : ['no','接近高点，不追'];
+  const rsiSig = r.v <= 30 ? ['buy','超卖，可优先买']
+               : r.v <= r.p10 ? ['mid','接近低位']
+                              : ['no','未触发'];
+  const pbSig = (v.pb_pct == null) ? ['no','无数据']
+              : v.pb_pct <= 20 ? ['buy','偏低']
+              : v.pb_pct <= 40 ? ['mid','中性偏低']
+                               : ['no','不便宜'];
+
+  document.getElementById('adv-date').textContent =
+    '数据日 ' + a.date + ' ｜ 锚定高点 ' + a.peak_date + ' ' + a.peak;
+
+  document.getElementById('adv-cards').innerHTML =
+    '<div class="adv"><div class="k">当前回撤（锚定）</div>' +
+      '<div class="v">' + a.dd.toFixed(2) + '%</div>' +
+      '<div class="s">点位 ' + a.point.toFixed(1) + ' ｜ 历史分位 ' + a.dd_pctile + '%</div></div>' +
+    '<div class="adv"><div class="k">最大回撤法</div>' +
+      '<div class="v">' + (a.dd <= -20 && a.dd > -30 ? '−20~−30% 档' : (a.dd <= -30 ? '−30% 以下' : (a.dd <= -10 ? '−10~−20% 档' : '−10% 以内'))) + '</div>' +
+      '<div class="s">' + sigHTML(ddSig[0], ddSig[1]) + '</div></div>' +
+    '<div class="adv"><div class="k">RSI 回调法 · RSI20</div>' +
+      '<div class="v">' + r.v.toFixed(1) + '</div>' +
+      '<div class="s">分位 ' + r.pctile + '% ｜ 低位线 ' + r.p10 + ' ｜ ' + sigHTML(rsiSig[0], rsiSig[1]) + '</div></div>' +
+    '<div class="adv"><div class="k">估值分位法 · PB</div>' +
+      '<div class="v">' + (v.pb == null ? '—' : v.pb.toFixed(3)) + '</div>' +
+      '<div class="s">PB 分位 ' + (v.pb_pct == null ? '—' : v.pb_pct + '%') + ' ｜ ' + sigHTML(pbSig[0], pbSig[1]) + '</div></div>';
+
+  const nBuy = [ddSig[0], rsiSig[0], pbSig[0]].filter(x => x === 'buy').length;
+  const lead = nBuy >= 2
+    ? '三法里有两项同时给出买入信号，可以按下面三档分批建仓，首档不超计划仓位一半。'
+    : (nBuy === 1
+      ? '只有一项给出买入信号。建议只做第一档（三分之一），余下等回撤加深或 RSI 回到低位再动。'
+      : '三项都没有买入信号。放观察名单，不动手。');
+  document.getElementById('adv-lead').innerHTML =
+    '<b>综合：</b>' + lead + ' 回撤分位 ' + a.dd_pctile + '%，即历史上只有 ' + a.dd_pctile + '% 的交易日比今天更便宜。';
+
+  renderAdvDD(a);
+  renderAdvBucket(a);
+  renderAdvRSI(a);
+  renderAdvVal(v);
+  renderAdvLevels(a);
+}
+
+function renderAdvDD(a){
+  const el = document.getElementById('chart-dd');
+  const ch = charts['dd'] = charts['dd'] || echarts.init(el);
+  const x = a.series.date.map(d => d.slice(2,7));
+  ch.setOption({
+    backgroundColor:'transparent', animation:false,
+    grid:{left:8,right:8,top:26,bottom:46,containLabel:true},
+    legend:{textStyle:{color:'#999',fontSize:10},top:0,itemWidth:14},
+    tooltip:{trigger:'axis',backgroundColor:'rgba(20,20,26,.92)',borderColor:'rgba(255,255,255,.08)',textStyle:{color:'#ddd',fontSize:11}},
+    xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},axisLabel:{color:'#888',fontSize:9,interval:Math.floor(x.length/10)}},
+    yAxis:[
+      {type:'value',scale:true,name:'点位',nameTextStyle:{color:'#888',fontSize:9},axisLabel:{color:'#888',fontSize:9},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}},
+      {type:'value',name:'回撤%',min:-55,max:2,nameTextStyle:{color:'#888',fontSize:9},axisLabel:{color:'#888',fontSize:9,formatter:'{value}%'},splitLine:{show:false}}
+    ],
+    dataZoom:[{type:'inside',start:60,end:100},{type:'slider',height:14,bottom:6,borderColor:'rgba(255,255,255,.08)',backgroundColor:'rgba(255,255,255,.02)',fillerColor:'rgba(239,68,68,.12)',textStyle:{color:'#888',fontSize:9}}],
+    series:[
+      {name:'点位',type:'line',data:a.series.point,symbol:'none',itemStyle:{color:'#ef4444'},lineStyle:{width:1.5,color:'#ef4444'}},
+      {name:'回撤',type:'line',yAxisIndex:1,data:a.series.dd,symbol:'none',itemStyle:{color:'#60a5fa'},
+        lineStyle:{width:1.1,color:'#60a5fa'},areaStyle:{color:'rgba(96,165,250,.10)'},
+        markLine:{silent:true,symbol:'none',label:{fontSize:9,color:'#888'},
+          data:[{yAxis:-10,lineStyle:{color:'rgba(245,158,11,.5)',type:'dashed'},label:{formatter:'−10%'}},
+                {yAxis:-20,lineStyle:{color:'rgba(245,158,11,.7)',type:'dashed'},label:{formatter:'−20%'}},
+                {yAxis:-30,lineStyle:{color:'rgba(239,68,68,.7)',type:'dashed'},label:{formatter:'−30%'}}]}}
+    ]
+  });
+}
+
+function renderAdvBucket(a){
+  const tb = document.querySelector('#table-bucket tbody');
+  const fmt = o => o ? (o.mean >= 0 ? '+' : '') + o.mean.toFixed(2) + '%' : '—';
+  const win = o => o ? o.win.toFixed(1) + '%' : '—';
+  tb.innerHTML = a.buckets.map(b => {
+    const inNow = (a.dd > b.lo && a.dd <= b.hi) ? ' style="background:rgba(239,68,68,.07)"' : '';
+    return '<tr' + inNow + '>' +
+      '<td>' + b.label + '</td><td>' + b.n + '</td>' +
+      '<td>' + fmt(b.h60) + '</td><td>' + win(b.h60) + '</td>' +
+      '<td>' + fmt(b.h120) + '</td><td>' + win(b.h120) + '</td>' +
+      '<td>' + fmt(b.h250) + '</td><td>' + win(b.h250) + '</td></tr>';
+  }).join('');
+  document.getElementById('bucket-note').innerHTML =
+    '按天口径：' + a.first + ' 起共 ' + a.n_days + ' 个交易日，每个交易日各算一次，持有期满计收益，未做交易成本扣减。'
+    + ' 高亮行为当前所处档。样本重叠严重，250 日口径的胜率偏高，不要当概率用。';
+}
+
+function renderAdvRSI(a){
+  const el = document.getElementById('chart-rsi');
+  const ch = charts['rsi'] = charts['rsi'] || echarts.init(el);
+  const x = a.series.date.map(d => d.slice(2,7));
+  ch.setOption({
+    backgroundColor:'transparent', animation:false,
+    grid:{left:8,right:52,top:16,bottom:44,containLabel:true},
+    tooltip:{trigger:'axis',backgroundColor:'rgba(20,20,26,.92)',borderColor:'rgba(255,255,255,.08)',textStyle:{color:'#ddd',fontSize:11}},
+    xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},axisLabel:{color:'#888',fontSize:9,interval:Math.floor(x.length/10)}},
+    yAxis:{type:'value',min:0,max:100,axisLabel:{color:'#888',fontSize:9},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}},
+    dataZoom:[{type:'inside',start:60,end:100}],
+    series:[{name:'RSI20',type:'line',data:a.series.rsi20,symbol:'none',itemStyle:{color:'#f59e0b'},lineStyle:{width:1.3,color:'#f59e0b'},
+      markLine:{silent:true,symbol:'none',label:{show:false},
+        data:[{yAxis:70,lineStyle:{color:'rgba(239,68,68,.5)',type:'dashed'}},
+              {yAxis:50,lineStyle:{color:'rgba(255,255,255,.18)',type:'dotted'}},
+              {yAxis:30,lineStyle:{color:'rgba(16,185,129,.6)',type:'dashed'}}]}}]
+  });
+  const r = a.rsi['20'];
+  document.getElementById('rsi-note').innerHTML =
+    '当前 RSI20 ' + r.v.toFixed(1) + '，历史分位 ' + r.pctile + '%；历史 10% 分位 ' + r.p10
+    + '、90% 分位 ' + r.p90 + '。微盘 RSI20 很少跌破 30，等它出现通常已跌三成以上，'
+    + '所以 RSI 只用来在同一回撤档内决定「先买还是后买」，不当独立买点。';
+}
+
+function renderAdvVal(v){
+  const tb = document.querySelector('#table-val tbody');
+  const win = v.first ? (v.first + ' ~ ' + v.date) : '—';
+  const rows = [
+    ['PE(TTM)', v.pe == null ? '—' : v.pe.toFixed(2), v.pe_pct == null ? '—' : v.pe_pct + '%',
+      v.pe_min != null ? (v.pe_min + ' ~ ' + v.pe_max) : '—', '失真：成分亏损面大，分母塌陷，仅披露不作决策'],
+    ['PB', v.pb == null ? '—' : v.pb.toFixed(3), v.pb_pct == null ? '—' : v.pb_pct + '%',
+      v.pb_min != null ? (v.pb_min + ' ~ ' + v.pb_max) : '—', '可用，但分位窗口只有约三年'],
+    ['股息率', v.dyr == null ? '—' : v.dyr.toFixed(2) + '%', v.dyr_pct == null ? '—' : v.dyr_pct + '%',
+      '—', '可用，微盘股息率本身很低，区分度弱'],
+  ];
+  tb.innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] +
+    '</td><td>' + r[3] + '</td><td style="text-align:left">' + r[4] + '</td></tr>').join('');
+  document.getElementById('val-note').innerHTML =
+    '中证2000（932000）估值自 ' + v.first + ' 起共 ' + v.n + ' 个交易日，'
+    + '所以 PE/PB 分位只能称「近三年分位」，不能叫十年分位。'
+    + '微盘指数没有自己的估值序列，本块只做参照，不参与买入判定。';
+}
+
+function renderAdvLevels(a){
+  const L = [['-10','观察位'], ['-20','第一档'], ['-30','第二档'], ['-45','极端档']];
+  const near = L.reduce((best, cur) =>
+    Math.abs(parseFloat(cur[0]) - a.dd) < Math.abs(parseFloat(best[0]) - a.dd) ? cur : best, L[0]);
+  document.getElementById('adv-levels').innerHTML = L.map(([k, name]) => {
+    const p = a.levels[k];
+    const now = (k === near[0]) ? ' now' : '';
+    return '<div class="lv' + now + '"><div class="k">' + name + ' · 回撤 ' + k + '%</div>' +
+      '<div class="v">' + Number(p).toFixed(0) + ' 点</div>' +
+      '<div class="k">' + (k === near[0] ? '当前所处档' : (a.dd <= parseFloat(k) ? '已跌破' : '距现价 ' + ((p / a.point - 1) * 100).toFixed(1) + '%')) + '</div></div>';
+  }).join('');
+  const r = a.rsi['20'];
+  document.getElementById('adv-rules').innerHTML =
+    '<b>加仓</b>：三档各 1/3，−20% 档已过（现 ' + a.dd.toFixed(2) + '%），下一档 ' + a.levels['-30'] + ' 点。'
+    + ' <b>减仓</b>：回撤修复到 −8% 以内，或 RSI20 升到 ' + r.p90 + ' 以上（历史 90% 分位）。'
+    + ' <b>风险</b>：微盘没有可投的官方指数，本页点位来自自建序列；历史上两次 −45% 级回撤，'
+    + '其中 2024-01 那次只用 24 个交易日，止损与仓位比买点更重要。';
 }
 
 function ma(arr, win){
