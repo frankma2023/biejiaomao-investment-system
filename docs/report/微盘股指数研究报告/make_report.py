@@ -536,8 +536,8 @@ if VEH.get('etf') or VEH.get('fund'):
         + ('<p>把窗口拉长到成立以来，结论翻转：五只基金的年化落在 '
            + pct(min(since_cagr)) + ' ~ ' + pct(max(since_cagr)) +
            '，而同期微盘400 是 ' + pct(min(since_bench)) + ' ~ ' + pct(max(since_bench)) +
-           '，<b>每只都跑输 ' + '%.1f' % abs(min(since_gap)) + ' 到 '
-           + '%.1f' % abs(max(since_gap)) + ' 个百分点</b>。'
+           '，<b>每只都跑输 ' + '%.1f' % abs(max(since_gap)) + ' 到 '
+           + '%.1f' % abs(min(since_gap)) + ' 个百分点</b>。'
            '差距最大的是景顺长城量化小盘（8.80 年、年化 8.06%），它同期指数是 27.59%——'
            '这八年正好是微盘最强的一段，基金只拿到指数的三成。<b>表里的「近 3 年」看起来接近指数，'
            '是因为窗口起点落在 2023 年底的低位；把起点挪到成立日，超额基本消失。</b></p>'
