@@ -953,6 +953,24 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-03 · 万得微盘编制规则取证：官方原文拿不到，二手说法互相矛盾</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户要求（①）拿到万得微盘股指数的官方编制规则、（②）把自建序列与万得的编制差异写清楚、（③）小红书主文本改用报告腔；他看到的二手说法是「每日调仓」，与本站「月末定池」不一致</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>取证结论：官方编制方案不可得</b>。万得官网 API 三处按代码查询（<code>indexinfo</code> / <code>snapshot</code> / <code>method</code>）全部<b>回退到 881001.WI 万得全A</b>；榜单接口里 <code>868008.WI</code> 指数本体存在（503,454.74 点、+2.39%）；公告检索 <code>keyWords=868008</code> 返回 <b>total = 0</b></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>同系列 868114.WI 有公开调样公告</b>：2025-12-31、2026-06-30 两次，最近一次 <b>纳入 52 只、剔除 54 只</b> → <b>半年度</b>调仓；PDF 已存 <code>.scratch/868114_20260615.pdf</code>，正文只引「根据指数规则」，未附方案</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>二手来源矛盾</b>：兴银基金 2026-05-19 公开材料写 868008「<b>按月</b>调仓」；2024 年及以前的多数转述写「<b>每日</b>调整」；一则雪球帖称 2025-01-02 起改月频，但同帖把药明康德、中芯国际列为微盘成分，内容不可信，只作线索</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告新增 §2.1</b>「与万得两条微盘指数的口径对照」：8 项逐条对齐（样本空间／成分数量／加权／定池频率／单次替换量／池内再平衡／官方方案是否公开／可否投资），本站·868008·868114 三列并列</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>定池频率的量化影响</b>：日频比月频年化 +19.14% → +21.32%（<b>+2.18 pp 毛</b>），按双边成本年化多付 2.79 pp，净效果 −0.6~+0.8 pp，所以「本站与万得差几个点」主要取决于万得按日还是按月</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告附录 C 改为取证记录</b>：四条检索路径与返回结果、868114 公告细节、二手矛盾三处，并明确写「只写未取得、不给频率结论」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>页面同步</b>：<code>web/index-scan/microcap.html</code> 的「口径声明」由「与万得的两处差异」改为「<b>三处差异</b>」，第一项写明万得官方未公开、二手矛盾、改日频的量化代价（+2.18 pp 毛／−2.79 pp 成本），并补 868114 半年度调样与「万得 868008 本身也无 ETF」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>小红书笔记 01 主文本改报告腔</b>：<code>docs/article/微盘笔记01_十年18%但你买不到/</code> 的 <code>index.html</code> 用报告腔，说人话版移到 <code>index_plain.html</code>；顺带修掉 <code>whitespace:nowrap</code> 把 4 列对照表挤成一列、以及 <code>3.1%%</code> 被原样输出的两处排版问题</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 187,573 字节，校验「通过 9 项 / 0 / 0」，§2.1 截图目视通过（首列加 nowrap 后不再逐字换行）；微盘页 9 个 panel、0 pageerror、口径声明文本断言通过</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 277</b>：写「官方未公开」之前必须把检索路径与返回结果记下来（哪个接口、返回了什么），否则读者无法判断是没找到还是没找</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 278</b>：二手来源互相矛盾时不要把两种说法合成一句，也不要在自己没有依据时二选一——把「谁说了什么、什么时候说的」并列写进表，结论写「无法确认」</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 279</b>：改报告里的大段 HTML 用脚本文件（Python）改，不要在 PowerShell 里塞 heredoc——本次 heredoc 被 PowerShell 解析成语法错误，全部改成 <code>.scratch/*.py</code> 才通过</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 主动基金没在跟踪微盘：1 元只拿到指数 23%~44%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户指出 14.2.1 里基金成立以来跑输指数 10~20 pp，且 15.2 的指数终值（+515.7%）无法落地，要求查基金是否改过跟踪标的</td></tr>
