@@ -481,8 +481,13 @@ def gzh_articles(date):
     try:
         c = sqlite3.connect(f'file:{GZH_DB}?mode=ro', uri=True)
         cols = [r[1] for r in c.execute('PRAGMA table_info(gzh_articles)')]
-        body_col = 'body_html' if 'body_html' in cols else ('body' if 'body' in cols else None)
-        sel = f"title, url, publish_at, brief, {body_col or 'NULL'}"
+        # 正文优先取纯文本 body；body_html 只有导出过 HTML 的文章才有，
+        # 新文章在导出之前 body_html 为 NULL，只认它会拿不到任何正文（2026-12-02 踩过）。
+        cand = [x for x in ('body', 'body_html') if x in cols]
+        body_expr = ('COALESCE(NULLIF(TRIM(' + cand[0] + "), ''), "
+                     + ('NULLIF(TRIM(' + cand[1] + "), '')" if len(cand) > 1 else 'NULL')
+                     + ')') if cand else 'NULL'
+        sel = f"title, url, publish_at, brief, {body_expr}"
         rows = c.execute(
             f"SELECT {sel} FROM gzh_articles WHERE substr(publish_at,1,10)=? "
             f"ORDER BY publish_at DESC", (date,)).fetchall()
@@ -614,7 +619,8 @@ PROMPT_SYS = """你是一名 A 股盘面复盘分析师，服务对象是做红�
      不评价。文章讲的是逻辑就写逻辑，讲的是资金就写资金。
    - article_check（逐条验证）：逐条判断「成立 / 部分成立 / 不成立」，用 JSON 里的当日盘面、
      行业分组健康分、资金活跃度、两融、龙虎榜去核对，说清哪一部分被兑现、哪一部分没有。
-     articles.date 早于 date 时，用文章发布之后到 date 这段走势来验证，并在文中点明这一点。
+     articles 里 pub 的日期早于统计日时，用发布日到统计日这段走势来验证，
+     并在文中点明这一点。不要写 "date" 这种占位符，直接写具体日期。
    - article_trade（交易方向与操作手段）：给 1~3 个可执行方向。每个方向写
      「方向 → 依据（引用前面的数据或验证结论）→ 工具类型（板块指数、宽基、ETF 类别，不点名
      具体基金代码）→ 触发条件 → 失效条件」。最后必须写反方风险：什么情况下这些方向会失败。
@@ -755,14 +761,41 @@ def ask_llm(f, provider=None):
     lead = str(raw.get('lead') or '').strip()
     if len(lead) >= 20:
         out['lead'] = lead
-    for k in SECTION_KEYS:
-        vals = raw.get(k) or []
+
+    def pick(obj, key, min_len=10, cap=4):
+        vals = obj.get(key) or []
         if isinstance(vals, str):
             vals = [vals]
         vals = [str(x).strip() for x in vals if isinstance(x, (str, int, float))]
-        vals = [x for x in vals if len(x) >= 10][:4]
+        return [x for x in vals if len(x) >= min_len][:cap]
+
+    for k in SECTION_KEYS:
+        vals = pick(raw, k)
         if vals:
             out[k] = vals
+
+    # 模型偶尔会漏掉某个键（2026-12-02 漏了 article_check，7.3 只能退回模板）。
+    # 缺哪个就单独补问一次，只要求那一段。
+    if f.get('articles'):
+        for key, ask in (
+            ('article_check', '请只输出 {"article_check": [...]}：逐条验证 article_points 里的观点，'
+                              '每条判断「成立 / 部分成立 / 不成立」，并用 JSON 里的当日数据核对。'),
+            ('article_trade', '请只输出 {"article_trade": [...]}：给 1~3 个方向，每个写'
+                              '「方向 → 依据 → 工具类型 → 触发条件 → 失效条件」，最后写反方风险。'),
+        ):
+            if out.get(key):
+                continue
+            try:
+                txt2 = llm_client.chat(
+                    [{'role': 'system', 'content': PROMPT_SYS},
+                     {'role': 'user', 'content': user + '\n\n' + ask}],
+                    provider=provider, json_mode=True, temperature=0.3, timeout=240)
+                vals = pick(llm_client.parse_json(txt2), key)
+            except Exception:  # noqa: BLE001
+                vals = []
+            if vals:
+                out[key] = vals
+
     if not out:
         return None, '模型输出为空'
     return out, ''
