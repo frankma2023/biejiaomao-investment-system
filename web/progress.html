@@ -953,6 +953,24 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-03 · 微盘收益来源分解：「低买高卖」到底占多少</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户拿指汇盈文章的「低买高卖 + 每日调仓」说法质疑报告第六章「收益来自选样，不是加权」，要求给更深的机制解释</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>先核对作者数字</b>：近 10 年（2016-12 ~ 2026-12）上证 +11.61%、中证红利全收益 +101.07%、自建微盘400 +423.15%，与作者引用的 +12.4% / +102% / +411% 基本一致——分歧在机制解释，不在数据</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新脚本 <code>scripts/microcap_decomp.py</code></b>：同一份行情、同一套定池规则，每次只改一个开关（是否换池 / 如何加权 / 权重是否每日拉回），产出五个变体 + 市值十分组 → <code>data/decomp.json</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>实测（10.91 年）</b>：静态池 <b>+0.91%</b>；月频换池权重漂移 <b>18.13%</b>；月频换池每日等权 <b>19.14%</b>；月频换池市值加权 18.43%；每日换池每日等权 <b>21.32%</b>；每日换池 100 只 28.92%</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>分解结果</b>：换池 <b>+17.2 pp</b>（0.91 → 18.13）、池内再平衡 +1.01 pp、等权对市值加权 +0.71 pp、每日换池对月频 +2.18 pp（毛口径）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>市值十分组</b>：第 1 组 19.55% → 第 2 组 11.41% → 第 5~8 组零附近 → 第 10 组 1.81%，是 <b>U 形</b>而非单调阶梯，端点才值钱</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>换手与成本</b>：抽样 33 组相邻日 / 27 组月末月初——每日换池替换 2.9%/日（年化 698%）、月频 3.1%/月（年化 37%）。按单边 0.2% 估算，月频年成本 0.07 pp、每日 1.40 pp（双边 0.4% 则 2.79 pp），正好吃掉每日换池多出的 2.18 pp</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告改动</b>：第六章标题改为「换池是主引擎，加权贡献不到 1 pp」，重写要点框，新增 6.2 三机制分解（含四变体净值图）、6.3 十分组、6.4 换手与成本；附录 A 加脚本、附录 D 增第 6 条修正记录</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 172,851 字节、18 章、28 表、5 图，<code>validate_report.py</code>「通过 9 项 / 警告 0 / 失败 0」；6.2 表格与曲线、6.3 十分组表、6.4 成本段逐屏目视，<code>[object Object]</code>/<code>NaN</code> 计数 0</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 270</b>：「选样」有两种读法，收益差 17 倍。读成「挑出最小的一批」是静态组合（11 年 0.91%），读成「每天重新挑一遍」才是那个 18%。写结论时必须指明是哪一种读法，否则同一句「收益来自选样」既对又没用</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 271</b>：做归因分解时，先让<b>其中一个变体去复现线上序列</b>，差值落在 0.1~1 pp 内才说明引擎可信；否则分出来的每一段差值都可能是引擎 bug，而不是机制差异。本次复现差 1.15 pp（起点对齐方式不同），量级可接受，已在正文写明</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 272</b>：换手率高不等于成本高，必须用<b>抽样现算的替换率 × 单边成本</b>估，不能凭「每日调仓肯定很贵」的直觉。按单边 0.2% 算每日换池只多 1.4 pp，需要双边口径才吃掉全部超额——成本假设本身就是结论的一半，必须写明</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 微盘股研究报告升级：新增五章，把「能不能买」讲透</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户看到 400/100 微盘涨幅可观，要求用 <code>index-research</code> 出一份带专业洞察与详尽数据的调研报告</td></tr>

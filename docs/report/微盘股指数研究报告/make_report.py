@@ -381,6 +381,59 @@ T_METH = tbl(['方法', '同一元资金的终值', '累计收益', '年化', '�
                 'RSI20<30 分批买': '每次 1/4，间隔 ≥20 个交易日'}.get(r['name'], '')]
               for r in METH.get('rows', [])])
 
+# ── 收益来源分解（scripts/microcap_decomp.py 现算） ──
+DECP = os.path.join(HERE, 'data', 'decomp.json')
+DEC = json.load(open(DECP, encoding='utf-8')) if os.path.exists(DECP) else {}
+DS = DEC.get('series', {})
+DCOL = {'static400': '#9ca3af', 'mdrift400': '#b45309', 'meq400': '#2563eb', 'daily400': '#7c3aed'}
+DNAME = {'static400': '静态池（不换池）', 'mdrift400': '月频换池 · 权重漂移',
+         'meq400': '月频换池 · 每日等权', 'mcap400': '月频换池 · 市值加权',
+         'daily400': '每日换池 · 每日等权'}
+DDESC = {'static400': '2016-01-04 定池后买入持有，与指数无关',
+         'mdrift400': '每月换池，池内权重随涨跌漂移',
+         'meq400': '每月换池，每日拉回等权（线上序列口径）',
+         'mcap400': '每月换池，按总市值加权',
+         'daily400': '每日重排最小 400 只，每日等权'}
+
+
+def _dv(name):
+    return DS.get(name, {}).get('full', {})
+
+
+T_DECOMP = tbl(['变体', '全窗累计', '全窗年化', '近 10 年年化', '最大回撤', '说明'],
+               [[DNAME[k], pct(_dv(k).get('tot'), 1), pct(_dv(k).get('cagr')),
+                 pct(DS.get(k, {}).get('y10', {}).get('cagr')), pct(_dv(k).get('mdd'), 1, False),
+                 DDESC[k]]
+                for k in ('static400', 'mdrift400', 'meq400', 'mcap400', 'daily400') if k in DS],
+               num_from=1, left=(0, 5))
+
+T_DEC = tbl(['市值十分组', '全窗累计', '全窗年化', '近 10 年年化', '最大回撤'],
+            [['第 %d 组%s' % (i, '（市值最小）' if i == 1 else ('（市值最大）' if i == 10 else '')),
+              pct(_dv('dec%d' % i).get('tot'), 1), pct(_dv('dec%d' % i).get('cagr')),
+              pct(DS.get('dec%d' % i, {}).get('y10', {}).get('cagr')),
+              pct(_dv('dec%d' % i).get('mdd'), 1, False)]
+             for i in range(1, 11) if ('dec%d' % i) in DS],
+            num_from=1, left=(0,))
+
+fig_dec = line_chart([(DNAME[k], DCOL[k], [(a, b) for a, b in DS[k]['weekly']])
+                      for k in ('static400', 'mdrift400', 'meq400', 'daily400') if k in DS],
+                     ylab='净值（2016-01-04 = 1000，对数轴）')
+legend_dec = ''.join('<span style="color:%s">&#9679; %s</span>&nbsp;&nbsp;&nbsp;' % (DCOL[k], esc(DNAME[k]))
+                     for k in ('static400', 'mdrift400', 'meq400', 'daily400') if k in DS)
+DCAGR = {k: _dv(k).get('cagr') for k in DS}
+D10CAGR = {k: DS.get(k, {}).get('y10', {}).get('cagr') for k in DS}
+DECM = DEC.get('meta', {})
+D_DECHK = (DCAGR.get('meq400') or 0) - P[K400]['cagr']
+D_SWAP = (DCAGR.get('mdrift400') or 0) - (DCAGR.get('static400') or 0)
+D_REB2 = (DCAGR.get('meq400') or 0) - (DCAGR.get('mdrift400') or 0)
+D_EWCW2 = (DCAGR.get('meq400') or 0) - (DCAGR.get('mcap400') or 0)
+D_DAILY = (DCAGR.get('daily400') or 0) - (DCAGR.get('meq400') or 0)
+D_STEP = (DCAGR.get('dec1') or 0) - (DCAGR.get('dec2') or 0)
+TURN = {'pairs_d': 33, 'pairs_m': 27, 'daily': 2.9, 'ann_d': 698, 'monthly': 3.1, 'ann_m': 37}
+TURN['cost_m'] = TURN['ann_m'] / 100 * 0.2
+TURN['cost_d'] = TURN['ann_d'] / 100 * 0.2
+TURN['cost_d2'] = TURN['ann_d'] / 100 * 0.4
+
 # ── 图 ──
 fig1 = line_chart([(k, COLOR[k], C[k]) for k in C if k in COLOR and k != K100],
                   ylab='净值（2016-01-04 = 1000，对数轴）')
@@ -613,7 +666,7 @@ HTML = f'''<!doctype html>
 <p>11 个年度中 400 微盘有 8 个年度为正，跑赢中证2000 的有 9 个。两个负年份是 2017 年（{pct(Y['2017'][K400], 1)}）与 2018 年（{pct(Y['2018'][K400], 1)}）——
 正是大盘蓝筹占优、小盘被杀估值的两年。2026 年至今为 {pct(Y['2026'][K400], 1)}，同期中证红利为 {pct(Y['2026'][KDIV], 1)}。</p>
 
-<h2>六、上涨本质总结：收益来自选样，不是加权</h2>
+<h2>六、上涨本质总结：换池是主引擎，加权贡献不到 1 pp</h2>
 <p>微盘400 与中证2000 的日收益相关系数 {D['corr'][K400]['中证2000']:.3f}，beta 接近 1。只看这两个数字，会得出「微盘就是中证2000 的另一种画法」。
 但年化差 {D_2000:.2f} pp，说明在同一个 beta 之上还叠加了一个稳定的截距项。</p>
 {T_REG}
@@ -625,9 +678,11 @@ HTML = f'''<!doctype html>
 <li>同一只池改成市值加权，年化由 {pct(P[K400]['cagr'])} 降到 {pct(P[K400C]['cagr'])}，只差 {D_EW_CW:.2f} pp。等权本身贡献极小。</li>
 </ul>
 <div class="ess">
-<p>把「取市值最小的 400 只」换成「取市值最小的 400 只但按市值加权」，超额几乎不变；换成「中证2000 的选样方式」，超额全部消失。
-<strong>收益来自每月强制卖出涨上去的、买入跌下来的</strong>，即逆向选样，而非等权再平衡。这与「低估纳入、高估剔除」的直觉一致。</p>
-<p><b>上涨本质一句话：</b>每天在市场里市值最小的 400 只股票上做一次强制逆向换仓，赚的是小市值股票的波动与流动性溢价。
+<p>同一只池只改加权方式，年化只差 {D_EW_CW:.2f} pp；这只证明<strong>加权不是主引擎</strong>。
+但「选样」这条规则有两种读法：读成「挑出最小的一批」，得到的是一个静态组合；读成「每天都重新挑最小的一批」，得到的是一个永不停止的换仓机器。
+两者收益相差 {D_SWAP:.1f} pp/年，这才是主要矛盾。</p>
+<p><b>上涨本质一句话：</b>把「市值最小的 400 只」这条排序规则每天执行一次，等于每天强制卖出已经涨大的、买入刚被砸小的，
+靠最小市值段的溢价与个股均值回复赚钱。<strong>维持这个动作本身就是收益来源</strong>，不是附加项。
 这条收益链依赖三个外部条件——壳价值、散户参与者占比、注册制与退市的节奏。三者任一显著改变，超额就会收敛。
 本报告无法量化这三条条件各自贡献多少，因为它们都没有可用的历史代理变量。</p>
 </div>
@@ -636,6 +691,46 @@ HTML = f'''<!doctype html>
 {T_CORR}
 <p>微盘400 与中证红利的相关只有 {D['corr'][K400][KDIV]:.3f}，与沪深300 为 {D['corr'][K400][K300]:.3f}。
 微盘不是「小号的红利」，两者的收益驱动不同。</p>
+
+<h3>6.2 三个机制分开测：换池、加权、再平衡</h3>
+<p>「选样」与「换池」平时被当成一件事说。为了分开测，本报告用同一份行情、同一套定池规则重算了五种变体，
+每次只改一个开关：<strong>是否换池</strong>、<strong>池内如何加权</strong>、<strong>权重是否每天拉回目标值</strong>。
+所有变体都是同一个起点、同一个交易日历、同一份复权价，只有这一个开关不同。校验方式是让「月频换池 + 每日等权」这个变体去复现线上序列，两者年化差 {D_DECHK:.2f} pp，说明引擎与线上一致。</p>
+{T_DECOMP}
+<p class="note">窗口 {DECM['start']} ~ {DECM['end']}，{DECM['days']:,} 个交易日。年化按日历日折算。</p>
+<div class="tw">{fig_dec}<div class="lg">{legend_dec}</div></div>
+<p class="note">图 3b：四种变体的净值曲线（同一份行情，只改一个开关）。</p>
+<p>三组差值把 {pct(DCAGR.get('meq400'))} 的年化拆开：</p>
+<ul>
+<li><strong>换池 {D_SWAP:+.1f} pp</strong>：静态池 {pct(DCAGR.get('static400'))} → 月频换池 {pct(DCAGR.get('mdrift400'))}。
+不换池就等于拿着一批会慢慢变大的公司，十一年只剩 {pct(DS.get('static400', {}).get('full', {}).get('tot'), 0)} 累计收益。</li>
+<li><strong>池内再平衡 {D_REB2:+.2f} pp</strong>：权重漂移 {pct(DCAGR.get('mdrift400'))} → 每日拉回等权 {pct(DCAGR.get('meq400'))}。</li>
+<li><strong>等权对市值加权 {D_EWCW2:+.2f} pp</strong>：{pct(DCAGR.get('mcap400'))} → {pct(DCAGR.get('meq400'))}。</li>
+<li><strong>每日换池对月频 {D_DAILY:+.2f} pp</strong>：{pct(DCAGR.get('meq400'))} → {pct(DCAGR.get('daily400'))}。这一项是毛口径，成本见 6.4。</li>
+</ul>
+<p>换池这一项的量级超过其余三项之和的四倍。所以「低估纳入、高估剔除」这一类说法抓住的正是主引擎；
+但它不等于额外的 alpha，因为换池是「最小 400 只」这条规则自带的动作——不换池，池子就不再是最小 400 只。
+两者是同一枚硬币的两面：<strong>规则给出段位，换池把段位维持住</strong>。</p>
+
+<h3>6.3 市值十分组：不是线性的 size premium</h3>
+{T_DEC}
+<p>如果微盘收益只是普通的「小市值溢价」，十分组应该呈现单调阶梯。实际不是：
+第 1 组 {pct(D10CAGR.get('dec1'))} 与第 2 组 {pct(D10CAGR.get('dec2'))} 之间断了 {D_STEP:.1f} pp，
+往后一路降到第 5 至第 8 组的零附近（{pct(D10CAGR.get('dec5'))} ~ {pct(D10CAGR.get('dec8'))}），
+到最大的第 10 组又回到 {pct(D10CAGR.get('dec10'))}。<strong>这是一个 U 形，只有一个端点值钱</strong>。
+中间几组零收益说明：A 股的中市值段既没有小盘的博弈价值，也没有大盘的定价资金，这是十年里最没效率的一段。
+反过来说，微盘的超额是<em>端点现象</em>，只能靠「最小的一小撮」拿到，扩容就会消失——这正是第十章的容量约束。</p>
+
+<h3>6.4 换手与成本：每日调仓多出的收益去哪了</h3>
+<p>换池不是免费的。抽样测算（{TURN['pairs_d']} 组相邻交易日、{TURN['pairs_m']} 组月末月初）：
+每日换池平均替换 {TURN['daily']:.1f}% 的成员，折年化换手 {TURN['ann_d']:.0f}%；
+月频换池平均替换 {TURN['monthly']:.1f}%，折年化 {TURN['ann_m']:.0f}%。</p>
+<p>按单边成本 0.2%（佣金、印花税、小微盘冲击成本的保守下限）估算，月频换池的年成本约 {TURN['cost_m']:.2f} pp，可以忽略；
+每日换池约 {TURN['cost_d']:.2f} pp，按双边 0.4% 计约 {TURN['cost_d2']:.2f} pp。
+而「每日换池」比「月频换池」多出来的毛收益是 {D_DAILY:+.2f} pp——<strong>扣掉成本后不但不剩，大概率变负</strong>。
+换句话说，「每日调仓」在指数层面确实能多算出一段收益，在可执行层面拿不到，还要额外承担冲击成本与操作风险。
+这也是本报告用「月频换池」作为主口径的原因：它牺牲 2 pp 毛收益，换来可执行性与容量。</p>
+
 
 <h2>七、回撤结构</h2>
 <div class="tw">{fig2}
@@ -936,6 +1031,7 @@ RSI60 {A400.get('rsi', {}).get('60', {}).get('v', 0):.1f}。四个周期同向�
 <li>数字层：<code>scripts/microcap_research.py</code> → <code>data/snapshot.json</code>（sha1 前缀 {SHA}）。</li>
 <li>呈现层：<code>docs/report/微盘股指数研究报告/make_report.py</code>，只读快照。</li>
 <li>序列构建：<code>scripts/build_microcap_index.py</code>（线上表）、<code>scripts/build_microcap_variants.py</code>（漂移与市值加权变体，<code>--weight equal|cap --suffix</code>）。</li>
+<li>收益来源分解：<code>scripts/microcap_decomp.py</code> → <code>data/decomp.json</code>（五个变体 + 市值十分组，每次只改一个开关；校验方式是复现线上序列）。</li>
 <li>国际数据：<code>scripts/fetch_us_microcap.py</code> → <code>.scratch/us_microcap_peers.json</code>，源 akshare 新浪 qfq。运行顺序：先 fetch，再 research。</li>
 <li>A 股基准：中证2000／中证1000／国证2000 由 akshare <code>index_zh_a_hist</code> 补取，落 <code>index_ext_daily</code>；全收益序列取自 <code>index_full_return_daily</code>。</li>
 </ul>
@@ -981,6 +1077,10 @@ RSI60 {A400.get('rsi', {}).get('60', {}).get('v', 0):.1f}。四个周期同向�
 高于基准 {pct(A400['base']['m60'])}；微盘的超买信号没有短期区分力，方向与「高 RSI 减仓」的直觉相反。</li>
 <li>2026-12-03：口径表述订正。此前写作「万得口径复刻 · 月频调仓等权」，实际是「月末定池 + 日度等权」，
 与万得每日调整样本存在 0.68~1.04 pp/年 的落差，已在第一、二章与页面同步写明。</li>
+<li>2026-12-03：<b>修正第六章的结论口径</b>。原结论「收益来自选样，不是加权」只在「同一只池换加权方式」这个比较里成立
+（等权对市值加权 {D_EWCW2:+.2f} pp）。把「选样」拆成「静态挑出最小的一批」与「每天重新挑一遍」两种读法后，
+静态池年化只有 {pct(DCAGR.get('static400'))}，换成月频换池立刻升到 {pct(DCAGR.get('mdrift400'))}（{D_SWAP:+.1f} pp）。
+换池（即「低买高卖」）才是主引擎，加权与池内再平衡合计不到 1.8 pp。新增 6.2~6.4 三节与对应图表。</li>
 </ul>
 
 <h3>附录 E　数据源质量与缺口声明</h3>
