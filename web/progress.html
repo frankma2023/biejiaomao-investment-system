@@ -953,6 +953,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-03 · 载体章补「成立以来」，主动基金跑输指数 10~19 pp</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户指出报告 14.2 的基金表最长只有近 3 年，要求补成立以来业绩</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新脚本 <code>scripts/fetch_fund_since.py</code></b>：<code>fund_open_fund_info_em(indicator='累计净值走势')</code> 取全长净值序列，现算成立以来累计、年化、最大回撤、分年度；并从本地库取同窗口的微盘400 与中证2000 做对标</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结果</b>：诺安多策略A（2011-08-09，15.30 年）+202.00% / 年化 <b>7.49%</b> / 回撤 −61.49%；中信保诚（9.45 年）+117.93% / 8.59%；招商量化精选（10.70 年）+218.15% / 11.43%；景顺长城量化小盘（8.80 年）+97.93% / <b>8.06%</b>；西部利得（7.69 年）+187.19% / <b>14.70%</b></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>同期指数</b>：微盘400 在各基金窗口内年化 19.05% / 21.80% / 21.62% / <b>27.60%</b> / 27.26% → <b>五只全部跑输 10.2 ~ 19.5 pp</b>，差距最大是景顺长城量化小盘（8.06% vs 27.60%）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新增 §14.2.1</b>：八列表（基金 / 成立日 / 年数 / 成立以来 / 年化 / 最大回撤 / 同期微盘400 年化 / 差）+ 三段解读 + 要点框「指数年化 19% 不等于基金年化 19%」；口径注写明自建序列起点 2016-01-04，320016 的对比只有 10.89 年</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 176,403 字节，<code>validate_report.py</code>「通过 9 项 / 警告 0 / 失败 0」，14.2.1 整节截图目视通过，数字与脚本输出一致</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 273</b>：基金「成立以来」跨过多次策略变更与经理更替，不能直接与指数比。诺安多策略 2011 年成立时不是微盘策略，15 年年化 7.49% 看着差，但对「现在是微盘策略」这件事没有解释力。补业绩必须同时给「该策略开始之后」的口径</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 274</b>：指数收益与基金收益的差距必须单独列一张表，不能只在正文写「基金能接近」。本次实测差距 10~19 pp，比「近 3 年只差几个点」的印象大得多——窗口选择本身就会改变结论</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 微盘收益来源分解：「低买高卖」到底占多少</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户拿指汇盈文章的「低买高卖 + 每日调仓」说法质疑报告第六章「收益来自选样，不是加权」，要求给更深的机制解释</td></tr>

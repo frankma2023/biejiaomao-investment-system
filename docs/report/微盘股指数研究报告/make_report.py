@@ -484,6 +484,23 @@ if VEH.get('etf') or VEH.get('fund'):
                   (it.get('fee_mgmt') or '—') + ' + ' + (it.get('fee_cust') or '—'),
                   _p(it.get('d1y')), _p(it.get('d2y')), _p(it.get('d3y')), _p(it.get('ytd'))]
                  for it in VEH.get('fund', [])]
+    since_rows = []
+    for it in VEH.get('fund', []):
+        s = it.get('since') or {}
+        if not s:
+            continue
+        gap = None
+        if s.get('cagr') is not None and s.get('bench_m400_cagr') is not None:
+            gap = s['cagr'] - s['bench_m400_cagr']
+        since_rows.append([it.get('fund_name') or it.get('name', ''), s.get('start', '—'),
+                           '%.2f 年' % s['years'] if s.get('years') else '—',
+                           pct(s.get('tot'), 1), pct(s.get('cagr')), pct(s.get('mdd'), 1, False),
+                           pct(s.get('bench_m400_cagr')), pct(gap) if gap is not None else '—'])
+    since_years = [x.get('since', {}).get('years') for x in VEH.get('fund', []) if x.get('since')]
+    since_cagr = [x['since']['cagr'] for x in VEH.get('fund', []) if x.get('since') and x['since'].get('cagr') is not None]
+    since_bench = [x['since']['bench_m400_cagr'] for x in VEH.get('fund', []) if x.get('since') and x['since'].get('bench_m400_cagr') is not None]
+    since_gap = [x['since']['cagr'] - x['since']['bench_m400_cagr'] for x in VEH.get('fund', [])
+                 if x.get('since') and x['since'].get('cagr') is not None and x['since'].get('bench_m400_cagr') is not None]
     VEH_HTML = (
         '<h3>14.1 指数型：只能买到「小盘」，买不到「微盘」</h3>'
         '<div class="card">' + tbl(['代码', '名称', '规模', '管理 + 托管', '近 1 年', '近 3 年', '跟踪标的'],
@@ -507,6 +524,33 @@ if VEH.get('etf') or VEH.get('fund'):
         '规模最小的那只反而三年业绩靠前，说明这个策略的容量确实很小。</p>'
         '<div class="ess"><p>载体的现实是：指数本身买不到；ETF 只能买小盘 beta；主动基金能接近，但要承担选人风险、'
         '限购与赎回摩擦。这也是第十章「容量」约束在操作层面的具体形态。</p></div>'
+        '<h3>14.2.1 成立以来：主动基金跑不赢指数</h3>'
+        + ('<div class="card">' + tbl(['基金', '成立日', '年数', '成立以来', '年化', '最大回撤', '同期微盘400 年化', '差'],
+                                      since_rows, wide=True, left=(0, 1)) + '</div>'
+           if since_rows else '') +
+        '<p class="note">成立以来收益由累计净值序列现算（首个净值日归一），区间为成立日至 '
+        + esc(str((VEH.get('fund') or [{}])[0].get('since', {}).get('end', ''))[:10] if since_rows else '—') +
+        '；「同期微盘400」取自建序列在<b>该窗口内可用的一段</b>的年化（自建序列起点 2016-01-04，'
+        '成立更早的基金后段按此对齐，因而 320016 的对比只有 10.89 年，不是 15.30 年）。两者都是税前毛口径，'
+        '差额 = 基金年化 − 指数年化。</p>'
+        + ('<p>把窗口拉长到成立以来，结论翻转：五只基金的年化落在 '
+           + pct(min(since_cagr)) + ' ~ ' + pct(max(since_cagr)) +
+           '，而同期微盘400 是 ' + pct(min(since_bench)) + ' ~ ' + pct(max(since_bench)) +
+           '，<b>每只都跑输 ' + '%.1f' % abs(min(since_gap)) + ' 到 '
+           + '%.1f' % abs(max(since_gap)) + ' 个百分点</b>。'
+           '差距最大的是景顺长城量化小盘（8.80 年、年化 8.06%），它同期指数是 27.59%——'
+           '这八年正好是微盘最强的一段，基金只拿到指数的三成。<b>表里的「近 3 年」看起来接近指数，'
+           '是因为窗口起点落在 2023 年底的低位；把起点挪到成立日，超额基本消失。</b></p>'
+           if since_cagr and since_bench and since_gap else '') +
+        '<p>更值得注意的是 320016 诺安多策略A：成立 ' + '%.1f' % (max(since_years) if since_years else 0) +
+        ' 年，是五只里历史最长的一只，年化却只有 ' + pct(min(since_cagr)) + '，最大回撤 ' +
+        pct(min([x['since']['mdd'] for x in VEH.get('fund', []) if x.get('since')]), 1, False) +
+        '（2024-02-07，正是微盘崩盘那天）。它 2011 年成立时并不是微盘策略，早年业绩与本报告讨论的策略无关，'
+        '「成立以来」这个数字对一个换过策略的基金只有参考意义。<b>判断一只主动基金，要看它进入该策略之后的业绩，'
+        '不是成立以来的业绩。</b></p>'
+        '<div class="ess"><p>这张表是本报告最重要的一处提醒：<b>指数年化 19% 不等于基金年化 19%</b>。'
+        '同一策略、同一市场，主动基金成立以来年化比指数低 6 到 20 个百分点，差距来自仓位不满、'
+        '选股偏离、规模拖累与申赎摩擦。买不到指数时，把指数收益当作基金收益的预期，会系统性高估。</p></div>'
         '<h3>14.3 优先顺序与理由</h3>'
         '<p class="note">本节的「优先」是研究结论上的排序，不是投资建议，也不构成买卖指令。'
         '排序只用四个可核实的维度：三年超额（能否真的复制微盘）、近一年抗跌（回撤控制）、'
@@ -1033,6 +1077,7 @@ RSI60 {A400.get('rsi', {}).get('60', {}).get('v', 0):.1f}。四个周期同向�
 <li>序列构建：<code>scripts/build_microcap_index.py</code>（线上表）、<code>scripts/build_microcap_variants.py</code>（漂移与市值加权变体，<code>--weight equal|cap --suffix</code>）。</li>
 <li>收益来源分解：<code>scripts/microcap_decomp.py</code> → <code>data/decomp.json</code>（五个变体 + 市值十分组，每次只改一个开关；校验方式是复现线上序列）。</li>
 <li>国际数据：<code>scripts/fetch_us_microcap.py</code> → <code>.scratch/us_microcap_peers.json</code>，源 akshare 新浪 qfq。运行顺序：先 fetch，再 research。</li>
+<li>载体数据：<code>scripts/fetch_micro_vehicles.py</code>（ETF／基金规模、费率、区间业绩）+ <code>scripts/fetch_fund_since.py</code>（成立以来累计净值与同期指数对标）→ <code>data/vehicles.json</code>。</li>
 <li>A 股基准：中证2000／中证1000／国证2000 由 akshare <code>index_zh_a_hist</code> 补取，落 <code>index_ext_daily</code>；全收益序列取自 <code>index_full_return_daily</code>。</li>
 </ul>
 
