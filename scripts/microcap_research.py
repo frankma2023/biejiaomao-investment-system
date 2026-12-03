@@ -15,7 +15,8 @@ DB = os.path.join(PROJECT, 'data', 'lixinger.db')
 OUTDIR = os.path.join(PROJECT, 'docs', 'report', '微盘股指数研究报告', 'data')
 PEER = os.path.join(PROJECT, '.scratch', 'us_microcap_peers.json')
 
-WIN0, WIN1 = '2016-01-04', '2026-11-06'   # 全部指标的统一报告窗口
+WIN0 = '2016-01-04'
+WIN1 = None                                # 运行时取全序列共同末日，避免写死过期
 MF = os.path.join(PROJECT, 'docs', 'report', '微盘股指数研究报告', 'data', 'snapshot.json')
 
 
@@ -35,14 +36,29 @@ def main():
         return {d: v for d, v in c.execute(
             'SELECT date,close FROM index_ext_daily WHERE stock_code=?', (code,))}
 
+    CLASH = {}
+
+    def small(code):
+        """小盘基准：ext 存量 + index_daily_kline 增量，按日期并集。
+        中证2000 的东财源在 2026-11-09 后取不到，日线表仍在更新，故拼接；
+        重叠日期做一致性检查，差 >0.01% 记入 CLASH。"""
+        a = ext(code)
+        b = {d: v for d, v in c.execute(
+            "SELECT date,close FROM index_daily_kline WHERE stock_code=? AND kline_type='normal'",
+            (code,)) if v}
+        CLASH[code] = sum(1 for d in (set(a) & set(b)) if abs(a[d] / b[d] - 1) > 1e-4)
+        out = dict(b)
+        out.update(a)
+        return out
+
     S = {
         '微盘400(等权·日再平衡)': micro('400'),
         '微盘400(等权·月内漂移)': micro('400', 'microcap_index_daily_drift'),
         '微盘400(市值加权)': micro('400', 'microcap_index_daily_capw'),
         '微盘100(等权·日再平衡)': micro('100'),
         '微盘100(等权·月内漂移)': micro('100', 'microcap_index_daily_drift'),
-        '中证2000': ext('932000'),
-        '中证1000': ext('000852'),
+        '中证2000': small('932000'),
+        '中证1000': small('000852'),
         '沪深300(全收益)': tr('000300'),
         '中证红利(全收益)': tr('000922'),
         '中证全指(全收益)': tr('000985'),
@@ -58,7 +74,8 @@ def main():
     common = set(S['微盘400(等权·日再平衡)'])
     for v in S.values():
         common &= set(v)
-    win = sorted(d for d in common if d in common and WIN0 <= d <= WIN1)
+    WIN1 = max(common)
+    win = sorted(d for d in common if WIN0 <= d <= WIN1)
     n = len(win)
     yrs = n / 243.0
 
@@ -193,10 +210,11 @@ def main():
                        depth=round((low[1] / v[peakd] - 1) * 100, 1), recover=''))
     ev.sort(key=lambda e: e['depth'])
     SNAP['drawdown_events'] = ev[:10]
-    # 当前回撤
-    pk = max(v[d] for d in ks)
-    SNAP['current'] = dict(last_date=ks[-1], point=round(v[ks[-1]], 2),
-                           peak=round(pk, 2), dd=round((v[ks[-1]] / pk - 1) * 100, 2))
+    # 当前回撤（以报告窗口末日为准，避免与表内其他数字差一天）
+    kh = [d for d in ks if WIN0 <= d <= WIN1]
+    pk = max(v[d] for d in kh)
+    SNAP['current'] = dict(last_date=kh[-1], point=round(v[kh[-1]], 2),
+                           peak=round(pk, 2), dd=round((v[kh[-1]] / pk - 1) * 100, 2))
 
     # 锚定回撤分档前瞻
     dd = {}
@@ -406,6 +424,267 @@ def main():
             overlap_min=round(min(ov) * 100, 1),
             overlap_dates=len(shared)))
     SNAP['revision'] = rev
+
+    # ================= 买点诊断：三种方法各自有没有用 =================
+    widx = {d: i for i, d in enumerate(win)}
+
+    def fwd_at(d, h):
+        i = widx.get(d)
+        if i is None or i + h >= len(win):
+            return None
+        return v[win[i + h]] / v[d] - 1
+
+    ANY = 0   # 占位，保持下方代码可读
+
+    def series_for(idx_type):
+        return micro(idx_type)
+
+    def dd_series(vv, ds):
+        out = {}
+        p = vv[ds[0]]
+        for d in ds:
+            p = max(p, vv[d])
+            out[d] = vv[d] / p - 1
+        return out
+
+    def rsi_series(vals, p=14):
+        out = [None] * len(vals)
+        ag = al = 0.0
+        for i in range(1, len(vals)):
+            ch = vals[i] - vals[i - 1]
+            g = max(ch, 0.0)
+            l = max(-ch, 0.0)
+            if i <= p:
+                ag += g / p
+                al += l / p
+                if i == p and al:
+                    out[i] = 100 - 100 / (1 + ag / al)
+                elif i == p:
+                    out[i] = 100.0
+            else:
+                ag = (ag * (p - 1) + g) / p
+                al = (al * (p - 1) + l) / p
+                out[i] = 100 - 100 / (1 + ag / al) if al else 100.0
+        return out
+
+    def pctile(xs, cur):
+        return round(sum(1 for q in xs if q <= cur) / len(xs) * 100, 1)
+
+    BUCKETS = [('0~-10%', -0.10, 0.0), ('-10~-20%', -0.20, -0.10),
+               ('-20~-30%', -0.30, -0.20), ('-30% 以下', -1.0, -0.30)]
+    ADV = {}
+    for t in ('400', '100'):
+        vv = series_for(t)
+        ds = sorted(d for d in vv if d in widx)
+        ddv = dd_series(vv, ds)
+        bl = []
+        for lab, lo, hi in BUCKETS:
+            rows = {60: [], 120: [], 250: []}
+            for d in ds:
+                if lo <= ddv[d] < hi:
+                    for h in rows:
+                        x = fwd_at(d, h)
+                        if x is not None:
+                            rows[h].append(x)
+            if not rows[60]:
+                bl.append(dict(label=lab, n=0))
+                continue
+            bl.append(dict(
+                label=lab, n=len(rows[60]),
+                m60=round(statistics.mean(rows[60]) * 100, 2),
+                w60=round(sum(1 for q in rows[60] if q > 0) / len(rows[60]) * 100, 1),
+                m120=round(statistics.mean(rows[120]) * 100, 2),
+                w120=round(sum(1 for q in rows[120] if q > 0) / len(rows[120]) * 100, 1),
+                m250=round(statistics.mean(rows[250]) * 100, 2),
+                w250=round(sum(1 for q in rows[250] if q > 0) / len(rows[250]) * 100, 1)))
+        base = {}
+        for h in (60, 120, 250):
+            xs = [fwd_at(d, h) for d in ds]
+            xs = [x for x in xs if x is not None]
+            base['m%d' % h] = round(statistics.mean(xs) * 100, 2)
+            base['w%d' % h] = round(sum(1 for q in xs if q > 0) / len(xs) * 100, 1)
+        base['n'] = len([1 for d in ds if fwd_at(d, 250) is not None])
+
+        # RSI 多周期：当前值、分位、以及 RSI20 分档的 60 日前瞻
+        vals = [vv[d] for d in ds]
+        rsi_now, rsi_hist = {}, {}
+        for p in (6, 14, 20, 60):
+            arr = rsi_series(vals, p)
+            ok = [(d, arr[i]) for i, d in enumerate(ds) if arr[i] is not None]
+            xs = [a for _, a in ok]
+            rsi_hist[p] = {d: a for d, a in ok}
+            rsi_now[p] = dict(v=round(xs[-1], 1), pct=pctile(xs, xs[-1]),
+                              p10=round(sorted(xs)[int(0.10 * (len(xs) - 1))], 1),
+                              p90=round(sorted(xs)[int(0.90 * (len(xs) - 1))], 1),
+                              median=round(statistics.median(xs), 1))
+        rb = []
+        for lab, lo, hi in (('<30 超卖', -1e9, 30.0), ('30~50', 30.0, 50.0),
+                            ('50~70', 50.0, 70.0), ('≥70 超买', 70.0, 1e9)):
+            xs = [fwd_at(d, 60) for d, a in rsi_hist[20].items()
+                  if lo <= a < hi and widx[d] + 60 < len(win)]
+            xs = [x for x in xs if x is not None]
+            if not xs:
+                rb.append(dict(label=lab, n=0))
+                continue
+            rb.append(dict(label=lab, n=len(xs),
+                           m60=round(statistics.mean(xs) * 100, 2),
+                           w60=round(sum(1 for q in xs if q > 0) / len(xs) * 100, 1)))
+
+        # 加仓价位（按当前锚定高点）
+        cur_pk = max(vv[d] for d in ds)
+        last_d = ds[-1]
+        levels = []
+        for k in (10, 20, 30, 45):
+            lv = cur_pk * (1 - k / 100)
+            levels.append(dict(k=-k, level=round(lv, 1),
+                               need=round((lv / vv[last_d] - 1) * 100, 2)))
+        ADV[t] = dict(last_date=last_d, point=round(vv[last_d], 2),
+                      peak=round(cur_pk, 1),
+                      peak_date=max(ds, key=lambda d: vv[d]),
+                      dd=round((vv[last_d] / cur_pk - 1) * 100, 2),
+                      dd_pctile=pctile([ddv[d] for d in ds], ddv[last_d]),
+                      buckets=bl, base=base, rsi=rsi_now, rsi_buckets=rb,
+                      levels=levels)
+
+    # 估值：微盘自身没有估值序列，借中证2000（932000）披露
+    pe = {d: r for d, r in c.execute(
+        "SELECT date,pe_ttm FROM index_fundamental_daily WHERE stock_code='932000' "
+        "AND pe_ttm IS NOT NULL ORDER BY date")}
+    pb = {d: r for d, r in c.execute(
+        "SELECT date,pb FROM index_fundamental_daily WHERE stock_code='932000' "
+        "AND pb IS NOT NULL ORDER BY date")}
+    dy = {d: r for d, r in c.execute(
+        "SELECT date,dyr FROM index_fundamental_daily WHERE stock_code='932000' "
+        "AND dyr IS NOT NULL ORDER BY date")}
+    if pe:
+        pk_ = sorted(pe)
+        dy_scale = 100.0 if max(dy.values()) < 1.5 else 1.0
+        SNAP['valuation'] = dict(
+            code='932000', name='中证2000',
+            pe=round(pe[pk_[-1]], 2),
+            pe_pct=pctile([pe[d] for d in pk_], pe[pk_[-1]]),
+            pe_min=round(min(pe.values()), 2), pe_max=round(max(pe.values()), 2),
+            pb=round(pb[pk_[-1]], 3) if pk_[-1] in pb else None,
+            pb_pct=pctile([pb[d] for d in sorted(pb)], pb[pk_[-1]]) if pk_[-1] in pb else None,
+            pb_min=round(min(pb.values()), 3) if pb else None,
+            pb_max=round(max(pb.values()), 3) if pb else None,
+            dyr=round(dy[pk_[-1]] * dy_scale, 2) if pk_[-1] in dy else None,
+            first=pk_[0], n=len(pk_),
+            note='微盘股指数自建，无估值序列；本表用中证2000（932000）披露')
+    SNAP['advice'] = ADV
+
+    # ================= 成分重叠：自建微盘 vs 公开指数 =================
+    def comp_latest(t):
+        d = c.execute('SELECT MAX(eff_date) FROM microcap_index_component WHERE index_type=?',
+                      (t,)).fetchone()[0]
+        return d, {r[0] for r in c.execute(
+            'SELECT stock_code FROM microcap_index_component WHERE index_type=? AND eff_date=?',
+            (t, d))}
+
+    def idx_latest(code):
+        d = c.execute('SELECT MAX(date) FROM index_constituents WHERE index_code=?',
+                      (code,)).fetchone()[0]
+        if not d:
+            return None, set()
+        return d, {r[0] for r in c.execute(
+            'SELECT stock_code FROM index_constituents WHERE index_code=? AND date=?',
+            (code, d))}
+
+    ovl = {}
+    for t in ('400', '100'):
+        d0, pool = comp_latest(t)
+        row = dict(date=d0, n=len(pool), vs={})
+        for code, nm in (('000985', '中证全指'), ('000300', '沪深300'), ('000922', '中证红利')):
+            d1, other = idx_latest(code)
+            if not other:
+                row['vs'][nm] = dict(n=None)
+                continue
+            inter = len(pool & other)
+            row['vs'][nm] = dict(date=d1, n=len(other), inter=inter,
+                                 share=round(inter / len(pool) * 100, 1),
+                                 cover=round(inter / len(other) * 100, 1))
+        ovl['微盘' + t] = row
+    SNAP['overlap'] = ovl
+
+    # ================= 案例复盘：三个让你怀疑规则的时刻 =================
+    cases = []
+    picks = []
+    if ev:
+        picks.append(('最深的一次：−48.6% 的三年阴跌', min(ev, key=lambda e: e['depth'])))
+        for e in ev:
+            if e['low_date'] == '2024-02-07':
+                picks.append(('2024 年 1 月：24 个交易日的踩踏', e))
+                break
+        opens = [e for e in ev if not e['recover']]
+        if opens:
+            picks.append(('还没结束的一次：2026 年 5 月至今', max(opens, key=lambda e: e['start'])))
+    for label, e in picks:
+        i0 = widx.get(e['low_date'])
+        fwd = {}
+        if i0 is not None:
+            for h in (60, 120, 250):
+                if i0 + h < len(win):
+                    fwd['m%d' % h] = round((v[win[i0 + h]] / v[e['low_date']] - 1) * 100, 2)
+        days = None
+        if e['low_date'] and e['start']:
+            days = (datetime.strptime(e['low_date'], '%Y-%m-%d') -
+                    datetime.strptime(e['start'], '%Y-%m-%d')).days
+        rec = None
+        if e['recover']:
+            rec = (datetime.strptime(e['recover'], '%Y-%m-%d') -
+                   datetime.strptime(e['low_date'], '%Y-%m-%d')).days
+        cases.append(dict(label=label, start=e['start'], high=e['prev_high_date'],
+                          low=e['low_date'], depth=e['depth'], recover=e['recover'],
+                          days_to_low=days, days_to_recover=rec, fwd=fwd,
+                          from_low=round((v[ks[-1]] / v[e['low_date']] - 1) * 100, 1)
+                          if e['low_date'] in v else None))
+    SNAP['cases'] = cases
+
+    # ================= 投资方法对比（同一份 1 元资金） =================
+    def m_hold():
+        return v[ks[-1]] / v[ks[0]]
+
+    def m_dca():
+        months = {}
+        for d in ks:
+            months.setdefault(d[:7], []).append(d)
+        firsts = [months[m][0] for m in sorted(months)]
+        return sum(1.0 / v[d] for d in firsts) * v[ks[-1]] / len(firsts)
+
+    def m_tiers(th_list=(-0.10, -0.20, -0.30)):
+        cash = 1.0
+        pos = 0.0
+        armed = {th: True for th in th_list}
+        for d in ks:
+            for th in th_list:
+                if dd[d] > th / 2:
+                    armed[th] = True
+                if armed[th] and dd[d] <= th and cash > 0:
+                    part = 1.0 / len(th_list)
+                    pos += part / v[d]
+                    cash -= part
+                    armed[th] = False
+        return pos * v[ks[-1]] + cash
+
+    def m_rsi():
+        arr = rsi_series([v[d] for d in ks], 20)
+        cash, pos = 1.0, 0.0
+        last_buy = -99
+        for i, d in enumerate(ks):
+            if arr[i] is not None and arr[i] < 30 and i - last_buy >= 20 and cash >= 0.25:
+                pos += 0.25 / v[d]
+                cash -= 0.25
+                last_buy = i
+        return pos * v[ks[-1]] + cash
+
+    meth = []
+    for nm, mult in (('一直持有', m_hold()), ('每月定投', m_dca()),
+                     ('只在回撤档加仓', m_tiers()), ('RSI20<30 分批买', m_rsi())):
+        meth.append(dict(name=nm, multiple=round(mult, 3),
+                         total=round((mult - 1) * 100, 1),
+                         cagr=round((mult ** (1 / yrs) - 1) * 100, 2)))
+    SNAP['methods'] = dict(rows=meth, years=round(yrs, 2),
+                           note='同一份 1 元资金、同一窗口；加仓法未投入的现金按 0 收益计')
 
     # 图表序列（每 5 个交易日取 1 点，归一化到 1000，避免超大 HTML）
     chart_keys = ['微盘400(等权·月内漂移)', '微盘100(等权·月内漂移)', '中证2000',

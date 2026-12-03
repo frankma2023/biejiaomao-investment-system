@@ -948,6 +948,25 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <script src="shared/js/nav.js"></script>
 <script>Nav.init({brandIcon:"⬤",brandText:"项目进展",currentPage:"progress"})</script>
 
+<div class="lesson-card"><div class="ln">267. `'%,d' % x` 不是千分位写法，Python 没有这个格式符</div><div class="ld">给报告加表格时图省事写了 `'%,d' % n`，运行时报 <code>ValueError: unsupported format character ',' (0x2c) at index 1</code>。Python 的 `%` 格式里没有千分位分隔符，那是 C 的 `printf` 支持、Python 不支持；正确写法是 `'{:,}'.format(n)` 或 `f'{n:,}'`。同一次还踩了 `'RSI%d' % p`——`p` 是字符串键（`'6'`/`'14'`），`%d` 直接抛 <code>TypeError</code>，要写 `%s`。改文本渲染代码时，先想清楚占位符和值的类型是否匹配。</div></div>
+      <div class="lesson-card"><div class="ln">268. 前瞻收益的「胜率」是按天口径，同段行情里的相邻交易日不独立</div><div class="ld">回撤分档表的 60 日胜率 73.1%、250 日胜率 77.4% 看着很稳，但样本是「落在该档的交易日数」，一轮下跌里同一档会连续几十天触发。−30% 以下档只有 224 个交易日、集中在 2016–2018 与 2024 初两次事件里，独立事件不超过 6 次——这个胜率的有效样本量是 6，不是 224。所以报告里只把它当「排序参考」，不当作「概率」。要写概率就得按事件口径重算，并给出独立事件数。</div></div>
+      <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
+
+<div class="pg-section">
+<div class="section-title">📌 2026-12-03 · 微盘股研究报告升级：新增五章，把「能不能买」讲透</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户看到 400/100 微盘涨幅可观，要求用 <code>index-research</code> 出一份带专业洞察与详尽数据的调研报告</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>窗口延长</b>：2026-11-06 → 2026-12-01，2,650 个交易日 / 10.91 年；400 末值 6,674.5、年化 +17.99%（漂移口径）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新增五章</b>：十二章成分重叠（与中证全指重叠 96.8%，但只占全指的 7.6%）、十三章买点诊断（三法）、十四章可投资载体（ETF 只能买小盘 beta）、十五章案例复盘与方法对比、十六章现在能不能买</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>关键结论</b>：回撤分档 60 日并不单调（0~−10% 档 +5.44% 高于 −10~−20% 档 +3.90%），250 日才单调（+22.42 → +28.96 → +35.45 → +29.98%）；RSI20 ≥70 之后 60 日仍 +4.92%，高 RSI 不是卖点；PE 121 倍是亏损面导致的分母塌陷，估值对微盘失效</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>方法对比</b>：同一元资金 10.91 年 —— 一直持有 6.157 倍、每月定投 3.976 倍、只在回撤档加仓 8.704 倍、RSI20&lt;30 分批 6.388 倍</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>载体数据</b>：ETF 四只全部跟踪中证2000（159531/159532/159552/563300）；主动基金五年三业绩差 46pp（+66.86% ~ +20.83%），规模差一个量级</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>附录补齐</b>：17.1 分析菜单核对（15 项逐条打勾，估值项标「部分完成」并写明原因）；附录 C 增 ETF 区间业绩缺口与中证2000 拼接一致性（1,995 个重叠交易日最大差 0.000548%）；附录 D 增五条 2026-12-03 证伪记录</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：<code>validate_report.py</code> 通过 9 项 / 警告 0 / 失败 0；132 KB、18 章、26 表、4 个内联 SVG、页高 18,219 px、0 pageerror</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>缺口</b>：四只 ETF 的区间业绩未取到（东财接口断连 + 本地库无这些 ETF 日线），已在 14.1 与附录 C 写明，不影响结论</td></tr>
+</table>
+</div>
+
 <div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 微盘加买点诊断（6 板块）+ 红利页挂微盘入口</div>
 <table class="pg-table">

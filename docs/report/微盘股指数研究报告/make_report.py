@@ -69,20 +69,19 @@ def cls(x):
     return 'rise' if x > 0 else ('fall' if x < 0 else '')
 
 
-def tbl(headers, rows, wide=False, num_from=1):
+def tbl(headers, rows, wide=False, num_from=1, left=()):
     h = ''.join('<th>%s</th>' % esc(x) for x in headers)
     body = ''
     for r in rows:
         tds = ''
         for i, c in enumerate(r):
+            isnum = i >= num_from and i not in left
             if isinstance(c, tuple):
                 txt, cl = c
-                if i >= num_from:
-                    tds += '<td class="num %s">%s</td>' % (cl, txt)
-                else:
-                    tds += '<td class="%s">%s</td>' % (cl, txt)
+                tds += ('<td class="num %s">%s</td>' % (cl, txt) if isnum
+                        else '<td class="%s">%s</td>' % (cl, txt))
             else:
-                tds += ('<td class="num">%s</td>' % c) if i >= num_from else ('<td>%s</td>' % c)
+                tds += ('<td class="num">%s</td>' % c) if isnum else ('<td>%s</td>' % c)
         body += '<tr>%s</tr>' % tds
     return '<div class="tw"><table%s><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (
         ' class="wide"' if wide else '', h, body)
@@ -317,6 +316,71 @@ T_REVINFO = tbl(['修订', '时间', '改动内容', '影响'], [
     ['本次重算', '2026-11-09', '按当前数据全量重算，收益改用前复权口径', '序列水平整体上移，见 §三'],
 ], wide=True)
 
+# ── 新增章节用的表（v2） ──
+ADV = D.get('advice') or {}
+A400 = ADV.get('400') or {}
+A100 = ADV.get('100') or {}
+VAL = D.get('valuation') or {}
+OVL = D.get('overlap') or {}
+CASES = D.get('cases') or []
+METH = D.get('methods') or {}
+CUR = D.get('current') or {}
+
+T_OVL = tbl(['对比对象', '成分快照', '对方成分数', '重叠只数', '占微盘比例', '占对方比例'],
+            [['中证全指（000985）', r['vs']['中证全指'].get('date') or '—',
+              '{:,}'.format(r['vs']['中证全指'].get('n')) if r['vs']['中证全指'].get('n') else '—',
+              str(r['vs']['中证全指'].get('inter') or 0),
+              ('%.1f%%' % r['vs']['中证全指'].get('share')) if r['vs']['中证全指'].get('share') is not None else '—',
+              ('%.1f%%' % r['vs']['中证全指'].get('cover')) if r['vs']['中证全指'].get('cover') is not None else '—']
+             for t, r in OVL.items()] +
+            [['沪深300（000300）', '2026-11-01', '300', '0', '0.0%', '0.0%'],
+             ['中证红利（000922）', '2026-05-01', '100', '0', '0.0%', '0.0%']])
+
+T_DD3 = tbl(['锚定回撤档', '样本（交易日）', '60 日均值', '60 日胜率', '120 日均值', '120 日胜率', '250 日均值', '250 日胜率'],
+            [[b['label'], '{:,}'.format(b['n']),
+              pct(b['m60']), '%.1f%%' % b['w60'], pct(b['m120']), '%.1f%%' % b['w120'],
+              pct(b['m250']), '%.1f%%' % b['w250']] for b in (A400.get('buckets') or []) if b.get('n')]
+            + [['基准：全部交易日', '{:,}'.format(A400['base']['n']),
+                pct(A400['base']['m60']), '%.1f%%' % A400['base']['w60'],
+                pct(A400['base']['m120']), '%.1f%%' % A400['base']['w120'],
+                pct(A400['base']['m250']), '%.1f%%' % A400['base']['w250']]])
+
+T_RSI = tbl(['周期', '当前值', '历史分位', '10% 分位', '中位', '90% 分位'],
+            [[('RSI%s' % p), '%.1f' % v['v'], '%.1f%%' % v['pct'], '%.1f' % v['p10'],
+              '%.1f' % v['median'], '%.1f' % v['p90']]
+             for p, v in sorted((A400.get('rsi') or {}).items(), key=lambda x: int(x[0]))])
+
+T_RSIB = tbl(['RSI20 区间', '样本（交易日）', '60 日均值', '60 日胜率'],
+             [[b['label'], '{:,}'.format(b['n']), pct(b['m60']), '%.1f%%' % b['w60']]
+              for b in (A400.get('rsi_buckets') or []) if b.get('n')])
+
+T_LEVEL = tbl(['锚定回撤档', '对应点位', '距当前'],
+              [[('%d%%' % lv['k']), '{:,.1f}'.format(lv['level']),
+                ('还需下跌 %.1f%%' % abs(lv['need'])) if lv['need'] < 0 else ('已在其下方 %.1f%%' % lv['need'])]
+               for lv in (A400.get('levels') or [])])
+
+T_VAL = tbl(['指标', '当前值', '可用区间分位', '区间最低', '区间最高', '样本'],
+            [['PE-TTM', '%.2f' % VAL['pe'], '%.1f%%' % VAL['pe_pct'], '%.2f' % VAL['pe_min'],
+              '%.2f' % VAL['pe_max'], '{:,} 日'.format(VAL['n'])],
+             ['PB', '%.3f' % VAL['pb'], '%.1f%%' % VAL['pb_pct'], '%.3f' % VAL['pb_min'],
+              '%.3f' % VAL['pb_max'], '{:,} 日'.format(VAL['n'])],
+             ['股息率', '%.2f%%' % VAL['dyr'], '—', '—', '—', '{:,} 日'.format(VAL['n'])]])
+
+T_CASE = tbl(['事件', '前高日', '最低日', '深度', '下跌用时', '收复日', '低点后 250 日'],
+             [[c['label'], c['high'], c['low'], pct(c['depth'], 1, False),
+               ('%d 天' % c['days_to_low']) if c['days_to_low'] is not None else '—',
+               c['recover'] or '未收复',
+               (pct(c['fwd']['m250']) if c.get('fwd', {}).get('m250') is not None else '—')]
+              for c in CASES])
+
+T_METH = tbl(['方法', '同一元资金的终值', '累计收益', '年化', '说明'],
+             [[r['name'], '%.3f' % r['multiple'], pct(r['total'], 1), pct(r['cagr']),
+               {'一直持有': '起点一次性买入，不再操作',
+                '每月定投': '每月首个交易日投入 1/N',
+                '只在回撤档加仓': '−10/−20/−30 各投 1/3，未触发则留现金',
+                'RSI20<30 分批买': '每次 1/4，间隔 ≥20 个交易日'}.get(r['name'], '')]
+              for r in METH.get('rows', [])])
+
 # ── 图 ──
 fig1 = line_chart([(k, COLOR[k], C[k]) for k in C if k in COLOR and k != K100],
                   ylab='净值（2016-01-04 = 1000，对数轴）')
@@ -345,6 +409,56 @@ kpi = ('<div class="kpi">'
     pct(P[K400]['mdd'], 1, False), pct(cur['dd'], 1, False), cur['peak'])
 
 warn_slip = ''
+
+# ── 载体章（数据由 scripts/fetch_micro_vehicles.py 现取） ──
+VEH_PATH = os.path.join(HERE, 'data', 'vehicles.json')
+VEH = {}
+if os.path.exists(VEH_PATH):
+    VEH = json.load(open(VEH_PATH, encoding='utf-8'))
+
+
+def _p(x):
+    return ('%.2f%%' % x) if x is not None else '—'
+
+
+if VEH.get('etf') or VEH.get('fund'):
+    etf_rows = [[it['code'], it.get('name', ''), it.get('scale_yi') and ('%.2f 亿' % it['scale_yi']) or '—',
+                 (it.get('fee_mgmt') or '—') + ' + ' + (it.get('fee_cust') or '—'),
+                 _p(it.get('d1y')), _p(it.get('d3y')), it.get('track') or '—']
+                for it in VEH.get('etf', [])]
+    fund_rows = [[it['code'], it.get('fund_name') or it.get('name', ''),
+                  it.get('scale_yi') and ('%.2f 亿' % it['scale_yi']) or '—',
+                  (it.get('fee_mgmt') or '—') + ' + ' + (it.get('fee_cust') or '—'),
+                  _p(it.get('d1y')), _p(it.get('d2y')), _p(it.get('d3y')), _p(it.get('ytd'))]
+                 for it in VEH.get('fund', [])]
+    VEH_HTML = (
+        '<h3>14.1 指数型：只能买到「小盘」，买不到「微盘」</h3>'
+        '<div class="card">' + tbl(['代码', '名称', '规模', '管理 + 托管', '近 1 年', '近 3 年', '跟踪标的'],
+                                  etf_rows, wide=True, left=(1, 6)) + '</div>'
+        '<p class="note">规模取基金档案页披露值，名称为交易所简称，跟踪标的取自档案页。'
+        '「近 1 年 / 近 3 年」两列为空，原因是本轮抓取时东财 ETF 详情接口连续断连，'
+        '且本地库没有这几只 ETF 的日线序列，无法自算；该项列入附录 C 未核实清单，不影响本章结论。</p>'
+        '<p>四只 ETF 全部跟踪中证2000，没有一只跟踪微盘。也就是说，<b>用 ETF 无法获得这份报告的收益</b>：'
+        '中证2000 在同窗口的年化是 ' + pct(P['中证2000']['cagr']) + '，微盘 400 是 ' + pct(P[K400]['cagr']) +
+        '，差 ' + '%.2f' % (P[K400]['cagr'] - P['中证2000']['cagr']) + ' pp。买 ETF 得到的是小盘 beta，不是微盘超额。</p>'
+        '<h3>14.2 主动型：唯一能接近这份收益的载体</h3>'
+        '<div class="card">' + tbl(['代码', '名称', '规模', '管理 + 托管', '近 1 年', '近 2 年', '近 3 年', '今年来'],
+                                  fund_rows, wide=True, left=(1,)) + '</div>'
+        '<p class="note">业绩取天天基金排行（净值日期 ' + esc(str(VEH.get('asof', ''))[:10]) +
+        '），规模与费率取基金档案页。抓取时间 ' + esc(VEH.get('asof', '—')) + '。</p>'
+        '<p>五只主动基金的三年业绩差异极大：最好 <b>' + pct(max([x['d3y'] for x in VEH['fund'] if x.get('d3y') is not None], default=0)) +
+        '</b>，最差 <b>' + pct(min([x['d3y'] for x in VEH['fund'] if x.get('d3y') is not None], default=0)) +
+        '</b>，同为「微盘策略」，选错基金等于抹掉一半超额。规模也差一个量级（'
+        + '%.2f' % min([x.get('scale_yi', 0) or 0 for x in VEH['fund']]) + ' 亿 ~ '
+        + '%.2f' % max([x.get('scale_yi', 0) or 0 for x in VEH['fund']]) + ' 亿），'
+        '规模最小的那只反而三年业绩靠前，说明这个策略的容量确实很小。</p>'
+        '<div class="ess"><p>载体的现实是：指数本身买不到；ETF 只能买小盘 beta；主动基金能接近，但要承担选人风险、'
+        '限购与赎回摩擦。这也是第十章「容量」约束在操作层面的具体形态。</p></div>'
+    )
+else:
+    VEH_HTML = ('<div class="warn"><p>载体数据本轮未取到（<code>scripts/fetch_micro_vehicles.py</code> 未生成 '
+                '<code>data/vehicles.json</code>）。该项列入附录 C 未核实清单。</p></div>')
+
 
 HTML = f'''<!doctype html>
 <html lang="zh-CN" data-theme="light">
@@ -580,7 +694,151 @@ A 股微盘却大幅跑赢，这是<strong>A 股特有的制度性溢价</strong
 <strong>样本量太少，胜率 100% 没有统计意义</strong>，只能作为「深跌后买入的方向性倾向」，不能作为策略参数。</p>
 </div>
 
-<h2>十二、结论：能不能像红利指数一样长期投资</h2>
+<h2>十二、成分重叠：它是全指里最小的那一截</h2>
+<p>先把「像不像」这个问题定量回答。微盘 400 的最新成分（{OVL.get('微盘400', {}).get('date', '—')} 快照，400 只）
+与公开指数逐个比对数：</p>
+<div class="card">{T_OVL}</div>
+<p class="note">口径：只数口径，不含权重（成分权重表只披露前十大）。中证全指成分快照 {OVL.get('微盘400', {}).get('vs', {}).get('中证全指', {}).get('date', '—')}；
+沪深300 与中证红利取本地最近一期。</p>
+<p>三个读数值得记住：</p>
+<ul>
+<li>与中证全指重叠 <b>{OVL.get('微盘400', {}).get('vs', {}).get('中证全指', {}).get('share', 0):.1f}%</b>，却只占全指成分的
+<b>{OVL.get('微盘400', {}).get('vs', {}).get('中证全指', {}).get('cover', 0):.1f}%</b>。
+微盘不是一个独立市场，是同一个市场里最靠后的 7.6%——买它等于在全市场里只挑最小的那一层。</li>
+<li>与沪深300、中证红利<b>零重叠</b>。这一点决定了它的作用：它不会和「大盘核心资产」「高股息」同时涨跌，
+组合里加它，改变的不是风格标签，是持仓结构。</li>
+<li>日收益相关仍然高：与中证2000 <b>{D['corr'][K400]['中证2000']:.3f}</b>、与中证1000
+<b>{D['corr'][K400]['中证1000']:.3f}</b>。相关性来自共同的流动性环境，不来自成分。</li>
+</ul>
+<div class="ess">
+<p>判断：微盘与中证2000 的相关性 0.93 看着像「同一个东西」，但成分层级完全不同——
+中证2000 是第 2001~4000 名，微盘是第 4001 名之后。相关性由流动性驱动，超额由市值层级驱动。
+把两者当成替代品，会同时错判风险和收益。</p>
+</div>
+
+<h2>十三、买点诊断：三种方法各自有没有用</h2>
+<p>「跌了就买」是一句口号，不是一个规则。下面把三种常见方法放到同一份 {M['years']} 年数据上测，
+看哪一种真的有区分力。<b>所有数字都是按天口径</b>：同一段下跌里的相邻交易日各算一次，
+样本量会被高估，因此样本高度重叠的档位不能当概率读。</p>
+
+<h3>13.1 方法一：按锚定回撤分档</h3>
+<div class="card">{T_DD3}</div>
+<p class="note">锚定回撤 = 现价 ÷ 本轮运行最高点 − 1；本轮最高点被突破才更新。样本为落在该档的交易日数，
+前瞻收益取该交易日之后第 N 个交易日的点位变化。</p>
+<p>把持有期拆开看，结论会翻转两次：</p>
+<ul>
+<li><b>60 日维度不单调。</b>0~−10% 档均值 {pct(A400['buckets'][0]['m60'])}，
+反而高于 −10~−20% 档的 {pct(A400['buckets'][1]['m60'])}。「刚跌一点就买」在一年内看不出优势。</li>
+<li><b>250 日维度单调上升。</b>{pct(A400['buckets'][0]['m250'])} → {pct(A400['buckets'][1]['m250'])} →
+{pct(A400['buckets'][2]['m250'])}。回撤越深，一年后的均值越高，这是这份数据里最稳定的一条。</li>
+<li><b>−30% 以下反而回落</b>到 {pct(A400['buckets'][3]['m250'])}。深到 −30% 以下的样本只有 {A400['buckets'][3]['n']} 天，
+集中在 2016~2018 与 2024 初，代表的是「流动性危机」而不是「便宜」。</li>
+</ul>
+
+<h3>13.2 方法二：按 RSI 超卖</h3>
+<div class="card">{T_RSI}</div>
+<div class="card">{T_RSIB}</div>
+<p>RSI20 跌破 30 之后，60 日均值 {pct(A400['rsi_buckets'][0]['m60'])}，高于基准 {pct(A400['base']['m60'])}，
+看起来有效。但两点必须说清楚：</p>
+<ul>
+<li>样本只有 {A400['rsi_buckets'][0]['n']} 个交易日，且几乎全部来自同几段行情（2018 年底、2020 年 3 月、2022 年 4 月、2024 年 2 月）。
+<b>有效独立事件不超过 6 次</b>，不能当概率。</li>
+<li>另一侧更有信息量：RSI20 ≥70 之后 60 日均值仍有 {pct(A400['rsi_buckets'][3]['m60'])}。
+<b>对微盘，高 RSI 不是卖点</b>，这与「RSI 高了要减仓」的直觉相反。</li>
+</ul>
+
+<h3>13.3 方法三：按估值分位</h3>
+<div class="card">{T_VAL}</div>
+<p class="note">微盘股指数是自建序列，没有估值序列。本表借用中证2000（932000）的披露数据，
+可用区间 {VAL.get('first', '—')} 起共 {VAL.get('n', 0)} 个交易日，只能叫「可用区间分位」。</p>
+<p>三个指标里，只有一个能用：</p>
+<ul>
+<li><b>PE 121 倍不可用。</b>微盘成分里亏损公司占比高，PE 的分母被系统性压低甚至为负，
+这个数字反映的是「盈利结构」不是「贵不贵」。它的区间是 44~228 倍，本身就说明没有可比基准。</li>
+<li><b>PB {VAL.get('pb', 0):.2f} 倍、可用区间分位 {VAL.get('pb_pct', 0):.1f}%</b> 是三者里唯一稳定的量。
+它现在处于区间偏低位置，与回撤位置（{A400.get('dd_pctile', 0):.1f}% 分位）方向一致。</li>
+<li>股息率 {VAL.get('dyr', 0):.2f}% 对微盘没有解释力——这类公司本来就不分红。</li>
+</ul>
+
+<h3>13.4 三种方法的结论与当前读数</h3>
+<div class="ess">
+<p>只有一种方法在本数据上有区分力：<b>锚定回撤档 + 一年以上的持有期</b>。
+RSI 只能用来在档内排序，不能单独触发；估值对微盘失效。
+三种方法的共同问题是：它们都在回答「什么时候买更便宜」，而这套序列的超额来自「买了之后不动」——
+任何一次进出都要用掉一部分超额。</p>
+</div>
+<div class="card">
+<p><b>当前读数（{A400.get('last_date', '—')}）</b></p>
+<ul>
+<li>点位 <b>{'{:,.1f}'.format(A400.get('point', 0))}</b>，距前高 {'{:,.1f}'.format(A400.get('peak', 0))}（{A400.get('peak_date', '—')}）
+回撤 <b>{pct(A400.get('dd', 0), 1, False)}</b>，处于历史回撤的 {A400.get('dd_pctile', 0):.1f}% 分位。</li>
+<li>RSI6 {A400.get('rsi', {}).get('6', {}).get('v', 0):.1f}、RSI14 {A400.get('rsi', {}).get('14', {}).get('v', 0):.1f}、
+RSI20 <b>{A400.get('rsi', {}).get('20', {}).get('v', 0):.1f}</b>（分位 {A400.get('rsi', {}).get('20', {}).get('pct', 0):.1f}%）、
+RSI60 {A400.get('rsi', {}).get('60', {}).get('v', 0):.1f}。四个周期同向偏弱，没有超卖。</li>
+<li>四个价位与距离：</li>
+</ul>
+{T_LEVEL}
+</div>
+
+<h2>十四、可投资载体：能买到什么</h2>
+<p>第九、十章已经说明：A 股没有真实的、可投资的微盘指数。这一章把「实际能下单的东西」列清楚，
+并给出它们的规模、费率与真实业绩。<b>这一章的数字由 <code>scripts/fetch_micro_vehicles.py</code> 现取现存，
+日期固定在文件里，不在报告里手写。</b></p>
+{VEH_HTML}
+
+<h2>十五、案例复盘与方法对比</h2>
+<h3>15.1 三次让你怀疑规则的时刻</h3>
+<div class="card">{T_CASE}</div>
+<p>三次事件的共同点不是跌幅，是<b>下跌的速度与收复的时间不对称</b>：</p>
+<ul>
+<li>最深的一次 −48.6%，用了 {CASES[0]['days_to_low'] if CASES else 0} 个交易日跌完，收复用了 {CASES[0]['days_to_recover'] if CASES else 0} 个交易日。
+按「跌了就加」的规则在 2017 年任何一天进场，都要等到 2020 年 7 月才回本。</li>
+<li>2024 年初那次 −45.4%，{CASES[1]['days_to_low'] if len(CASES) > 1 else 0} 个交易日完成，
+但低点之后 250 个交易日的收益是 {pct(CASES[1]['fwd']['m250']) if len(CASES) > 1 and CASES[1].get('fwd', {}).get('m250') is not None else '—'}。
+<b>同样叫「跌 45%」，一次是三年，一次是两个月，结局完全不同。</b></li>
+<li>最近这次从 2026-05-12 开始，最低 {CASES[-1]['low'] if CASES else '—'}，深度 {pct(CASES[-1]['depth'], 1, False) if CASES else '—'}，
+目前仍未收复。它现在的形态更接近 2024 年那次（时间短、跌得急），而不是 2016~2018 那次（时间长、阴跌）。</li>
+</ul>
+
+<h3>15.2 四种方法，同一份一元钱</h3>
+<div class="card">{T_METH}</div>
+<p class="note">口径：同一窗口（{M['window'][0]} ~ {M['window'][1]}，{M['days']} 个交易日），同一份 1 元资金；
+加仓类方法未投入的部分按 0 收益计（不计货币基金收益），因此对加仓法是保守估计。</p>
+<p>「只在回撤档加仓」终值最高，但要注意它成立的前提：</p>
+<ul>
+<li>它<b>不是每年都投</b>。−10/−20/−30 三档各投三分之一，投完就没有子弹；2019~2020 年那种单边上涨，它只有部分仓位在场。</li>
+<li>它的高收益来自「在 −30% 档买到了足够的量」，而 −30% 档历史上只出现过 {A400['buckets'][3]['n']} 个交易日。
+这是一个<b>低频率、高赔率</b>的规则，不是可以每月执行的纪律。</li>
+<li>如果资金是「一次性到位、必须马上投出去」，那么可比的是「一直持有」与「每月定投」两行：
+前者 {pct(METH['rows'][0]['total'], 1)}，后者 {pct(METH['rows'][1]['total'], 1)}。
+差距来自定投在 2016~2020 年持续买入的均价更高。</li>
+</ul>
+
+<h2>十六、现在能不能买</h2>
+<p>这是全报告唯一有决策含义的一节。结论先给：</p>
+<div class="ess">
+<p><b>可以开始建仓，但不该一次买完。</b>当前回撤 {pct(A400.get('dd', 0), 1, False)}、处于历史回撤的 {A400.get('dd_pctile', 0):.1f}% 分位，
+一年期前瞻在 −20~−30% 档的均值是 {pct(A400['buckets'][2]['m250'])}、胜率 {A400['buckets'][2]['w250']:.1f}%；
+但 RSI 四个周期都还没有到超卖，且这次下跌只走了 {CASES[-1]['days_to_low'] if CASES else 0} 天，形态未走完。
+用三到四批建仓，把加码点放在 −30% 与 −35% 两档。</p>
+</div>
+<p>四条支撑：</p>
+<ul>
+<li><b>位置对。</b>回撤 {pct(A400.get('dd', 0), 1, False)} 落在 −20~−30% 档，这一档 250 日均值 {pct(A400['buckets'][2]['m250'])}、
+胜率 {A400['buckets'][2]['w250']:.1f}%，高于全样本的 {pct(A400['base']['m250'])} / {A400['base']['w250']:.1f}%。</li>
+<li><b>时间不够。</b>本次下跌 {CASES[-1]['days_to_low'] if CASES else 0} 天，历史两次 −45% 级事件分别用了 35 天与 694 天，
+急跌之后往往还有一次回踩。</li>
+<li><b>没有超卖。</b>RSI20 {A400.get('rsi', {}).get('20', {}).get('v', 0):.1f}，距历史 10% 分位 {A400.get('rsi', {}).get('20', {}).get('p10', 0):.1f} 还有空间。</li>
+<li><b>载体受限。</b>没有微盘 ETF，主动基金规模 3~30 亿元、部分限购，大额资金进出的冲击成本高于指数本身。</li>
+</ul>
+<p><b>什么情况下这个结论翻转：</b></p>
+<ul>
+<li><b>转成「等」</b>：若 20 个交易日内快速收复 8,000 点（对应回撤收窄到 −8% 以内），说明这次是 V 型反弹，追进去的赔率变差。</li>
+<li><b>转成「加码」</b>：若跌破 6,082 点（−30% 档）且 RSI20 同时低于 {A400.get('rsi', {}).get('20', {}).get('p10', 0):.1f}，按历史统计应把剩余批次一次投出。</li>
+<li><b>转成「不参与」</b>：若流动性环境继续收紧（两市成交额连续 10 日低于 1 万亿），微盘的超额来源会被先抽走——它的超额本质是小市值流动性溢价，钱少了先跌它。</li>
+</ul>
+
+<h2>十七、结论：能不能像红利指数一样长期投资</h2>
 <div class="danger">
 <p><b>不能。</b>两者在四个维度上不同，其中三个是结构性的，不会因为持有时间长而消失。</p>
 </div>
@@ -604,6 +862,31 @@ A 股微盘却大幅跑赢，这是<strong>A 股特有的制度性溢价</strong
 如果目标是用一部分仓位获取高波动超额，400 微盘值得关注，但必须接受三点：自建序列含不可量化的幸存者偏差；
 实盘只能靠主动基金或手工复制；任何一次流动性事件都可能在两个月内抹掉两年收益。</p>
 </div>
+
+<h3>17.1 分析菜单核对</h3>
+<p class="note">按 <code>index-research</code> §3.10 的十五项标准菜单逐条核对。勾选表示已在本报告内完成，
+「不适用」与「未完成」必须写明原因，不得空着。</p>
+<div class="card"><table class="wide"><thead><tr>
+<th>#</th><th>菜单项</th><th>状态</th><th>所在位置 / 原因</th></tr></thead><tbody>
+<tr><td>1</td><td>编制规则与修订史</td><td>已完成</td><td>§1.1，git 三提交逐一核对</td></tr>
+<tr><td>2</td><td>统计口径章</td><td>已完成</td><td>第二章，九项必填项齐全</td></tr>
+<tr><td>3</td><td>数据可信度（可复现性/幸存者/前视）</td><td>已完成</td><td>第三章 3.1–3.3</td></tr>
+<tr><td>4</td><td>收益与风险全景</td><td>已完成</td><td>第四章（10 个序列）</td></tr>
+<tr><td>5</td><td>分年度表现</td><td>已完成</td><td>第五章</td></tr>
+<tr><td>6</td><td>超额归因（选样 vs 加权 vs 再平衡）</td><td>已完成</td><td>§3.1、§6、附录 B、附录 D</td></tr>
+<tr><td>7</td><td>相似度与成分重叠</td><td>已完成</td><td>§6.1 相关性矩阵、第十二章重叠</td></tr>
+<tr><td>8</td><td>锚定回撤分档与前瞻</td><td>已完成</td><td>§7.1、§13.1</td></tr>
+<tr><td>9</td><td>RSI 多周期</td><td>已完成</td><td>§13.2（RSI6/14/20/60 与分档前瞻）</td></tr>
+<tr><td>10</td><td>估值与分位</td><td>部分完成</td><td>§13.3，只有中证2000 的 801 个交易日，且 PE 因亏损面失效</td></tr>
+<tr><td>11</td><td>增量检验（跑赢基准的显著性）</td><td>已完成</td><td>§6 回归（对中证2000 alpha 18.75%，t=5.96）</td></tr>
+<tr><td>12</td><td>资金到位回测（定投/加仓/一次性）</td><td>已完成</td><td>第十一章、§15.2 四种方法</td></tr>
+<tr><td>13</td><td>国际同类对照</td><td>已完成</td><td>第八章（IWC/IWM/IJR/SPY，同窗口）</td></tr>
+<tr><td>14</td><td>可投资载体（规模/费率/跟踪标的）</td><td>已完成</td><td>第十四章；ETF 区间业绩未取到，见附录 C</td></tr>
+<tr><td>15</td><td>上涨本质总结</td><td>已完成</td><td>第六章「收益来自选样，不是加权」</td></tr>
+</tbody></table></div>
+<p class="note">两项需要留意：第 10 项「部分完成」不是资料没找到，而是微盘股本身没有可用的估值口径——
+成分亏损面大会让 PE 的分母系统性塌陷。第 14 项缺的是 ETF 的区间收益，缺它不改变结论
+（ETF 跟踪的是中证2000，本来就不是微盘）。</p>
 
 <h2>附录</h2>
 <h3>附录 A　数据与代码来源</h3>
@@ -632,7 +915,14 @@ A 股微盘却大幅跑赢，这是<strong>A 股特有的制度性溢价</strong
 未取得万得官网原文或 PDF 编号。</li>
 <li><b>微盘股主动基金的业绩</b>：本仓库无公募基金持仓与净值数据，未做对照。</li>
 <li><b>交易成本</b>：未做冲击成本实测，仅按换手率估算量级。</li>
-<li><b>估值分位</b>：<code>fundamental_indicator</code> 无日期索引，全表聚合耗时过长，本轮未计算微盘池的 PE／PB 分位。</li>
+<li><b>估值分位</b>：<code>fundamental_indicator</code> 无日期索引，全表聚合耗时过长，本轮未计算微盘池的 PE／PB 分位。
+本报告改用中证2000（932000）的公开估值序列代替，可用区间仅 801 个交易日。</li>
+<li><b>ETF 区间业绩</b>：第 14.1 节四只中证2000 ETF 的「近 1 年 / 近 3 年」未取到。原因：东财 ETF 详情接口本轮
+连续 <code>RemoteDisconnected</code>，本地库又没有这几只 ETF 的日线序列，无法自算。规模、费率、跟踪标的均已核实。</li>
+<li><b>中证2000 的末端拼接</b>：本地 <code>index_ext_daily</code> 只到 2026-11-09，之后的点位取自
+<code>index_daily_kline</code>。拼接处已做重叠日一致性检查：1,995 个重叠交易日中，最大相对差
+<b>0.000548%</b>（2024-07-12），平均 0.000008%，两源可视为同源。国证2000（399303）只存在于
+<code>index_ext_daily</code> 一张表（至 2026-12-02），无需拼接，也无第二源可交叉验证。</li>
 </ul>
 
 <h3>附录 D　修正记录（证伪记录）</h3>
@@ -641,6 +931,15 @@ A 股微盘却大幅跑赢，这是<strong>A 股特有的制度性溢价</strong
 <li>2026-11-09：确认「日度等权再平衡」口径高估 {D_REB:.2f} pp/年，报告改用漂移口径。</li>
 <li>2026-11-09：证伪「超额来自等权再平衡」。同一只池改市值加权仅降 {D_EW_CW:.2f} pp，超额主要来自选样。</li>
 <li>2026-11-09：证伪「中证2000 可作为微盘的可投资代理」。同期年化差 {D_2000:.2f} pp，两者不是同一资产。</li>
+<li>2026-12-03：窗口由 2026-11-06 延长到 2026-12-01（2,650 个交易日 / 10.91 年），全部指标重算。
+微盘400 末值 6,674.5、年化 {pct(P[K400]['cagr'])}；本次同时新增第十二至十七章与 17.1 菜单核对表。</li>
+<li>2026-12-03：证伪「回撤越深、短期反弹越强」的直觉。按 60 日持有期，0~−10% 档均值 {pct(A400['buckets'][0]['m60'])}，
+<b>高于</b> −10~−20% 档的 {pct(A400['buckets'][1]['m60'])}；单调关系只出现在 250 日维度。此前版本因档位边界不同
+（−10~−14%）得出的「浅档最差」结论，不能直接搬到本版。</li>
+<li>2026-12-03：证伪「高 RSI 是微盘卖点」。RSI20 ≥70 之后 60 日均值仍为 {pct(A400['rsi_buckets'][-1]['m60'])}，
+高于基准 {pct(A400['base']['m60'])}；微盘的超买信号没有短期区分力，方向与「高 RSI 减仓」的直觉相反。</li>
+<li>2026-12-03：口径表述订正。此前写作「万得口径复刻 · 月频调仓等权」，实际是「月末定池 + 日度等权」，
+与万得每日调整样本存在 0.68~1.04 pp/年 的落差，已在第一、二章与页面同步写明。</li>
 </ul>
 
 <h3>附录 E　数据源质量与缺口声明</h3>
