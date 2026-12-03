@@ -469,6 +469,13 @@ VEH = {}
 if os.path.exists(VEH_PATH):
     VEH = json.load(open(VEH_PATH, encoding='utf-8'))
 
+# 基金 vs 指数逐年对照（scripts/fetch_fund_vs_idx.py）
+FVI_PATH = os.path.join(HERE, 'data', 'fund_vs_idx.json')
+FVI = {}
+if os.path.exists(FVI_PATH):
+    FVI = json.load(open(FVI_PATH, encoding='utf-8'))
+
+
 
 def _p(x):
     return ('%.2f%%' % x) if x is not None else '—'
@@ -501,6 +508,27 @@ if VEH.get('etf') or VEH.get('fund'):
     since_bench = [x['since']['bench_m400_cagr'] for x in VEH.get('fund', []) if x.get('since') and x['since'].get('bench_m400_cagr') is not None]
     since_gap = [x['since']['cagr'] - x['since']['bench_m400_cagr'] for x in VEH.get('fund', [])
                  if x.get('since') and x['since'].get('cagr') is not None and x['since'].get('bench_m400_cagr') is not None]
+
+    # ── 14.2.2 / 15.3 用的对照数据 ──
+    FVI_F = FVI.get('funds', [])
+    FVI_YY = FVI.get('index_yearly', {})
+    fvi_years = sorted(FVI_YY)
+    FVI_DISC = [[x['name'], '%s' % x['start'], x['idx_mult'] and ('%.2f 倍' % x['idx_mult']) or '—',
+                 '%.2f 倍' % x['mult'], '%.0f%%' % (x['ratio'] * 100),
+                 '%.2f' % x['corr']] for x in FVI_F]
+    fvi_corr_min = '%0.2f' % min([x['corr'] for x in FVI_F], default=0)
+    fvi_corr_max = '%0.2f' % max([x['corr'] for x in FVI_F], default=0)
+    fvi_ratio_min = min([x['ratio'] for x in FVI_F], default=0)
+    fvi_ratio_max = max([x['ratio'] for x in FVI_F], default=0)
+    # 逐年表：行=年，列=指数 + 各基金
+    YCOLS = [x['name'].replace('混合', '').replace('股票', '').replace('(LOF)A', '')[:8] for x in FVI_F]
+    FVI_YROWS = []
+    for y in fvi_years:
+        row = [y, pct(FVI_YY.get(y), 1)]
+        for x in FVI_F:
+            row.append(pct((x.get('yearly') or {}).get(y, [None])[0], 1))
+        FVI_YROWS.append(row)
+    FVI_YTBL = tbl(['年'] + ['指数'] + YCOLS, FVI_YROWS, wide=True, left=(0,))
     VEH_HTML = (
         '<h3>14.1 指数型：只能买到「小盘」，买不到「微盘」</h3>'
         '<div class="card">' + tbl(['代码', '名称', '规模', '管理 + 托管', '近 1 年', '近 3 年', '跟踪标的'],
@@ -551,6 +579,23 @@ if VEH.get('etf') or VEH.get('fund'):
         '<div class="ess"><p>这张表是本报告最重要的一处提醒：<b>指数年化 19% 不等于基金年化 19%</b>。'
         '同一策略、同一市场，主动基金成立以来年化比指数低 6 到 20 个百分点，差距来自仓位不满、'
         '选股偏离、规模拖累与申赎摩擦。买不到指数时，把指数收益当作基金收益的预期，会系统性高估。</p></div>'
+        '<h3>14.2.2 它们真的在跟踪微盘吗：逐年对照</h3>'
+        '<p class="note">同一窗口逐日对齐后算逐年收益，基金取累计净值，指数取自建微盘400。'
+        '相关系数是把这 11 个年度收益与指数做一次横截面相关，不是日收益相关。</p>'
+        + ('<div class="card">' + FVI_YTBL + '</div>' if FVI_F else '') +
+        '<p>这张表最能说明问题。<b>2017 年指数跌 23.0%，而诺安多策略只跌 5.5%、招商量化精选跌 4.8%、'
+        '中信保诚反而是涨 1.1%</b>——如果真按微盘持仓，那一年不可能只跌这么点。'
+        '2021 年指数涨 50.1%，诺安只有 +2.1%、中信保诚 +8.5%；2022 年指数涨 17.0%，'
+        '五只全部为负或接近零（诺安 −24.4%、景顺长城 −17.5%、西部利得 −16.5%、中信保诚 −6.2%、招商 −1.0%）；'
+        '2023 年指数涨 45.5%，五只全部跑输 27 到 47 个百分点。'
+        '连续三年方向相反，不可能是跟踪误差，只能是持仓不同。</p>'
+        '<p>到了 2025 年才同向：指数 +80.8%，五只 +71.0% / +42.6% / +40.4% / +33.5% / +29.3%——'
+        '方向对上了，幅度仍只拿到三到九成。相关系数落在 ' + fvi_corr_min + ' 到 ' + fvi_corr_max +
+        ' 之间，说明它们确实有大小盘方向的暴露，但没有一只把微盘当成基准。</p>'
+        '<div class="ess"><p>结论分两层。<b>可以说的是</b>：这五只是「有大小盘暴露的量化选股」，'
+        '微盘暴露逐年变化，个别年份接近零，因此不能用它们的业绩检验本报告的微盘序列。<b>'
+        '不能说的是</b>：它们是否正式修改过投资范围或业绩基准。这需要看历次招募说明书与基金合同变更公告，'
+        '本报告没有取到，列入附录 C。净值只能证明「行为变了」，不能证明「合同改了」。</p></div>'
         '<h3>14.3 优先顺序与理由</h3>'
         '<p class="note">本节的「优先」是研究结论上的排序，不是投资建议，也不构成买卖指令。'
         '排序只用四个可核实的维度：三年超额（能否真的复制微盘）、近一年抗跌（回撤控制）、'
@@ -993,6 +1038,23 @@ RSI60 {A400.get('rsi', {}).get('60', {}).get('v', 0):.1f}。四个周期同向�
 前者 {pct(METH['rows'][0]['total'], 1)}，后者 {pct(METH['rows'][1]['total'], 1)}。
 差距来自定投在 2016~2020 年持续买入的均价更高。</li>
 </ul>
+
+<h3>15.3 理论值到手的折扣：指数 6.7 倍，基金 1.7~3.2 倍</h3>
+<p>15.2 的四个终值全部由<b>指数点位</b>算出来。指数不能直接买，所以这些数字是上限，不是能拿到的收益。
+把同一份 1 元交给真实载体，结果如下：</p>
+{('' + '<div class="card">' + tbl(['基金', '起算日', '同期指数 1 元终值', '基金 1 元终值', '到手比例', '年度收益相关'], FVI_DISC, wide=True, left=(0, 1)) + '</div>') if FVI_F else ''}
+<p class="note">起算日为基金与指数的第一个共同交易日：诺安与招商从 2016-01-04 前后开始，
+其余三只从各自成立后的第一个共同交易日开始。到手比例 = 基金 1 元终值 ÷ 同期指数 1 元终值。
+用累计净值，含分红再投，税前。</p>
+<p>五只基金分别拿到指数的 <b>{'%.0f' % (fvi_ratio_min * 100)}% 到 {'%.0f' % (fvi_ratio_max * 100)}%</b>。
+换句话说，15.2 里「一直持有 +515.7%、1 元变 6.16 元」这条，落到真实产品上是 <b>+72% 到 +217%（1 元变 1.72 到 3.17 元）</b>。
+其余三条方法没有对应的产品序列可对照，按同样比例折算只能得到量级，不宜写进结论。
+这不是收费造成的——两只 0.20% 费率的 ETF 也拿不到指数收益，因为指数收益的一半来自
+「每天把小票换成更小的票」这个动作，而基金无法照做：它有持仓集中度限制、有申赎现金流、
+有冲击成本，也不敢把全部仓位压在 15 亿市值以下。</p>
+<div class="ess"><p>所以本报告的所有方法回测都要加一句限定：<b>它衡量的是规则本身的收益，不是产品的收益</b>。
+规则有效不等于能买到。要把 15.2 的数字当预期，会系统性高估三到四倍。
+真实可预期的量级，是把指数年化 17.99% 打到 6%~13%——这也正好是五只基金成立以来的实际水平。</p></div>
 
 <h2>十六、现在能不能买</h2>
 <p>这是全报告唯一有决策含义的一节。结论先给：</p>
