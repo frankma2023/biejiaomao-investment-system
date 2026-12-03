@@ -967,6 +967,9 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 187,573 字节，校验「通过 9 项 / 0 / 0」，§2.1 截图目视通过（首列加 nowrap 后不再逐字换行）；微盘页 9 个 panel、0 pageerror、口径声明文本断言通过</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 277</b>：写「官方未公开」之前必须把检索路径与返回结果记下来（哪个接口、返回了什么），否则读者无法判断是没找到还是没找</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 278</b>：二手来源互相矛盾时不要把两种说法合成一句，也不要在自己没有依据时二选一——把「谁说了什么、什么时候说的」并列写进表，结论写「无法确认」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>二次取证（用户提供线索后）</b>：改用万得站内 <code>globalsearch</code> 与 <code>announcement?category=compileScheme</code> 接口，取得官方公告《关于发布新万得微盘股指数的公告》（2024-12-19）：<b>868008 于 2025-01-02 上线</b>，前身 <b>8841431 同日改名「万得微盘股日频等权指数」</b>，新指数继承名称与历史点位，基日 1999-12-30、基点 1000、发布日沿用 2021-03-08。公告与《万得小市值系列指数编制方案》已存 <code>docs/report/微盘股指数研究报告/refs/</code></td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 280</b>：写「查不到」之前先验证搜索工具本身。本次 <code>web_search</code> 返回 HTTP 405（端点 <code>open.bigmodel.cn/v1/tools/search</code> 不存在该接口），备用 DuckDuckGo 后端把中文查询切成单字（「万得微盘股…」→ 百度百科「万」字），于是中英文检索全废。「工具坏了」和「资料不存在」是两件事，回复里必须分开说</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 281</b>：看别人给的指数结论，先查代码沿革。本次 868008 与 8841431 在 2025-01-02 之前是同一序列、之后分叉（同日读数 549,388.85 vs 503,454.74），「互称别名」的说法只在分叉前成立；十年对照实质是「月频 vs 日频」</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 279</b>：改报告里的大段 HTML 用脚本文件（Python）改，不要在 PowerShell 里塞 heredoc——本次 heredoc 被 PowerShell 解析成语法错误，全部改成 <code>.scratch/*.py</code> 才通过</td></tr>
 </table></div>
 
