@@ -15,7 +15,7 @@ from matplotlib.patches import FancyBboxPatch
 
 ROOT = r'D:\hanako\investment-system'
 DB = os.path.join(ROOT, 'data', 'lixinger.db')
-OUT = os.path.join(ROOT, 'docs', 'article', '微盘笔记01_十年18%但你买不到')
+OUT = os.path.join(ROOT, 'docs', 'article', '微盘股笔记', '微盘笔记01_十年18%但你买不到')
 IMG = os.path.join(OUT, 'images')
 os.makedirs(IMG, exist_ok=True)
 

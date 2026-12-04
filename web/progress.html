@@ -990,7 +990,7 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>报告 §2.1 频率行改口径</b>：由「二手（兴银）记为按月」改为「多数二手一致记为 2025-01-02 起按月调仓（百度百科、私募排排网、南方基金、渐近投研、兴银基金）」；表下结论由「无法逐日对齐」改为「按月频对齐，若官方实为其它频率则这一段差额需重算」</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>报告 §6.4 补三项外部证据</b>：长江证券月均调出约 42 只（约占成分 10.5%，该口径与本站「每日替换 2.9%」不可直接相减）；海通证券单边千三／千五测算费后年化 −6%／−10%，且指出降为月频影响有限、降到季频才明显削弱；中信保诚公开表示严格日频再平衡会被交易与冲击成本侵蚀。与本站「月频可执行、日频拿不到」的结论同向</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>报告其余三处订正</b>：§1 与 868008 的差异由「两处」改为「三处」并指向 §2.1／§6.2；§13 三张表的 868008 行删掉未证实的「月度调整」，改为「现行为 2025-01-02 上线的新指数，前身 8841431 为日频等权」；附录 D 把「日度等权 vs 月内漂移」与「月频 vs 日频」两笔差额拆开写</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 01（<code>docs/article/微盘笔记01_十年18%但你买不到</code>）同步</b>：03 节口径表频率行、04 节 868008 行、p5 脚注、正文两处「公开说法互相矛盾」全部改为「官方公告未明写频率，多数二手一致记为月频」；p2 副标的「6.7 倍」原为硬编码的旧窗口值，改为按曲线末值现算（<b>6.2 倍</b>）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 01（<code>docs/article/微盘股笔记/微盘笔记01_十年18%但你买不到</code>）同步</b>：03 节口径表频率行、04 节 868008 行、p5 脚注、正文两处「公开说法互相矛盾」全部改为「官方公告未明写频率，多数二手一致记为月频」；p2 副标的「6.7 倍」原为硬编码的旧窗口值，改为按曲线末值现算（<b>6.2 倍</b>）</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 191,058 字节，<code>validate_report.py</code>「通过 9 项 / 警告 0 / 失败 0」，§2.1 与 §6.4 截图目视通过；笔记两版各 4 张表 5 张图、无横向溢出、<code>[object Object]</code>/<code>undefined</code>/<code>NaN</code>/<code>%%</code> 计数均为 0</td></tr>
 </table>
 </div>
@@ -1006,7 +1006,7 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>定池频率的量化影响</b>：日频比月频年化 +19.14% → +21.32%（<b>+2.18 pp 毛</b>），按双边成本年化多付 2.79 pp，净效果 −0.6~+0.8 pp，所以「本站与万得差几个点」主要取决于万得按日还是按月</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>报告附录 C 改为取证记录</b>：四条检索路径与返回结果、868114 公告细节、二手矛盾三处，并明确写「只写未取得、不给频率结论」</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>页面同步</b>：<code>web/index-scan/microcap.html</code> 的「口径声明」由「与万得的两处差异」改为「<b>三处差异</b>」，第一项写明万得官方未公开、二手矛盾、改日频的量化代价（+2.18 pp 毛／−2.79 pp 成本），并补 868114 半年度调样与「万得 868008 本身也无 ETF」</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>小红书笔记 01 主文本改报告腔</b>：<code>docs/article/微盘笔记01_十年18%但你买不到/</code> 的 <code>index.html</code> 用报告腔，说人话版移到 <code>index_plain.html</code>；顺带修掉 <code>whitespace:nowrap</code> 把 4 列对照表挤成一列、以及 <code>3.1%%</code> 被原样输出的两处排版问题</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>小红书笔记 01 主文本改报告腔</b>：<code>docs/article/微盘股笔记/微盘笔记01_十年18%但你买不到/</code> 的 <code>index.html</code> 用报告腔，说人话版移到 <code>index_plain.html</code>；顺带修掉 <code>whitespace:nowrap</code> 把 4 列对照表挤成一列、以及 <code>3.1%%</code> 被原样输出的两处排版问题</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 187,573 字节，校验「通过 9 项 / 0 / 0」，§2.1 截图目视通过（首列加 nowrap 后不再逐字换行）；微盘页 9 个 panel、0 pageerror、口径声明文本断言通过</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 277</b>：写「官方未公开」之前必须把检索路径与返回结果记下来（哪个接口、返回了什么），否则读者无法判断是没找到还是没找</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 278</b>：二手来源互相矛盾时不要把两种说法合成一句，也不要在自己没有依据时二选一——把「谁说了什么、什么时候说的」并列写进表，结论写「无法确认」</td></tr>

@@ -16,7 +16,7 @@ import micro_note_kit as K
 from micro_note_kit import (AMBER, BG, BLUE, CARD, GRAY, GREEN, LINE, MUTED, PURPLE, RED, TEAL,
                             TXT, canvas, card, fig, foot, head, save, set_out, write_html)
 
-OUT, IMG = set_out('微盘笔记02_钱不是从买小公司来的')
+OUT, IMG = set_out('微盘股笔记', '微盘笔记02_钱不是从买小公司来的')
 
 DEC = json.load(open(os.path.join(K.ROOT, 'docs', 'report', '微盘股指数研究报告', 'data', 'decomp.json'),
                      encoding='utf-8'))

@@ -29,8 +29,8 @@ GRAY = '#6b7280'
 STATE = {'out': None, 'img': None}
 
 
-def set_out(dirname):
-    out = os.path.join(ART, dirname)
+def set_out(*parts):
+    out = os.path.join(ART, *parts)
     img = os.path.join(out, 'images')
     os.makedirs(img, exist_ok=True)
     STATE['out'], STATE['img'] = out, img
