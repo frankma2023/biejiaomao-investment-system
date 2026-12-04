@@ -952,6 +952,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">268. 前瞻收益的「胜率」是按天口径，同段行情里的相邻交易日不独立</div><div class="ld">回撤分档表的 60 日胜率 73.1%、250 日胜率 77.4% 看着很稳，但样本是「落在该档的交易日数」，一轮下跌里同一档会连续几十天触发。−30% 以下档只有 224 个交易日、集中在 2016–2018 与 2024 初两次事件里，独立事件不超过 6 次——这个胜率的有效样本量是 6，不是 224。所以报告里只把它当「排序参考」，不当作「概率」。要写概率就得按事件口径重算，并给出独立事件数。</div></div>
       <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
 
+      <div class="lesson-card"><div class="ln">270. 搜索能力默认继承「所选模型路由的 origin」，模型搬到第三方网关，搜索会跟着搬过去</div><div class="ld">本次 <code>web_search</code> 报 <code>DeepSeek API error (HTTP 405)</code>，URL 是 <code>https://open.bigmodel.cn/v1/tools/search</code>。根因不在搜索插件：<code>web-deepseek-api</code> 未配置 <code>searchBaseURL</code> 时，按「所选模型路由解析后的 Messages 基础地址」的 origin 拼 <code>/v1/tools</code>；而本机 <code>llm-deepseek.baseURL</code> 指向 <code>open.bigmodel.cn/api/paas/v4/chat/completions</code>，于是搜索被带到智谱的域名，那里没有这个接口。修法是把能力固定在官方端点：<code>searchBaseURL: https://api.deepseek.com/v1/tools</code> + <code>searchApiKeyEnv: DEEPSEEK_API_KEY</code>（fetch 同理）。教训：换模型网关时，要一起检查那些「继承模型路由」的旁路能力——搜索、抓取、标题生成都可能被静默带走。</div></div>
+      <div class="lesson-card"><div class="ln">271. 多家二手来源一致，不构成证据，但能把「未明写」降级成「可用的假设」</div><div class="ld">万得 868008 的调仓频率，官方公告正文没有写。此前报告只引一家（兴银基金）写「按月」，于是我写成「二手说法互相矛盾，无法对齐」。换用可用的搜索端点后，百度百科、私募排排网、南方基金、渐近投研、兴银基金五处独立材料都写「2025-01-02 起按月调仓」，口径一致、时点一致。这不等于官方确认，但足以把结论从「无法对齐」改成「按月频对齐，若官方实为其它频率则这一段差额需重算」。写报告时要把来源层级与失效条件一起写出来，而不是把「查不到官方原文」升级成「什么都推不出来」。</div></div>
+<div class="pg-section">
+<div class="section-title">📌 2026-12-04 · 三处订正：报告口径、笔记文案、搜索端点</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>搜索端点已修</b>：<code>web_search</code> 原报 <code>HTTP 405</code>，URL 落在 <code>open.bigmodel.cn/v1/tools/search</code>。根因是「未配 <code>searchBaseURL</code> 时继承所选模型路由的 origin」，而 <code>llm-deepseek.baseURL</code> 指向智谱网关。已在 <code>cordis.patch.yml</code> 的 <code>web-deepseek-api</code> 固定 <code>searchBaseURL</code> / <code>searchApiKeyEnv</code> / <code>fetchBaseURL</code> / <code>fetchApiKeyEnv</code> = <code>https://api.deepseek.com/v1/tools</code> + <code>DEEPSEEK_API_KEY</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>端点实测</b>：直接 POST <code>api.deepseek.com/v1/tools/search</code>（<code>{query,count}</code>）返回 200 与 10 条结果；同一请求打 <code>open.bigmodel.cn</code> 返回 nginx 405 HTML。修好后会话内 <code>web_search</code> 已能返回结果</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告 §2.1 频率行改口径</b>：由「二手（兴银）记为按月」改为「多数二手一致记为 2025-01-02 起按月调仓（百度百科、私募排排网、南方基金、渐近投研、兴银基金）」；表下结论由「无法逐日对齐」改为「按月频对齐，若官方实为其它频率则这一段差额需重算」</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告 §6.4 补三项外部证据</b>：长江证券月均调出约 42 只（约占成分 10.5%，该口径与本站「每日替换 2.9%」不可直接相减）；海通证券单边千三／千五测算费后年化 −6%／−10%，且指出降为月频影响有限、降到季频才明显削弱；中信保诚公开表示严格日频再平衡会被交易与冲击成本侵蚀。与本站「月频可执行、日频拿不到」的结论同向</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告其余三处订正</b>：§1 与 868008 的差异由「两处」改为「三处」并指向 §2.1／§6.2；§13 三张表的 868008 行删掉未证实的「月度调整」，改为「现行为 2025-01-02 上线的新指数，前身 8841431 为日频等权」；附录 D 把「日度等权 vs 月内漂移」与「月频 vs 日频」两笔差额拆开写</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 01（<code>docs/article/微盘笔记01_十年18%但你买不到</code>）同步</b>：03 节口径表频率行、04 节 868008 行、p5 脚注、正文两处「公开说法互相矛盾」全部改为「官方公告未明写频率，多数二手一致记为月频」；p2 副标的「6.7 倍」原为硬编码的旧窗口值，改为按曲线末值现算（<b>6.2 倍</b>）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 191,058 字节，<code>validate_report.py</code>「通过 9 项 / 警告 0 / 失败 0」，§2.1 与 §6.4 截图目视通过；笔记两版各 4 张表 5 张图、无横向溢出、<code>[object Object]</code>/<code>undefined</code>/<code>NaN</code>/<code>%%</code> 计数均为 0</td></tr>
+</table>
+</div>
+
 <div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 万得微盘编制规则取证：官方原文拿不到，二手说法互相矛盾</div>
 <table class="pg-table">
