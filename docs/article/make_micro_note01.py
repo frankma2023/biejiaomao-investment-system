@@ -355,15 +355,17 @@ T_PERF = """<div class="tw"><table>
 <tr><td>中证2000（价格）</td><td class="neg">−11.8%</td><td class="neg">−1.1%</td><td class="neg">−56.5%</td><td>0.03</td></tr>
 </tbody></table></div>"""
 
-T_RULE = """<div class="tw"><table>
-<thead><tr><th>环节</th><th>规则</th></tr></thead>
+T_RULE = """<div class="tw"><table class="wc">
+<thead><tr><th style="width:18%%">环节</th><th style="width:52%%">本站怎么定</th><th style="width:30%%">参数</th></tr></thead>
 <tbody>
-<tr><td>股票池</td><td>全部 A 股，剔除北交所、B 股、上市不足 60 个自然日的新股</td></tr>
-<tr><td>排序</td><td>当月最后一个交易日，按总市值从小到大排</td></tr>
-<tr><td>取样</td><td>取最小的 400 只（另一个版本取 100 只）</td></tr>
-<tr><td>加权</td><td>等权，每只 1/400；不用市值加权</td></tr>
-<tr><td>换池</td><td>下月第一个交易日生效，没有缓冲期</td></tr>
-<tr><td>再平衡</td><td>每日收盘把权重调回等权</td></tr>
+<tr><td>股票池</td><td>全部 A 股，剔除北交所、B 股、上市不足 60 个自然日的新股</td><td>前缀 0／3／6；上市 ≥ 60 天</td></tr>
+<tr><td>市值怎么算</td><td>总股本 × 当日收盘价，用不复权价算市值</td><td>总股本取当日值</td></tr>
+<tr><td>排序与取样</td><td>当月最后一个交易日按市值从小到大排，取最小的 400 只</td><td>N = 400（另一条 N = 100）</td></tr>
+<tr><td>加权</td><td>等权，每只 1/400；不用市值加权</td><td>1/N</td></tr>
+<tr><td>换池</td><td>下月第一个交易日整体生效，没有缓冲期</td><td>无缓冲带</td></tr>
+<tr><td>再平衡</td><td>每日收盘把权重调回等权</td><td>每日</td></tr>
+<tr><td>ST 与退市</td><td>不剔除历史 ST，也不剔退市整理股</td><td>避免前视</td></tr>
+<tr><td>成本与税费</td><td>不扣。曲线是理论值，不是能拿到的收益</td><td>影响见第 06 节</td></tr>
 </tbody></table></div>"""
 
 T_WHY = """<div class="tw"><table class="wc">
@@ -376,7 +378,7 @@ T_WHY = """<div class="tw"><table class="wc">
 </tbody></table></div>"""
 
 T_WIND = """<div class="tw"><table class="wc">
-<thead><tr><th>口径项目</th><th>本站微盘 400 ／ 万得 868008 ／ 万得 868114</th></tr></thead>
+<thead><tr><th style="width:14%%">口径<br>项目</th><th style="width:86%%">本站微盘 400 ／ 万得 868008 ／ 万得 868114</th></tr></thead>
 <tbody>
 <tr><td>样本空间</td><td><b>本站</b> 全部 A 股，剔除北交所、B 股、上市不足 60 天<br><b>868008</b> 沪深两市全部 A 股，剔除 ST、*ST、退市警示<br><b>868114</b> 未取得公开方案</td></tr>
 <tr><td>成分数量</td><td><b>本站</b> 400 只（另有 100 只版本）<br><b>868008</b> 400 只<br><b>868114</b> 400 只</td></tr>
@@ -417,6 +419,7 @@ BODY_RAW = """
 %(trule)s
 <p>与万得的两条微盘指数相比，我们在三处不同：样本空间（我们剔除次新股，万得剔除 ST 与退市警示）、
 定池频率（我们按月定池，万得 868008 的官方公告未明写频率）、池内再平衡（我们每日调回等权）。
+另外四件事我们<b>刻意没有做</b>：没有缓冲带（跌出前 400 名立即剔除）、没有流动性门槛（市值够小就入选）、没有剔除历史 ST（本地库无历史标记，硬剔会造成前视）、没有扣成本与税费（所以曲线是理论值）。
 其中定池频率最影响可比性：改成日频换池，年化多 2.18 个百分点，但按双边成本要多付 2.79 个百分点，
 净影响在 −0.6 到 +0.8 个百分点之间。</p>
 %(twind)s

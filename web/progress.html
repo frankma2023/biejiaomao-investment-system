@@ -952,8 +952,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">268. 前瞻收益的「胜率」是按天口径，同段行情里的相邻交易日不独立</div><div class="ld">回撤分档表的 60 日胜率 73.1%、250 日胜率 77.4% 看着很稳，但样本是「落在该档的交易日数」，一轮下跌里同一档会连续几十天触发。−30% 以下档只有 224 个交易日、集中在 2016–2018 与 2024 初两次事件里，独立事件不超过 6 次——这个胜率的有效样本量是 6，不是 224。所以报告里只把它当「排序参考」，不当作「概率」。要写概率就得按事件口径重算，并给出独立事件数。</div></div>
       <div class="lesson-card"><div class="ln">269. 对高亏损面指数，PE 会失效，别拿它做估值分位</div><div class="ld">中证2000 的 PE_TTM 是 121 倍，看着「极贵」，实际是微盘股亏损面大、分母被系统性压低导致的。它在 44~228 倍之间摆动，本身就是个没有意义的区间；同一时点的 PB 2.17（分位 27.8%）与股息率 0.95% 才是有信息量的两个。判断一个指数能不能用 PE 做分位，先看成分亏损比例：亏损家数超过三成，PE 分位基本不可用。</div></div>
 
+      <div class="lesson-card"><div class="ln">272. 编制规则要写成参数表，不是一句「取市值最小的 400 只」</div><div class="ld">「取市值最小的 400 只」这句话至少省略了六个决定性参数：样本含不含北交所与 B 股、市值用总股本还是自由流通股本、次新怎么剔、ST 剔不剔历史、多久调一次、调仓有没有缓冲带。本次读者提的疑问（我们的频率和万得不一样）就是这句话造成的。写成 13 行「项目 / 取值 / 实现细节」之后，任何一条差异都能逐行对齐，读者也能自己判断两条曲线可比不可比。</div></div>
+      <div class="lesson-card"><div class="ln">273. 全局 <code>th,td{white-space:nowrap}</code> 遇到长文本单元格，会把首列挤成竖排</div><div class="ld">笔记里新加的三列表格，中间列是长句子。`nowrap` 让它不能换行，浏览器只能压缩其它列，于是第一列被压到一两个字宽，「股票池」变成「股\票\池」逐字竖排，看起来像乱码。修法是给该表加 <code>class="wc"</code>（<code>white-space:normal</code> + 左对齐 + 行高 1.7），再给三列写 <code>width:18%/52%/30%</code>。判断方法很简单：截图里如果某列每行只有一个字，就是宽度分配问题，不是字体问题。</div></div>
       <div class="lesson-card"><div class="ln">270. 搜索能力默认继承「所选模型路由的 origin」，模型搬到第三方网关，搜索会跟着搬过去</div><div class="ld">本次 <code>web_search</code> 报 <code>DeepSeek API error (HTTP 405)</code>，URL 是 <code>https://open.bigmodel.cn/v1/tools/search</code>。根因不在搜索插件：<code>web-deepseek-api</code> 未配置 <code>searchBaseURL</code> 时，按「所选模型路由解析后的 Messages 基础地址」的 origin 拼 <code>/v1/tools</code>；而本机 <code>llm-deepseek.baseURL</code> 指向 <code>open.bigmodel.cn/api/paas/v4/chat/completions</code>，于是搜索被带到智谱的域名，那里没有这个接口。修法是把能力固定在官方端点：<code>searchBaseURL: https://api.deepseek.com/v1/tools</code> + <code>searchApiKeyEnv: DEEPSEEK_API_KEY</code>（fetch 同理）。教训：换模型网关时，要一起检查那些「继承模型路由」的旁路能力——搜索、抓取、标题生成都可能被静默带走。</div></div>
       <div class="lesson-card"><div class="ln">271. 多家二手来源一致，不构成证据，但能把「未明写」降级成「可用的假设」</div><div class="ld">万得 868008 的调仓频率，官方公告正文没有写。此前报告只引一家（兴银基金）写「按月」，于是我写成「二手说法互相矛盾，无法对齐」。换用可用的搜索端点后，百度百科、私募排排网、南方基金、渐近投研、兴银基金五处独立材料都写「2025-01-02 起按月调仓」，口径一致、时点一致。这不等于官方确认，但足以把结论从「无法对齐」改成「按月频对齐，若官方实为其它频率则这一段差额需重算」。写报告时要把来源层级与失效条件一起写出来，而不是把「查不到官方原文」升级成「什么都推不出来」。</div></div>
+<div class="pg-section">
+<div class="section-title">📌 2026-12-04 · 把自建编制规则写成可对比的参数表</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告 §1 重写</b>：原来只有 5 条 bullet（样本空间／筛选／选样／加权／基点），读者无法与万得逐项对比。换成 <b>13 行参数表</b>（项目 / 本站取值 / 实现细节），覆盖样本空间、次新、ST、市值定义、选样日、成分数量、加权、换池生效、池内再平衡、价格口径、起点基点、成本税费、停牌涨跌停</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>补五步执行流程</b>：月末排序 → 取最小 N → 次月首日换池 → 每日算池内日收益算术平均并连乘 → 前复权不扣成本</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>新增「四件刻意没有做的事」</b>：无缓冲带（跌出前 400 立即剔除，商业指数常设 5%~10%）、无流动性门槛（市值够小即入选）、无历史 ST／退市整理股剔除（本地无历史状态，硬剔造成前视）、无成本税费与停牌涨跌停处理（曲线是理论值）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>写清 2025-01-02 分水岭与本站无关</b>：那天是万得发布 868008、给 8841431 改名「日频等权」的日子；本站自 2016-01-04 起一直是「月末定池 + 日度等权」，从未改过频率。故 2016~2024 年比的是<b>月频对日频</b>，2025-01-02 后才可能月频对月频</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 01 §03 同步</b>：<code>T_RULE</code> 由六行两列扩成八行三列（环节 / 本站怎么定 / 参数），并把「没做的四件事」写进正文</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：报告 193,931 字节，<code>validate_report.py</code>「通过 9 项 / 警告 0 / 失败 0」，§1 截图目视通过；笔记 <code>index.html</code> 13,871 字节、<code>index_plain.html</code> 13,262 字节，§03 表格三列正常换行、无竖向逐字排版</td></tr>
+</table>
+</div>
+
 <div class="pg-section">
 <div class="section-title">📌 2026-12-04 · 三处订正：报告口径、笔记文案、搜索端点</div>
 <table class="pg-table">
