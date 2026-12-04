@@ -955,7 +955,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">272. 编制规则要写成参数表，不是一句「取市值最小的 400 只」</div><div class="ld">「取市值最小的 400 只」这句话至少省略了六个决定性参数：样本含不含北交所与 B 股、市值用总股本还是自由流通股本、次新怎么剔、ST 剔不剔历史、多久调一次、调仓有没有缓冲带。本次读者提的疑问（我们的频率和万得不一样）就是这句话造成的。写成 13 行「项目 / 取值 / 实现细节」之后，任何一条差异都能逐行对齐，读者也能自己判断两条曲线可比不可比。</div></div>
       <div class="lesson-card"><div class="ln">273. 全局 <code>th,td{white-space:nowrap}</code> 遇到长文本单元格，会把首列挤成竖排</div><div class="ld">笔记里新加的三列表格，中间列是长句子。`nowrap` 让它不能换行，浏览器只能压缩其它列，于是第一列被压到一两个字宽，「股票池」变成「股\票\池」逐字竖排，看起来像乱码。修法是给该表加 <code>class="wc"</code>（<code>white-space:normal</code> + 左对齐 + 行高 1.7），再给三列写 <code>width:18%/52%/30%</code>。判断方法很简单：截图里如果某列每行只有一个字，就是宽度分配问题，不是字体问题。</div></div>
       <div class="lesson-card"><div class="ln">270. 搜索能力默认继承「所选模型路由的 origin」，模型搬到第三方网关，搜索会跟着搬过去</div><div class="ld">本次 <code>web_search</code> 报 <code>DeepSeek API error (HTTP 405)</code>，URL 是 <code>https://open.bigmodel.cn/v1/tools/search</code>。根因不在搜索插件：<code>web-deepseek-api</code> 未配置 <code>searchBaseURL</code> 时，按「所选模型路由解析后的 Messages 基础地址」的 origin 拼 <code>/v1/tools</code>；而本机 <code>llm-deepseek.baseURL</code> 指向 <code>open.bigmodel.cn/api/paas/v4/chat/completions</code>，于是搜索被带到智谱的域名，那里没有这个接口。修法是把能力固定在官方端点：<code>searchBaseURL: https://api.deepseek.com/v1/tools</code> + <code>searchApiKeyEnv: DEEPSEEK_API_KEY</code>（fetch 同理）。教训：换模型网关时，要一起检查那些「继承模型路由」的旁路能力——搜索、抓取、标题生成都可能被静默带走。</div></div>
+      <div class="lesson-card"><div class="ln">285. matplotlib 里 Figure 与画布布局是两套坐标，混用会把卡片画到图表里</div><div class="ld">小红书画卡片的写法是「全幅 axes 当版式层，再 fig.add_axes 叠图表」。第一版把两个都用同一个变量名 <code>ax</code>，后面 <code>card(ax, 0.075, 0.33, …)</code> 就把卡片画进了图表的<b>数据坐标系</b>（0.075 当 x、0.33 当 y 值），渲染结果是卡片消失、文字压在 x 轴刻度上。修法是版式层固定叫 <code>axl</code>、图表层叫 <code>axc</code>，卡片与文字一律画在 <code>axl</code>。同理，局部变量若叫 <code>fig</code> 会覆盖 kit 里的 <code>fig()</code> 函数，报 <code>TypeError: 'Figure' object is not callable</code>——生成器里不要用 <code>fig</code> 当变量名。</div></div>
+      <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
+      <div class="lesson-card"><div class="ln">287. 比较句必须带被比较对象</div><div class="ld">微盘回撤 0~−10% 档 60 日均值 +5.44%，我当时写成「最浅的一档反而最好：+5.44%，<b>高于基准</b> +5.82%」——5.44 低于 5.82，句子与数字直接矛盾。原因是先写了结论再填数字。写「A 高于／低于 B」这种句子，必须同时算出两者并断言方向；数据一变，句子要跟着变，不能只换数字。</div></div>
       <div class="lesson-card"><div class="ln">271. 多家二手来源一致，不构成证据，但能把「未明写」降级成「可用的假设」</div><div class="ld">万得 868008 的调仓频率，官方公告正文没有写。此前报告只引一家（兴银基金）写「按月」，于是我写成「二手说法互相矛盾，无法对齐」。换用可用的搜索端点后，百度百科、私募排排网、南方基金、渐近投研、兴银基金五处独立材料都写「2025-01-02 起按月调仓」，口径一致、时点一致。这不等于官方确认，但足以把结论从「无法对齐」改成「按月频对齐，若官方实为其它频率则这一段差额需重算」。写报告时要把来源层级与失效条件一起写出来，而不是把「查不到官方原文」升级成「什么都推不出来」。</div></div>
+<div class="pg-section">
+<div class="section-title">📌 2026-12-04 · 微盘系列小红书笔记 02／03（收益分解 + 载体折扣）</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 02《钱不是从「买小公司」来的》</b>：6 张 3:4 卡片 + 长文，讲四变体对照（持有不动 0.91% / 每月换池等权 19.14% / 市值加权 18.43% / 每日换池 21.32%）、市值十分组 U 形、换手 2.9%／日与 3.1%／月、成本 0.07 与 1.40／2.79 个百分点</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>笔记 03《能买的只有基金，而且只拿到 23%~44%》</b>：当前位置（6,674.5、回撤 −23.2%、第 20 百分位）、回撤四档 60 日与 250 日前瞻、RSI20 四档、估值失效、五只基金 1 元终值 1.72~3.17 对指数 6.68、到手 23%~44%、逐年偏离（2017／2022／2023 方向相反）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td>抽出 <code>docs/article/micro_note_kit.py</code>（画布／字体／卡片／CSS／HTML 头）供 02、03 共用，<code>set_out()</code> 切输出目录</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td>两篇只出报告腔主版（<code>index.html</code>），未做说人话版；第 1 篇两版并存，若要统一需补 <code>index_plain.html</code></td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td>ETF 区间业绩仍缺（东财日线接口断连、本地库无这些 ETF 日线），第 03 篇只用主动基金与指数对照，未列 ETF 收益</td></tr>
+</table>
+</div>
+
 <div class="pg-section">
 <div class="section-title">📌 2026-12-04 · 把自建编制规则写成可对比的参数表</div>
 <table class="pg-table">
