@@ -71,6 +71,25 @@ def main():
         '微盘100(等权·月内漂移)': '微盘100（漂移）',
     }
 
+    # 尾部对齐：个别对标序列（如国证2000 的 ext 源）比微盘序列晚一两天，
+    # 直接把共同末日截短会让整个快照停在旧日期。这里按微盘日历前向填充，
+    # 并把填充过哪些序列、从哪天带到哪天写进 meta，避免读者误以为是对标序列的真实值。
+    _micro_dates = sorted(S['微盘400(等权·日再平衡)'])
+    _tail = _micro_dates[-1]
+    FFILL = []
+    for _n, _v in S.items():
+        _last = max(_v)
+        if _last >= _tail:
+            continue
+        _prev = _v[_last]
+        _added = 0
+        for _d in _micro_dates:
+            if _last < _d <= _tail and _d not in _v:
+                _v[_d] = _prev
+                _added += 1
+        if _added:
+            FFILL.append(dict(series=_n, carried_from=_last, to=_tail, days=_added))
+
     common = set(S['微盘400(等权·日再平衡)'])
     for v in S.values():
         common &= set(v)
@@ -106,7 +125,7 @@ def main():
     SNAP['meta'] = dict(
         title='微盘股指数研究', window=[WIN0, WIN1], days=n, years=round(yrs, 2),
         generated_at=datetime.now().strftime('%Y-%m-%d %H:%M'),
-        data_asof=WIN1, base=1000.0,
+        data_asof=WIN1, base=1000.0, ffill=FFILL,
         db=DB.replace('\\', '/'), db_size_hint='约 180 GB',
     )
     SNAP['perf'] = {SHORT.get(k, k): perf(v) for k, v in S.items()}

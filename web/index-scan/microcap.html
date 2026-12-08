@@ -79,7 +79,7 @@
     <div class="panel"><h3>走势 · 点位 <span id="chart-title" style="color:var(--muted);font-weight:400"></span></h3>
       <div class="chart" id="chart-main"></div>
     </div>
-    <div class="panel"><h3>风格对照 · 归一化（2018-08 = 1，932000 数据起点）</h3>
+    <div class="panel"><h3>风格对照 · 归一化（2016-01 = 1，与上方各图同起点）</h3>
       <div class="chart h" id="chart-cmp"></div>
     </div>
     <div class="panel"><h3>点位与回撤 · 四档区间</h3>
@@ -377,44 +377,61 @@ function renderMain(){
 }
 
 async function renderCmp(){
-  const BASE = '2018-08-15'; // 统一归一化基准（932000 数据起点，三序列均覆盖）
-  const norm = {};
-  for (const t of ['400','100']) {
-    const rows = allDaily[t] || [];
-    if (!rows.length) continue;
-    const bi = rows.findIndex(r=>r.date >= BASE);
-    if (bi < 0) continue;
-    const b = rows[bi].point;
-    norm[t] = {d:rows.slice(bi).map(r=>r.date), v:rows.slice(bi).map(r=>r.point/b)};
-  }
-  const j932 = await (await fetch('/api/kline?stock_code=932000&start=2016-01-01')).json();
-  const j985 = await (await fetch('/api/kline?stock_code=000985&start=2016-01-01')).json();
-  const mkIdx = function(arr, color, name){
-    if (!arr || !arr.length) return null;
-    const bi = arr.findIndex(r=>r.date >= BASE);
-    if (bi < 0) return null;
-    const b = arr[bi].close;
-    return {name, type:'line', symbol:'none', data:arr.slice(bi).map(r=>r.close/b),
-      lineStyle:{width:name.indexOf('微盘')>=0?1.8:1.2, color, opacity:name.indexOf('微盘')>=0?1:.6}};
+  const BASE = '2016-01-04'; // 与页面其它图表同起点（932000 已回填 2013 年起）
+  const END = '2030-12-31';
+  // 以微盘400 的日期为唯一横轴，其它序列按日期取值，避免「按索引对齐」把线画错位
+  const rows400 = allDaily['400'] || [];
+  const rows100 = allDaily['100'] || [];
+  if (!rows400.length) return;
+  const bi = rows400.findIndex(r=>r.date >= BASE);
+  if (bi < 0) return;
+  const axis = rows400.slice(bi).map(r=>r.date);
+  const b400 = rows400[bi].point;
+  const v400 = rows400.slice(bi).map(r=>+(r.point / b400).toFixed(5));
+  const m100 = new Map(rows100.map(r=>[r.date, r.point]));
+  const b100 = rows100.find(r=>r.date >= BASE);
+  const v100 = axis.map(d=>m100.has(d) && b100 ? +(m100.get(d) / b100.point).toFixed(5) : null);
+
+  const mk = async function(code, color, name){
+    try {
+      const arr = await (await fetch('/api/kline?stock_code=' + code + '&start=2016-01-01&end=' + END)).json();
+      if (!arr || !arr.length) return null;
+      const b = arr.find(r=>r.date >= BASE);
+      if (!b) return null;
+      const m = new Map(arr.map(r=>[r.date, r.close]));
+      const v = axis.map(d=>m.has(d) ? +(m.get(d) / b.close).toFixed(5) : null);
+      return {name, type:'line', symbol:'none', data:v,
+        lineStyle:{width:1.2, color, opacity:name.indexOf('微盘')>=0?1:.6}};
+    } catch (e) { return null; }
   };
+
   const el = document.getElementById('chart-cmp');
   const ch = charts['cmp'] = charts['cmp'] || echarts.init(el);
-  const s = [];
-  if (norm['400']) s.push({name:'400 微盘',type:'line',symbol:'none',data:norm['400'].v,lineStyle:{width:1.8,color:'#ef4444'}});
-  if (norm['100']) s.push({name:'100 微盘',type:'line',symbol:'none',data:norm['100'].v,lineStyle:{width:1.4,color:'#fb923c'}});
-  const zs = mkIdx(j932,'#60a5fa','中证2000'); if (zs) s.push(zs);
-  const ms = mkIdx(j985,'#a3a3a3','000985'); if (ms) s.push(ms);
-  const xd = norm['400'] ? norm['400'].d.map(d=>d.slice(2,7)) : [];
+  const s = [
+    {name:'400 微盘', type:'line', symbol:'none', data:v400,
+     lineStyle:{width:1.8, color:'#ef4444'}, itemStyle:{color:'#ef4444'}},
+    {name:'100 微盘', type:'line', symbol:'none', data:v100,
+     lineStyle:{width:1.4, color:'#fb923c'}, itemStyle:{color:'#fb923c'}}
+  ];
+  const zs = await mk('932000', '#60a5fa', '中证2000'); if (zs) s.push(zs);
+  const ms = await mk('000985', '#a3a3a3', '中证全指'); if (ms) s.push(ms);
+  const xd = axis.map(d=>d.slice(2,7));
   ch.setOption({
     backgroundColor:'transparent',animation:false,
     grid:{left:8,right:10,top:26,bottom:44,containLabel:true},
     legend:{textStyle:{color:'#999',fontSize:10},top:0,itemWidth:14},
-    tooltip:{trigger:'axis',backgroundColor:'rgba(20,20,26,.92)',borderColor:'rgba(255,255,255,.08)',textStyle:{color:'#ddd',fontSize:11},valueFormatter:v=>v==null?'-':(v*100).toFixed(0)+'x'},
-    xAxis:{type:'category',data:xd,boundaryGap:false,axisLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},axisLabel:{color:'#888',fontSize:9,interval:Math.floor(xd.length/10)}},
-    yAxis:{type:'value',axisLabel:{color:'#888',fontSize:9,formatter:v=>v+'x'},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}},
-    dataZoom:[{type:'inside',start:0,end:100},{type:'slider',height:14,bottom:6,borderColor:'rgba(255,255,255,.08)',backgroundColor:'rgba(255,255,255,.02)',fillerColor:'rgba(96,165,250,.12)',textStyle:{color:'#888',fontSize:9}}],
+    tooltip:{trigger:'axis',backgroundColor:'rgba(20,20,26,.92)',borderColor:'rgba(255,255,255,.08)',
+      textStyle:{color:'#ddd',fontSize:11},valueFormatter:v=>v==null?'-':(v.toFixed(2)+'x')},
+    xAxis:{type:'category',data:xd,boundaryGap:false,
+      axisLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},
+      axisLabel:{color:'#888',fontSize:9,interval:Math.floor(xd.length/12)}},
+    yAxis:{type:'value',axisLabel:{color:'#888',fontSize:9,formatter:v=>v+'x'},
+      splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}},
+    dataZoom:[{type:'inside',start:0,end:100},
+      {type:'slider',height:14,bottom:6,borderColor:'rgba(255,255,255,.08)',
+       backgroundColor:'rgba(255,255,255,.02)'}],
     series:s
-  });
+  }, true);
 }
 
 async function loadWT(){

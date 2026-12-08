@@ -344,6 +344,10 @@ KPI = """<div class="kpi"><div><div class="v" style="color:#f59e0b">18.5%</div><
 <div><div class="v" style="color:#ef4444">−48.6%</div><div class="l">最大回撤</div></div>
 <div><div class="v" style="color:#2dd4bf">144%</div><div class="l">年换手</div></div></div>"""
 
+T_DUAL = """<p class="sub">上表的「十年累计 / 年化」与实际站点序列同源：月末定池，池内<b>每日</b>调回等权。
+若改成「月内权重随涨跌漂移、只在换池时调回等权」（更接近真实持有），微盘 400 是 +516%、年化 18.1%，
+比上表少 0.4 个百分点；研究报告采用后一个口径，所以那边写 +515.7%。两个数都来自同一条规则，只是再平衡假设不同。</p>"""
+
 T_PERF = """<div class="tw"><table>
 <thead><tr><th>指数</th><th>十年累计</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
 <tbody>
@@ -432,6 +436,7 @@ BODY_RAW = """
 在同一股票池内改用市值加权，年化仅相差 0.8 个百分点；而把「每月换池」改成「一次性选定后不再更换」，
 年化从 19.1%%（同一引擎、月内权重不漂移的对照口径）降至 0.9%%。也就是说，收益的主要来源是定期换池这一动作，而非持有小市值股票本身。</p>
 %(tperf)s
+%(tdual)s
 %(p3)s
 <h2><span class="n">03</span>编制规则的五个环节</h2>
 <p>该规则的每一个环节都可以机械执行，不含任何主观判断。这一点与主动管理的「低估买入、高估卖出」有本质区别：
@@ -500,7 +505,7 @@ BODY_RAW = """
 微盘序列为自建模拟，非交易所发布指数，不含交易成本与冲击成本。
 本文为研究记录，不构成投资建议，不推荐任何具体产品。</div>
 """ % {'last': LAST, 'kpi': KPI, 'p2': fig('p2', '四条线'), 'p3': fig('p3', '逐年'), 'p4': fig('p4', '五步'),
-       'p5': fig('p5', '三个对象'), 'p6': fig('p6', '回撤'), 'tperf': T_PERF, 'trule': T_RULE, 'twhy': T_WHY, 'tsmall': T_SMALL, 'tcmp': T_CMP,
+       'p5': fig('p5', '三个对象'), 'p6': fig('p6', '回撤'), 'tperf': T_PERF, 'tdual': T_DUAL, 'trule': T_RULE, 'twhy': T_WHY, 'tsmall': T_SMALL, 'tcmp': T_CMP,
        'twind': T_WIND,
        'point': '{:,}'.format(int(P400))}
 
@@ -571,7 +576,7 @@ BODY_HUMAN = """
 微盘序列为自建模拟，不是交易所发布指数，未扣交易成本与冲击成本。
 本文是研究记录，不构成投资建议，也不推荐任何具体产品。</div>
 """ % {'last': LAST, 'kpi': KPI, 'p2': fig('p2', '四条线'), 'p3': fig('p3', '逐年'), 'p4': fig('p4', '五步'),
-       'p5': fig('p5', '三个对象'), 'p6': fig('p6', '回撤'), 'tperf': T_PERF, 'trule': T_RULE, 'twhy': T_WHY, 'tsmall': T_SMALL, 'tcmp': T_CMP,
+       'p5': fig('p5', '三个对象'), 'p6': fig('p6', '回撤'), 'tperf': T_PERF, 'tdual': T_DUAL, 'trule': T_RULE, 'twhy': T_WHY, 'tsmall': T_SMALL, 'tcmp': T_CMP,
        'twind': T_WIND,
        'point': '{:,}'.format(int(P400))}
 
