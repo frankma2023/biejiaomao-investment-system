@@ -125,12 +125,12 @@ fig, ax = canvas()
 ax.add_patch(FancyBboxPatch((0.075, 0.918), 0.30, 0.048, boxstyle='round,pad=0.008',
                             facecolor='#2a2a32', edgecolor='none'))
 ax.text(0.225, 0.942, '微盘股系列 · 第 1 篇', fontproperties=F(19, True), color=AMBER, ha='center', va='center')
-ax.text(0.075, 0.855, '十年年化 18%', fontproperties=F(74, True), color=TXT, va='top')
+ax.text(0.075, 0.855, '十年 6.4 倍', fontproperties=F(74, True), color=TXT, va='top')
 ax.text(0.075, 0.775, '但你买不到', fontproperties=F(74, True), color=AMBER, va='top')
 ax.text(0.075, 0.700, '市值最小的 400 只股票，月末换一次池，等权买入', fontproperties=F(20), color=MUTED, va='top')
 ax.text(0.075, 0.665, '2016-01-04 ~ %s' % LAST, fontproperties=F(16), color='#5b5b62', va='top')
 
-for i, (val, lab, col) in enumerate([('18.0%', '十年年化', AMBER), ('−48.6%', '最大回撤', RED), ('144%', '年换手', TEAL)]):
+for i, (val, lab, col) in enumerate([('18.5%', '十年年化', AMBER), ('−48.6%', '最大回撤', RED), ('144%', '年换手', TEAL)]):
     x = 0.075 + i * 0.295
     card(ax, x, 0.470, 0.265, 0.150)
     ax.text(x + 0.020, 0.585, val, fontproperties=F(38, True), color=col, va='top')
@@ -178,9 +178,9 @@ ax.text(0.075, 0.393, '十年里，微盘 400 变成 %.1f 倍，沪深300 变成
 ax.text(0.075, 0.363, '注意纵轴是对数：每格都是翻倍，看起来平的地方其实也在涨', fontproperties=F(14), color=MUTED, va='top')
 card(ax, 0.075, 0.205, 0.85, 0.120)
 ax.text(0.100, 0.303, '同一个十年，差距有多大', fontproperties=F(15, True), color=AMBER, va='top')
-ax.text(0.100, 0.257, '微盘 100  +1,106%   微盘 400  +515%   中证红利  +120%   沪深300  +52%',
+ax.text(0.100, 0.257, '微盘 100  +1,045%   微盘 400  +541%   中证红利  +120%   沪深300  +52%',
         fontproperties=F(15), color=TXT, va='top')
-ax.text(0.100, 0.221, '年化：25.1%  /  18.0%  /  7.5%  /  3.9%', fontproperties=F(14), color=MUTED, va='top')
+ax.text(0.100, 0.221, '年化：25.0%  /  18.5%  /  7.5%  /  3.9%', fontproperties=F(14), color=MUTED, va='top')
 foot(ax, '全收益口径（含分红再投）。微盘为自建序列，非交易所发布指数。')
 save(fig, 'p2')
 
@@ -340,15 +340,15 @@ def fig(name, cap):
     return '<figure><img src="images/%s.png" alt="%s"><figcaption>%s</figcaption></figure>' % (name, cap, FIG.get(name, cap))
 
 
-KPI = """<div class="kpi"><div><div class="v" style="color:#f59e0b">18.0%</div><div class="l">十年年化</div></div>
+KPI = """<div class="kpi"><div><div class="v" style="color:#f59e0b">18.5%</div><div class="l">十年年化</div></div>
 <div><div class="v" style="color:#ef4444">−48.6%</div><div class="l">最大回撤</div></div>
 <div><div class="v" style="color:#2dd4bf">144%</div><div class="l">年换手</div></div></div>"""
 
 T_PERF = """<div class="tw"><table>
 <thead><tr><th>指数</th><th>十年累计</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
 <tbody>
-<tr><td>微盘100（自建）</td><td class="pos">+1,106%</td><td class="pos">25.1%</td><td class="neg">−47.6%</td><td>0.87</td></tr>
-<tr><td>微盘400（自建）</td><td class="pos">+515%</td><td class="pos">18.0%</td><td class="neg">−48.6%</td><td>0.68</td></tr>
+<tr><td>微盘100（自建）</td><td class="pos">+1,045%</td><td class="pos">25.0%</td><td class="neg">−47.6%</td><td>0.87</td></tr>
+<tr><td>微盘400（自建）</td><td class="pos">+541%</td><td class="pos">18.5%</td><td class="neg">−48.6%</td><td>0.68</td></tr>
 <tr><td>中证红利（全收益）</td><td class="pos">+120%</td><td class="pos">7.5%</td><td class="neg">−27.1%</td><td>0.43</td></tr>
 <tr><td>沪深300（全收益）</td><td class="pos">+52%</td><td class="pos">3.9%</td><td class="neg">−41.6%</td><td>0.22</td></tr>
 <tr><td>中证全指（全收益）</td><td class="pos">+17%</td><td class="pos">1.5%</td><td class="neg">−37.1%</td><td>0.10</td></tr>
@@ -391,7 +391,7 @@ T_SMALL = """<div class="tw"><table class="wc">
 T_CMP = """<div class="tw"><table class="wc">
 <thead><tr><th style="width:30%">区间</th><th style="width:18%">微盘400<br>（自建）</th><th style="width:18%">中证2000</th><th style="width:17%">国证2000</th><th style="width:17%">沪深300</th></tr></thead>
 <tbody>
-<tr><td>十年年化</td><td class="pos">+18.0%</td><td class="neg">−1.2%</td><td class="neg">−1.3%</td><td>+1.6%</td></tr>
+<tr><td>十年年化</td><td class="pos">+18.5%</td><td class="neg">−1.2%</td><td class="neg">−1.3%</td><td>+1.6%</td></tr>
 <tr><td>最大回撤</td><td class="neg">−48.6%</td><td class="neg">−56.5%</td><td class="neg">−52.2%</td><td class="neg">−45.6%</td></tr>
 <tr><td>2024 年 1 月至 2 月</td><td class="neg">−45.5%</td><td class="neg">−33.4%</td><td class="neg">−24.5%</td><td>−1.3%</td></tr>
 <tr><td>2026 年 5 月至 11 月</td><td class="neg">−31.0%</td><td class="neg">−37.2%</td><td class="neg">−37.3%</td><td class="neg">−21.2%</td></tr>
@@ -412,7 +412,7 @@ T_WIND = """<div class="tw"><table class="wc">
 
 BODY_RAW = """
 <p class="sub">微盘股系列 · 第 1 篇 ｜ 数据截至 %(last)s ｜ 全文约 1,100 字</p>
-<div class="lede">本文讨论一个过去十年年化收益约 18%% 的股票组合规则。该规则由市值排序与月度换池构成，
+<div class="lede">本文讨论一个过去十年年化收益约 18.5%% 的股票组合规则。该规则由市值排序与月度换池构成，
 无法通过任何公开产品直接复制。文中所有收益为指数或自建序列的理论值，不含交易成本与税费。</div>
 %(kpi)s
 <h2><span class="n">01</span>研究对象的界定</h2>
@@ -425,12 +425,12 @@ BODY_RAW = """
 但其成分股市值中位数显著高于微盘区间，编制规则亦不相同。</p>
 %(p2)s
 <h2><span class="n">02</span>十年与近期的收益表现</h2>
-<p>以 2016-01-04 为基期（基点为 1000），至 %(last)s，微盘 400 序列累计上涨 515%%，年化 18.0%%；
-微盘 100 序列累计上涨 1,106%%，年化 25.1%%。同期沪深300 全收益指数年化 3.9%%，中证红利全收益指数年化 7.5%%，
+<p>以 2016-01-04 为基期（基点为 1000），至 %(last)s，微盘 400 序列累计上涨 541%%，年化 18.5%%；
+微盘 100 序列累计上涨 1,045%%，年化 25.0%%。同期沪深300 全收益指数年化 3.9%%，中证红利全收益指数年化 7.5%%，
 中证全指全收益指数年化 1.5%%。</p>
 <p>需要强调的是，上述差异并不能简单归因于「小市值因子」。本报告第六部分将收益率分解为三个机制后发现：
 在同一股票池内改用市值加权，年化仅相差 0.8 个百分点；而把「每月换池」改成「一次性选定后不再更换」，
-年化从 18.0%% 降至 0.9%%。也就是说，收益的主要来源是定期换池这一动作，而非持有小市值股票本身。</p>
+年化从 19.1%%（同一引擎、月内权重不漂移的对照口径）降至 0.9%%。也就是说，收益的主要来源是定期换池这一动作，而非持有小市值股票本身。</p>
 %(tperf)s
 %(p3)s
 <h2><span class="n">03</span>编制规则的五个环节</h2>
@@ -470,7 +470,7 @@ BODY_RAW = """
 <h3>4.3 同一个月，跌得一样多吗</h3>
 <p>规则上的差别，最后要落在数字上。下表是同一段区间的对照：</p>
 %(tcmp)s
-<p>三个数字值得记住。第一，<b>十年年化差 19 个百分点</b>：微盘 400 是 +18.0%%，中证2000 是 −1.2%%，国证2000 是 −1.3%%。
+<p>三个数字值得记住。第一，<b>十年年化差 20 个百分点</b>：微盘 400 是 +18.5%%，中证2000 是 −1.2%%，国证2000 是 −1.3%%。
 第二，<b>2024 年 1 月的踩踏里微盘跌得最狠</b>（−45.5%%），中证2000 跌 33.4%%，国证2000 跌 24.5%%，沪深300 只跌 1.3%%——
 市值越小，流动性冲击越集中。第三，<b>2026 年这轮反过来</b>：微盘跌 31.0%%，两个 2000 指数各跌 37%% 左右。
 微盘不是「小盘的加强版」，它有独立的涨跌节奏。</p>
@@ -519,10 +519,10 @@ BODY_HUMAN = """
 不是「微盘」，编制规则也不是这套。</p>
 %(p2)s
 <h2><span class="n">02</span>十年赚了多少</h2>
-<p>2016-01-04 从 1000 点出发，到 %(last)s：微盘 400 涨到 6,674 点，累计 +515%%，年化 18.0%%；
-微盘 100 累计 +1,106%%，年化 25.1%%。同期沪深300 全收益年化 3.9%%，中证红利 7.5%%，中证全指 1.5%%。</p>
+<p>2016-01-04 从 1000 点出发，到 %(last)s：微盘 400 涨到 6,408 点，累计 +541%%，年化 18.5%%；
+微盘 100 累计 +1,045%%，年化 25.0%%。同期沪深300 全收益年化 3.9%%，中证红利 7.5%%，中证全指 1.5%%。</p>
 <p>但别急着把它归成「小市值因子」。我们把这套规则拆开测过：同样这 400 只股票，改成市值加权，
-年化只差 0.8 个百分点；改成「一次选定、之后不再换」，年化从 18.0%% 掉到 0.9%%。
+年化只差 0.8 个百分点；改成「一次选定、之后不再换」，年化从 19.1%%（同一引擎、月内权重不漂移）掉到 0.9%%。
 真正赚钱的是每个月换一遍池子这个动作，不是「买小公司」这件事本身。</p>
 %(tperf)s
 %(p3)s
@@ -547,7 +547,7 @@ BODY_HUMAN = """
 名字都带「2000」，装的东西不在同一段市值上。</p>
 <p>差别有多大，看数字：</p>
 %(tcmp)s
-<p>十年下来，微盘 400 年化 +18.0%%，中证2000 是 −1.2%%，国证2000 是 −1.3%%。同样叫「小票」，差 19 个百分点，
+<p>十年下来，微盘 400 年化 +18.5%%，中证2000 是 −1.2%%，国证2000 是 −1.3%%。同样叫「小票」，差 20 个百分点，
 差的是选样规则，不是运气。但 2024 年 1 月那次踩踏里，微盘跌 45.5%%、中证2000 跌 33.4%%、国证2000 跌 24.5%%——
 <b>小票跌的时候，越小的跌得越狠。</b></p>
 <p>所以「买不到」有两层意思。一是<b>没有产品</b>：868008 是 Wind 终端里的指数，没有基金跟踪它；
