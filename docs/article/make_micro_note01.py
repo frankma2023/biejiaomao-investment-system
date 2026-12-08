@@ -337,7 +337,7 @@ FIG = {
 
 
 def fig(name, cap):
-    return '<figure><img src="images/%s.svg" alt="%s"><figcaption>%s</figcaption></figure>' % (name, cap, FIG.get(name, cap))
+    return '<figure><img src="images/%s.png" alt="%s"><figcaption>%s</figcaption></figure>' % (name, cap, FIG.get(name, cap))
 
 
 KPI = """<div class="kpi"><div><div class="v" style="color:#f59e0b">18.0%</div><div class="l">十年年化</div></div>

@@ -81,7 +81,7 @@ CAPS = {}
 
 
 def fig(name, cap):
-    return '<figure><img src="images/%s.svg" alt="%s"><figcaption>%s</figcaption></figure>' % (name, cap, CAPS.get(name, cap))
+    return '<figure><img src="images/%s.png" alt="%s"><figcaption>%s</figcaption></figure>' % (name, cap, CAPS.get(name, cap))
 
 
 def write_html(fname, tag, title_plain, h1_html, body):
