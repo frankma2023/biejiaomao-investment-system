@@ -958,6 +958,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">285. matplotlib 里 Figure 与画布布局是两套坐标，混用会把卡片画到图表里</div><div class="ld">小红书画卡片的写法是「全幅 axes 当版式层，再 fig.add_axes 叠图表」。第一版把两个都用同一个变量名 <code>ax</code>，后面 <code>card(ax, 0.075, 0.33, …)</code> 就把卡片画进了图表的<b>数据坐标系</b>（0.075 当 x、0.33 当 y 值），渲染结果是卡片消失、文字压在 x 轴刻度上。修法是版式层固定叫 <code>axl</code>、图表层叫 <code>axc</code>，卡片与文字一律画在 <code>axl</code>。同理，局部变量若叫 <code>fig</code> 会覆盖 kit 里的 <code>fig()</code> 函数，报 <code>TypeError: 'Figure' object is not callable</code>——生成器里不要用 <code>fig</code> 当变量名。</div></div>
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
       <div class="pg-section">
+    <div class="pg-date">2026-12-08</div>
+    <h3>点位与回撤图：默认缩放改成全区间</h3>
+    <ul class="pg-list">
+      <li class="done">数据本身没画错：周频序列首值 1,000（2016-01-04），末值 6,407.6（2026-12-07）</li>
+      <li class="done">问题在默认 <code>dataZoom start:60</code>，打开页面只看得到 2020 年之后，左边缘从约 2,800 起跳，看起来像起点错位</li>
+      <li class="done">改成 <code>start:0,end:100</code>，四张图（走势、风格对照、点位与回撤、RSI）统一从 2016-01 开始</li>
+      <li class="done">点位轴补「起点 1,000」标注；图注写明四档边界为 −10 / −20 / −30 / −45</li>
+    </ul>
+  </div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-08</div>
         <div class="pg-title">统一微盘十年涨幅的口径</div>
         <div class="pg-item done"><b>问题</b>　笔记 01 正文写「微盘 400 +515%、微盘 100 +1,106%」，配图写「×6.4 / ×11.4」，页面写「×7.82 / ×11.78」，三处对不上。</div>
@@ -967,6 +978,7 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
         <div class="pg-item done"><b>页面</b>　风格对照图基准从 2018-08-15 改到 2016-01-04，并改为按日期对齐（原实现按索引对齐、且 end 默认 2024-12-31，两条对标线其实是错位的）；932000 已从 index_ext_daily 回填 1,129 行到 2013-12-31。</div>
       </div>
 
+      <div class="lesson-card"><div class="ln">290. 双轴图默认缩放会让人误判起点</div><div class="lb">时间序列图默认 <code>dataZoom start:60</code> 时，左边缘的曲线看起来「从半空中开始」。读者看到的起点不是数据的起点。默认视图必须给全区间；需要看细节就拖动滑块，并在图注写清起点值与可缩放提示。</div></div>
       <div class="lesson-card"><div class="ln">289.</div><div class="lt">多序列归一化必须按日期对齐，不能按索引</div>
         <div class="lb">风格对照图里微盘两条线到 2026、对标两条线到 2024-12-31（接口 end 默认值），ECharts 按索引画，前两条没错、后两条整体左移两年。</div>
         <div class="lb">规则：多序列叠图先统一横轴日期，缺的日期给 null，不要各自截断后直接丢给图表。</div></div>
