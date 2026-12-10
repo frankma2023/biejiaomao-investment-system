@@ -959,6 +959,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
+        <div class="pg-title">980092 估值窗口定稿：保持 539 日，不估算十年</div>
+        <div class="pg-item done"><b>问</b>　能否把自由现金流的估值补到十年（用户已知指数 2024-08 才发布，更早是回溯）。</div>
+        <div class="pg-item done"><b>查</b>　四条外部路线全空：理杏仁带 <code>startDate=2016</code> 仍只返回 2024-09-18 起 539 行；蛋卷 <code>index_eva/detail/980092</code> 返回 <code>{"result_code":0}</code> 无数据；akshare 1.18.55 已移除韭圈儿估值函数；国证 <code>index_detail_cni</code> 只给当期快照（2026-11-30，100 只带权重）。</div>
+        <div class="pg-item done"><b>卡在哪</b>　点位可回溯（kline 自 2012-12-31，3,384 行），估值不可。估值要每个调样期的成分与权重 + 当期财报 + 当期股本。本库缺三样：无逐股市值/股本表、<code>stock_financials_quarterly</code> 无总资产与净资产（只有年报有）、<code>dividend_records</code> 仅 321 行。</div>
+        <div class="pg-item done"><b>决定</b>　用户选「保持现状」。页面写清「发布后 2 年、539 个交易日」，并补一段「为什么不补十年」：点位回溯与估值的差别、国证只公开当期成分。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">297. 点位可回溯，不等于估值可回溯</div><div class="ld">指数发布时常用新规则重算十年点位，于是图上有一条完整的长曲线。但估值序列需要每个调样期的<b>成分名单与权重</b>，官方只公开当期，历史调样要么不存档、要么在旧指数代码下被删除。看见长点位曲线就以为估值也有十年，是最容易犯的错——本次 980092 点位 3,384 行、估值 539 行，差 6 倍。<b>核对方式：查 <code>index_fundamental_daily</code> 的 MIN(date)，与 <code>index_daily_kline</code> 的 MIN(date) 并排看。</b></div></div>
+      <div class="lesson-card"><div class="ln">298. 用今天的成分回溯历史估值，误差会落在最需要判断的地方</div><div class="ld">若硬要估：股本用 2026-11-30 的市值倒推并假设不变，净资产只能按年报插值，股息率无台账。三个近似叠加后，「十年分位」恰好在你最想知道的档位（当前 PE 贵不贵）上失真。这种情况下<b>给出「窗口只有 2 年」比给一条假的十年线更负责</b>。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-10</div>
         <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
         <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>
         <div class="pg-item done"><b>原因</b>　接口原来只查 <code>pe_ttm_pct / pb_pct / dyr_pct</code> 三列，绝对值 <code>pe_ttm / pb / dyr</code> 从未取出来；前端 <code>pe_series</code> 与 <code>pe_pct_series</code> 其实是同一份分位数据。</div>
