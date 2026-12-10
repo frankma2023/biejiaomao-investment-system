@@ -41,6 +41,11 @@ tr.cur{background:rgba(245,158,11,.09)}
 .tag{display:inline-block;font-size:11px;color:var(--mut);border:1px solid var(--line);
      border-radius:99px;padding:2px 9px}
 .note{color:var(--mut);font-size:12.5px;margin-top:8px;line-height:1.75}
+.vchips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}
+.vchip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.vk{font-size:11px;color:var(--mut)}
+.vv{font-size:20px;font-weight:600;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.vd{font-size:10.5px;color:var(--mut);line-height:1.5}
 
 .back{display:inline-block;font-size:13px;color:#a1a1aa;text-decoration:none;margin:0 0 14px}
 .back:hover{color:#f59e0b}
@@ -197,10 +202,29 @@ function render(d) {
       <span class="tag">PE-TTM / PB / 股息率 · 近 2 年分位</span></h3>
       <div id="c-val" class="chart" style="height:520px"></div>
       <div class="note"><b>⚠ 口径与红利页不同：</b>980092 的估值数据只有
-      <b>2024-09-18 起 501 个交易日</b>，所以这里是<b>近 2 年分位</b>，不是十年分位。
+      <b>2024-09-18 起 ${(d.val_days||0)} 个交易日</b>，所以这里是<b>近 2 年分位</b>，不是十年分位。
       分位越低越便宜（PE/PB），股息率分位越高越便宜。
       <br>指数层面的 <b>ROE / EPS / 营业收入 / 净利润 / 营业利润率 / 净利润率</b>
       在本地库中没有对应数据表，因此不展示。</div>`);
+
+    // 4c 估值绝对值（分位只回答「排第几」，不回答「绝对值多少」）
+    const vs = d.val_stats || {};
+    const chip = (lab, key, unit, nd) => {
+      const s = vs[key];
+      if (!s) return '';
+      const f = v => (v == null ? '—' : Number(v).toFixed(nd) + unit);
+      return `<div class="vchip"><div class="vk">${lab}</div>
+        <div class="vv">${f(s.cur)}</div>
+        <div class="vd">中位 ${f(s.median)} · 区间 ${f(s.min)}~${f(s.max)} · ${s.n} 日</div></div>`;
+    };
+    out += card(`<h3>估值绝对值
+      <span class="tag">PE-TTM / PB / 股息率 · ${d.val_start || ''} 起</span></h3>
+      <div class="vchips">${chip('PE-TTM', 'pe', ' 倍', 2)}${chip('PB', 'pb', ' 倍', 2)}${chip('股息率', 'dyr', '%', 2)}</div>
+      <div id="c-abs" class="chart" style="height:560px"></div>
+      <div class="note"><b>怎么读：</b>上面三张分位图回答「今天排在第几百分位」，
+      这里回答「绝对值是多少」。<b>两者必须一起看</b>：分位低但绝对值高于历史中位，说明这段时间整体估值下移，
+      分位是被短窗口拉低的；反之亦然。
+      <br>股息率用百分数（4.04 表示 4.04%）；虚线为窗口内中位数。</div>`);
   }
 
   // 5 数据缺口
@@ -209,7 +233,7 @@ function render(d) {
 
   document.getElementById('root').innerHTML = out;
   drawPrice(d);
-  if (VIEW !== 'compact') { drawRsi(d); drawAlt(d); drawVal(d); }
+  if (VIEW !== 'compact') { drawRsi(d); drawAlt(d); drawVal(d); drawAbs(d); }
 }
 
 function gopt(bottom) {
@@ -528,8 +552,72 @@ function drawVal(d) {
   });
 }
 
-// 直接用 location.hostname 拼 API 源，不依赖共享脚本的 API_BASE：
+function drawAbs(d) {
+  const el = document.getElementById('c-abs');
+  if (!el) return;
+  const c = echarts.init(el);
+  const dates = d.dates || [];
+  const raw = [d.pe_val_series || [], d.pb_val_series || [], d.dyr_val_series || []];
+
+  // 估值序列只有末尾若干天有值，裁到有效区间
+  let s = 0;
+  for (let i = 0; i < raw[0].length; i++) { if (raw[0][i] != null) { s = Math.max(0, i - 5); break; } }
+  const X = dates.slice(s);
+  const st = d.val_stats || {};
+
+  const panels = [
+    {name: 'PE-TTM', data: raw[0].slice(s), color: '#539BF5', title: 'PE-TTM（倍）', key: 'pe', lbl: 'insideEndTop'},
+    {name: 'PB', data: raw[1].slice(s), color: '#a855f7', title: 'PB（倍）', key: 'pb', lbl: 'insideEndTop'},
+    {name: '股息率', data: raw[2].slice(s), color: '#f59e0b', title: '股息率（%）', key: 'dyr', lbl: 'insideEndBottom'}
+  ];
+
+  const series = panels.map(function (p, idx) {
+    const med = st[p.key] ? st[p.key].median : null;
+    const ml = med == null ? {} : {silent: true, symbol: 'none', data: [
+      {yAxis: med, lineStyle: {color: '#8f8f97', type: 'dashed', width: 1},
+       label: {formatter: '中位 ' + med, color: '#8f8f97', fontSize: 9,
+               position: p.lbl || 'insideEndTop', padding: [0, 2, 0, 0]}}
+    ]};
+    return {
+      name: p.name, type: 'line', xAxisIndex: idx, yAxisIndex: idx,
+      data: p.data, smooth: true, showSymbol: false, connectNulls: true,
+      lineStyle: {color: p.color, width: 1.6},
+      areaStyle: {color: p.color, opacity: .10},
+      markLine: ml
+    };
+  });
+
+  c.setOption({
+    backgroundColor: 'transparent',
+    axisPointer: {link: [{xAxisIndex: 'all'}],
+                  label: {backgroundColor: '#3a3a42', fontSize: 9}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'cross',
+              crossStyle: {color: '#8f8f97'}}, textStyle: {fontSize: 11}},
+    title: panels.map(function (p, i) {
+      return {text: p.title, left: '8%', top: 4 + i * 182,
+              textStyle: {color: '#8f8f97', fontSize: 11, fontWeight: 'normal'}};
+    }),
+    grid: [
+      {left: '8%', right: '4%', top: 26, height: 130},
+      {left: '8%', right: '4%', top: 208, height: 130},
+      {left: '8%', right: '4%', top: 390, height: 110}
+    ],
+    xAxis: [0, 1, 2].map(function (k) {
+      return {type: 'category', gridIndex: k, data: X, boundaryGap: false,
+              axisLine: {lineStyle: {color: '#2a2a33'}}, axisTick: {show: false},
+              axisLabel: {show: k === 2, color: '#8f8f97', fontSize: 10}};
+    }),
+    yAxis: [0, 1, 2].map(function (k) {
+      return {gridIndex: k, type: 'value', scale: true,
+              axisLabel: {color: '#8f8f97', fontSize: 9}, splitNumber: 3,
+              splitLine: {lineStyle: {color: '#2a2a33'}}};
+    }),
+    series: series
+  });
+}
+
 // api-client.js 与页面内联脚本都声明过同名常量，取到的值不可控。
+// 直接用 location.hostname 拼 API 源，不依赖共享脚本的 API_BASE：
 const API_ORIGIN = 'http://' + window.location.hostname + ':8788';
 fetch(`${API_ORIGIN}/api/market-scan/fcf-advice-detail?code=${CODE}` + (DATE ? `&date=${DATE}` : ''))
   .then(r => r.json())

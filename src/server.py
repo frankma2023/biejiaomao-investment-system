@@ -3432,7 +3432,7 @@ def api_market_fcf_detail():
 
     # 估值分位（近2年窗口：数据从 2024-09 起自然截断，与图表标题"数据自2024-09起"一致；Spec O-4）
     val_rows = db.execute("""
-        SELECT date, pe_ttm_pct, pb_pct, dyr_pct FROM index_fundamental_daily
+        SELECT date, pe_ttm, pe_ttm_pct, pb, pb_pct, dyr, dyr_pct FROM index_fundamental_daily
         WHERE stock_code=? AND date<=?
         ORDER BY date
     """, (code, target_date)).fetchall()
@@ -3440,6 +3440,40 @@ def api_market_fcf_detail():
     pe_series = [round(val_map[d]['pe_ttm_pct']*100) if d in val_map and val_map[d]['pe_ttm_pct'] is not None else None for d in dates]
     pb_series = [round(val_map[d]['pb_pct']*100) if d in val_map and val_map[d]['pb_pct'] is not None else None for d in dates]
     dyr_series = [round(val_map[d]['dyr_pct']*100) if d in val_map and val_map[d]['dyr_pct'] is not None else None for d in dates]
+
+    # ── 估值绝对值序列（分位对应不上绝对值，读者无法判断「PE 12.46 是贵还是便宜」）──
+    def _abs_series(field, scale=1.0, nd=2):
+        out = []
+        for _d in dates:
+            _row = val_map.get(_d)
+            _v = _row[field] if _row is not None else None
+            out.append(None if _v is None else round(_v * scale, nd))
+        return out
+
+    pe_val_series = _abs_series('pe_ttm')
+    pb_val_series = _abs_series('pb')
+    dyr_val_series = _abs_series('dyr', 100.0, 2)
+
+    def _val_stats(series):
+        _v = [(dates[i], x) for i, x in enumerate(series) if x is not None]
+        if not _v:
+            return None
+        _vs = sorted(x for _d, x in _v)
+
+        def _q(p):
+            _k = (len(_vs) - 1) * p
+            _lo = int(_k)
+            _hi = min(_lo + 1, len(_vs) - 1)
+            return round(_vs[_lo] + (_vs[_hi] - _vs[_lo]) * (_k - _lo), 2)
+
+        return {'cur': _v[-1][1], 'date': _v[-1][0], 'median': _q(0.5),
+                'p20': _q(0.2), 'p80': _q(0.8),
+                'min': _vs[0], 'max': _vs[-1],
+                'start': _v[0][0], 'n': len(_v)}
+
+    val_stats = {'pe': _val_stats(pe_val_series),
+                 'pb': _val_stats(pb_val_series),
+                 'dyr': _val_stats(dyr_val_series)}
 
     # 信号时间线：估值分位触发点（近2年，20交易日去重，窗口内取信号最强日——v1.1 修复）
     # 原实现取窗口内第一个满足日，弱信号会占位吞掉更极端的强信号（2026-06-30 案例）
@@ -3550,6 +3584,8 @@ def api_market_fcf_detail():
         'dates': dates, 'closes': closes, 'closes_tr': closes_tr,
         'pe_series': pe_series, 'pb_series': pb_series,
         'dyr_series': dyr_series,
+        'pe_val_series': pe_val_series, 'pb_val_series': pb_val_series,
+        'dyr_val_series': dyr_val_series, 'val_stats': val_stats,
         'val_start': next((dates[i] for i in range(len(dates))
                            if pe_series[i] is not None), None),
         'val_days': sum(1 for x in pe_series if x is not None),

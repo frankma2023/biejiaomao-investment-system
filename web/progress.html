@@ -959,6 +959,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
+        <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
+        <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>
+        <div class="pg-item done"><b>原因</b>　接口原来只查 <code>pe_ttm_pct / pb_pct / dyr_pct</code> 三列，绝对值 <code>pe_ttm / pb / dyr</code> 从未取出来；前端 <code>pe_series</code> 与 <code>pe_pct_series</code> 其实是同一份分位数据。</div>
+        <div class="pg-item done"><b>接口</b>　<code>api_market_fcf_detail</code> 的查询补三列，新增 <code>pe_val_series / pb_val_series / dyr_val_series</code>（股息率 ×100，统一两位小数）与 <code>val_stats</code>（当前值、中位、p20、p80、最小、最大、样本日数、起始日）。</div>
+        <div class="pg-item done"><b>页面</b>　新增「估值绝对值」卡片：三张绝对值走势（PE-TTM 倍 / PB 倍 / 股息率 %，y 轴按数据自适应，虚线为中位），上方三张读数卡。</div>
+        <div class="pg-item done"><b>实测（980092，2026-12-09，539 个交易日自 2024-09-18）</b>　PE 12.46 倍（中位 12.95、区间 11.11~16.44、p20 12.32、p80 14.18）；PB 1.35 倍（中位 1.55、区间 1.26~1.81）；股息率 4.04%（中位 3.72、区间 2.87~4.37）。</div>
+        <div class="pg-item warn"><b>口径变化</b>　原注释写「501 个交易日」，实际是 539 个（2024-09-18 起），已改为按接口 <code>val_days</code> 显示，不再写死数字。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">295. 分位图回答「排第几」，不回答「是多少」</div><div class="ld">只画百分位曲线，读者知道 PE 处于 27% 分位，但不知道是 12.46 倍还是 124 倍。<b>同一指标的绝对值与分位必须成对出现</b>：分位负责跨资产、跨时期比较，绝对值负责与自己的历史、与同行、与自己的买卖阈值对齐。判断「分位低但绝对值高于中位」这种组合，正是两个口径一起看才有的信息。</div></div>
+      <div class="lesson-card"><div class="ln">296. markLine 标签的摆放位置要按「末端曲线在线的哪一侧」决定</div><div class="ld">三条中位虚线的标签原来都用 <code>insideStartTop</code>，结果贴左轴被刻度切掉；统一改成 <code>insideEndTop</code> 后，股息率那张又被末端上扬的黄线压住。最终按面板分别给位置：PE 与 PB 用右上，股息率用右下。规则：<b>标签放在线上方还是下方，取决于该线末端附近曲线在线上还是线下</b>。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-10</div>
         <div class="pg-title">宽基卡 PE 分位：滚动 3 年与历史两种口径可切换</div>
         <div class="pg-item done"><b>需求</b>　宽基卡的 PE 分位原来只有供应商给的区间分位（多数自 2016 起，中证2000 只有 806 个交易日），与红利卡的「滚动 3 年」不同源，读者无法对比。要求两种口径都能看到。</div>
         <div class="pg-item done"><b>实现</b>　宽基渲染抽成顶层 <code>renderWide(da, date)</code>，新增 <code>WIDE_PE_MODE</code> 三态（<code>both</code> 默认 / <code>3y</code> / <code>hist</code>）与 <code>setWidePeMode()</code>；卡片顶部加三个胶囊按钮，切换只重绘该 tab，不重新请求接口。</div>
