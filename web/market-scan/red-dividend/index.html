@@ -19,6 +19,9 @@ h1{font-family:var(--font-display);font-size:1.3rem;font-weight:400;color:var(--
 .sector-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .sector-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;min-height:130px}
 .sector-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.pe-mode-btn{font-size:.6rem;padding:2px 9px;border-radius:11px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;line-height:1.6}
+.pe-mode-btn:hover{color:var(--text-primary);border-color:var(--accent)}
+.pe-mode-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .sc-title{font-family:var(--font-display);font-size:0.78rem;font-weight:700}
 .sc-title .code{font-size:0.62rem;color:var(--muted);font-family:var(--font-mono);font-weight:400}
 .lv{font-size:0.95rem;font-weight:700}
@@ -110,6 +113,55 @@ function advReasons(it) {
   return null;
 }
 
+// 🏛 宽基 PE 分位口径：both（默认，3年+历史）/ '3y' 滚动三年 / 'hist' 历史（上市以来）
+let WIDE_PE_MODE = 'both';
+function setWidePeMode(m) {
+  WIDE_PE_MODE = m;
+  document.querySelectorAll('#wide-pe-mode button').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.mode === m);
+  });
+  if (window._da) renderWide(window._da, window._date || '');
+}
+function renderWide(da, date) {
+  const p1 = function (v) { return v == null ? '—' : (Math.round(v * 10) / 10) + '%'; };
+  const MODES = [['both', '两者'], ['3y', '滚动3年'], ['hist', '历史']];
+  let h = '';
+  h += '<div class="section-hdr">🏛 宽基指数（回撤+估值规则）</div>';
+  h += '<div style="font-size:0.62rem;color:var(--muted);margin:-4px 0 8px">宽基无个股归零风险，下有封底；波动本身即是投资空间。卡片规则与红利一致，仅作为对照观察。PE 分位有两种口径：滚动 3 年（与红利卡同口径）、历史（上市以来，供应商口径），序列短于 3 年的指数两者的读数会明显不同。</div>';
+  h += '<div id="wide-pe-mode" style="display:flex;align-items:center;gap:6px;margin:0 0 10px">';
+  h += '<span style="font-size:0.6rem;color:var(--muted)">PE 分位口径</span>';
+  MODES.forEach(function (m) {
+    h += '<button type="button" class="pe-mode-btn' + (WIDE_PE_MODE === m[0] ? ' active' : '') +
+         '" data-mode="' + m[0] + '" onclick="setWidePeMode(\'' + m[0] + '\')">' + m[1] + '</button>';
+  });
+  h += '</div>';
+  h += '<div class="sector-grid">';
+  (da.wide || []).forEach(function (x) {
+    const lv = LV[x.advice_level] || LV.hold;
+    const ddV = (x.dd_250 == null) ? '—' : x.dd_250 + '%';
+    const pe3 = p1(x.pe_pct_rolling);
+    const peH = p1(x.valuation && x.valuation.pe_pct);
+    const dyV = p1(x.valuation && x.valuation.dyr_pct);
+    const noVal = !(x.valuation && (x.valuation.pe_pct != null || x.valuation.dyr_pct != null));
+    let peTxt;
+    if (noVal) peTxt = ' · 无估值序列';
+    else if (WIDE_PE_MODE === '3y') peTxt = ' · PE分位(3年) ' + pe3;
+    else if (WIDE_PE_MODE === 'hist') peTxt = ' · PE分位(历史) ' + peH;
+    else peTxt = ' · PE分位 3年 ' + pe3 + ' / 历史 ' + peH;
+    h += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../dividend-advice-detail.html?code=' + x.code + '&date=' + date + '\')">';
+    h += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
+    h += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
+    h += '<div class="tx">' + advText(x) + '</div>';
+    h += '<div class="meta">回撤 ' + ddV + (x.dd_source === 'full_return' ? '（全收益）' : '') + peTxt +
+         (noVal ? '' : ' · 股息率分位 ' + dyV) + '</div>';
+    h += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(function (s) { return SIG_CN[s] || s; }).join(' · ') : '—') + '</div>';
+    h += '</div>';
+  });
+  h += '</div>';
+  const el = document.getElementById('wide-body');
+  if (el) el.innerHTML = h;
+}
+
 // 指数投资 tab 切换
 function switchIvTab(tab) {
   ['ov','red','wide','fcf','coal','hk','broker','bean','color'].forEach(function(t) {
@@ -169,28 +221,8 @@ async function load() {
     });
     redHtml += '</div>';
     // 🏛 宽基（无个股归零风险，用于对照红利/价值风格）
-  let wideHtml = '';
-  wideHtml += '<div class="section-hdr">🏛 宽基指数（回撤+估值规则）</div>';
-  wideHtml += '<div style="font-size:0.62rem;color:var(--muted);margin:-4px 0 8px">宽基无个股归零风险，下有封底；波动本身即是投资空间。卡片规则与红利一致，仅作为对照观察。</div>';
-  wideHtml += '<div class="sector-grid">';
-  (da.wide || []).forEach(x => {
-    const lv = LV[x.advice_level] || LV.hold;
-    const peV = x.valuation && x.valuation.pe_pct != null ? x.valuation.pe_pct + '%' : '—';
-    const dyV = x.valuation && x.valuation.dyr_pct != null ? x.valuation.dyr_pct + '%' : '—';
-    wideHtml += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../dividend-advice-detail.html?code=' + x.code + '&date=' + date + '\')">';
-    wideHtml += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
-    wideHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
-    wideHtml += '<div class="tx">' + advText(x) + '</div>';
-    const ddV = (x.dd_250 == null) ? '—' : x.dd_250 + '%';
-    const noVal = !(x.valuation && (x.valuation.pe_pct != null || x.valuation.dyr_pct != null));
-    wideHtml += '<div class="meta">回撤 ' + ddV + (x.dd_source === 'full_return' ? '（全收益）' : '') +
-      (noVal ? ' · 无估值序列' : ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV) + '</div>';
-    wideHtml += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
-    wideHtml += '</div>';
-  });
-  wideHtml += '</div>';
-  const wideEl = document.getElementById('wide-body');
-  if (wideEl) wideEl.innerHTML = wideHtml;
+    window._da = da; window._date = date;
+    renderWide(da, date);
 
   // 2026-09-03 定投回测结论（一次性/标准/RSI/估值四策略 + 起点敏感性 + 实操纪律）
     redHtml += '<div class="section-hdr">📊 红利指数怎么投：定投策略回测结论（2026-09-03）</div>';

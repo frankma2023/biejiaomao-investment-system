@@ -959,6 +959,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
+        <div class="pg-title">宽基卡 PE 分位：滚动 3 年与历史两种口径可切换</div>
+        <div class="pg-item done"><b>需求</b>　宽基卡的 PE 分位原来只有供应商给的区间分位（多数自 2016 起，中证2000 只有 806 个交易日），与红利卡的「滚动 3 年」不同源，读者无法对比。要求两种口径都能看到。</div>
+        <div class="pg-item done"><b>实现</b>　宽基渲染抽成顶层 <code>renderWide(da, date)</code>，新增 <code>WIDE_PE_MODE</code> 三态（<code>both</code> 默认 / <code>3y</code> / <code>hist</code>）与 <code>setWidePeMode()</code>；卡片顶部加三个胶囊按钮，切换只重绘该 tab，不重新请求接口。</div>
+        <div class="pg-item done"><b>展示</b>　默认「两者」显示 <code>PE分位 3年 x% / 历史 y%</code>；选「滚动3年」或「历史」只显示对应一项并标注口径；股息率分位保持历史口径；「无估值序列」（创业板50）整段替换为提示文字。</div>
+        <div class="pg-item done"><b>两种口径的实际差距（2026-12-09）</b>　上证50 93.9 vs 89、沪深300 61.9 vs 65、中证A500 46.5 vs 46、中证500 41.7 vs 61、中证1000 29.1 vs 43、中证2000 54.4 vs 58、中证全指 55.1 vs 65、深证成指 31.9 vs 30、创业板指 13.9 vs 4、科创50 51.6 vs 72、科创100 1.9 vs 2、北证50 30.3 vs 47。</div>
+        <div class="pg-item done"><b>判读</b>　差距最大的是中证500（−19pp）与科创50（−20pp）、中证1000（−14pp）、北证50（−17pp）——这几只的估值中枢近年下移，看「历史」会觉得贵、看「3 年」会觉得便宜。创业板指反向（3 年 13.9 高于历史 4），说明三年前比现在更贵。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">293. 同一指标的两种分位口径，不能混在同屏不同卡片里</div><div class="ld">宽基卡原来用供应商的区间分位，红利卡用滚动 3 年分位，两张卡并排放，数字看起来可比、其实不可比。修法不是「统一成一种」，而是**两种都给、并且标清各自的时间窗**：滚动 3 年回答「相对最近三年贵不贵」，历史分位回答「相对有数据以来贵不贵」。短序列（中证2000 806 个交易日）两者几乎相同，长序列（中证500 十年）能差 19 个百分点，读者要能自己选。</div></div>
+      <div class="lesson-card"><div class="ln">294. 分位差 20 个百分点，往往说明估值中枢在移动，不是数据错</div><div class="ld">科创50 的 3 年分位 51.6%、历史分位 72%，直觉会以为哪个算错了。实际是 2020-2021 年那一段 PE 远高于现在，把历史分位的分母拉高了；同理中证500 的历史分位 61% 高于 3 年 41.7%。<b>看见两个分位打架，先画一眼历史 PE 序列的形状，再判断是「中枢移动」还是「口径错」。</b></div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-10</div>
         <div class="pg-title">红利页宽基 tab 补齐：4 只扩到 13 只</div>
         <div class="pg-item done"><b>问题</b>　<code>web/market-scan/red-dividend/</code> 的宽基 tab 只有 中证A500 / 沪深300 / 中证500 / 中证全指 四只，缺创业板指、创业板50、科创50 等成长线，也缺中证1000、中证2000 两条小盘线。</div>
         <div class="pg-item done"><b>先查数据再定名单</b>　逐个查 <code>index_daily_kline</code> 与 <code>index_fundamental_daily</code>：上证50 5,570 行、中证1000 5,327、中证2000 3,146、深证成指 6,527、创业板指 4,013、科创50 1,682、科创100 1,682、北证50 1,119 都够 250 日窗口；<b>创业板50（399673）kline 停在 2026-04-16 且无估值序列</b>。</div>
