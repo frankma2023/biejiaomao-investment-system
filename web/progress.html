@@ -959,6 +959,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
+        <div class="pg-title">指汇盈观点漏文章：逐篇覆盖 + 渲染上限</div>
+        <div class="pg-item done"><b>问题</b>　12-09 的《开始转向过剩！明年油价可能有暴跌的风险》（22:10:54）在总结「观点提取」里一条都没有，用户问是不是漏了。</div>
+        <div class="pg-item done"><b>查证</b>　不是漏抓。两篇都在库（入库 22:57:40 / 22:57:41），总结生成于 22:58:17，两篇正文都完整传给了模型。原文的 6 条观点全部出自 22:13 那篇。</div>
+        <div class="pg-item done"><b>两个原因</b>　① 提示词写「3~6 条」且不要求逐篇覆盖，模型只写了排在前面的最新一篇；② 渲染层 <code>llm_box()</code> 统一按 <code>paras[:4]</code> 截断，后补的 2 条被丢掉。生成层改完不改渲染层，页面上依旧看不到。</div>
+        <div class="pg-item done"><b>修法</b>　提示词改「逐篇覆盖，每篇 2~4 条、总 4~10 条，每条标注（《篇名》）」；<code>article_check</code> 要求条数与观点数一一对应；新增标题 4 字滑窗的覆盖校验，缺哪篇就单独补问；渲染上限改为按观点条数 <code>max(4, n)</code>。</div>
+        <div class="pg-item done"><b>实测</b>　12-09 重新生成：6 条观点（资金篇 4 条 + 油价篇 2 条），验证 6 条，其中油价两条判「当日无法验证——JSON 无原油价格与产量数据」。首页与归档页同步重发。</div>
+        <div class="pg-item warn"><b>顺带</b>　新增 <code>--force-index</code>：历史日重新生成时默认只写归档页，修完旧日要重发首页需显式加这个参数。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">299. 截断发生在渲染层，改提示词不会让第 5 条出现</div><div class="ld">症状是「模型少写了一条」。实测 JSON 里 6 条、页面只有 4 条，说明丢在 <code>paras[:4]</code>。<b>排查顺序：先看模型的原始 JSON 落盘文件有没有这一条，再看渲染函数有没有截断。</b>只看页面永远定位不到。</div></div>
+      <div class="lesson-card"><div class="ln">300. 「是不是漏了」先对三个时间点，再谈原因</div><div class="ld">文章入库时间、总结生成时间、页面渲染时间。本次三个时间点排序正确（22:57:41 入库 &lt; 22:58:17 生成），所以既不是抓取慢也不是缓存旧，问题在内容选择。对不上时间点才是抓取问题。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-10</div>
         <div class="pg-title">980092 估值窗口定稿：保持 539 日，不估算十年</div>
         <div class="pg-item done"><b>问</b>　能否把自由现金流的估值补到十年（用户已知指数 2024-08 才发布，更早是回溯）。</div>
         <div class="pg-item done"><b>查</b>　四条外部路线全空：理杏仁带 <code>startDate=2016</code> 仍只返回 2024-09-18 起 539 行；蛋卷 <code>index_eva/detail/980092</code> 返回 <code>{"result_code":0}</code> 无数据；akshare 1.18.55 已移除韭圈儿估值函数；国证 <code>index_detail_cni</code> 只给当期快照（2026-11-30，100 只带权重）。</div>

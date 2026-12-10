@@ -615,10 +615,15 @@ PROMPT_SYS = """你是一名 A 股盘面复盘分析师，服务对象是做红�
 5. 一句话一个意思。不用分号把两句话连起来。不堆「可能 / 也许 / 或许」。
 6. 不给具体个股的买卖指令，不给目标价，不给仓位百分比。可以描述仓位状态、条件与观察点。
 7. 第七章的目标是「从最新文章提取观点，验证这些观点，再找可能的方向与操作手段」，分三段写：
-   - article_points（观点提取）：3~6 条，每条一句话，只写文章明确说过的判断，不改写、不补充、
-     不评价。文章讲的是逻辑就写逻辑，讲的是资金就写资金。
-   - article_check（逐条验证）：逐条判断「成立 / 部分成立 / 不成立」，用 JSON 里的当日盘面、
-     行业分组健康分、资金活跃度、两融、龙虎榜去核对，说清哪一部分被兑现、哪一部分没有。
+   - article_points（观点提取）：**逐篇覆盖，每篇文章至少 1 条**（articles 里有 2 篇就写 2 篇的
+     观点，不得只写最新那篇）。每篇取 2~4 条，总数 4~10 条。每条一句话，只写文章明确说过的
+     判断，不改写、不补充、不评价。文章讲的是逻辑就写逻辑，讲的是资金就写资金。
+     每条结尾用「（《篇名》）」标注出处篇名，篇名取 articles 里的 title，不要缩写到看不出是哪篇。
+   - article_check（逐条验证）：**条数必须与 article_points 相同、顺序一一对应**，逐条判断
+     「成立 / 部分成立 / 不成立」，用 JSON 里的当日盘面、行业分组健康分、资金活跃度、两融、
+     龙虎榜去核对，说清哪一部分被兑现、哪一部分没有。
+     文章讲的是商品、海外、政策等当日盘面根本没有的标的（例如油价、美债）时，判为
+     「当日无法验证」，并说明缺哪类数据，不要硬套 A 股涨跌。
      articles 里 pub 的日期早于统计日时，用发布日到统计日这段走势来验证，
      并在文中点明这一点。不要写 "date" 这种占位符，直接写具体日期。
    - article_trade（交易方向与操作手段）：给 1~3 个可执行方向。每个方向写
@@ -742,7 +747,8 @@ def ask_llm(f, provider=None):
         import llm_client
     user = ('以下是 %s 的当日盘面事实（JSON）：\n```json\n%s\n```\n\n'
             '请按系统提示的结构输出 JSON。记住：数字只能来自上面的 JSON。'
-            '第七章三段各有分工：article_points 只提取文章观点（3~6 条，不评价），'
+            '第七章三段各有分工：article_points 逐篇覆盖文章观点（每篇 2~4 条、总 4~10 条，'
+            '每条标注「（《篇名》）」，不评价），'
             'article_check 逐条判成立/部分成立/不成立并引用当日数据核对，'
             'article_trade 给 1~3 个「方向 → 依据 → 工具类型 → 触发条件 → 失效条件」并附反方风险。'
             % (f['date'], json.dumps(f, ensure_ascii=False)))
@@ -770,10 +776,61 @@ def ask_llm(f, provider=None):
         return [x for x in vals if len(x) >= min_len][:cap]
 
     for k in SECTION_KEYS:
-        # 观点提取要多留几条：文章常点名多个标的，截到 4 条会把次要但实质的观点挤掉
-        vals = pick(raw, k, cap=(6 if k == 'article_points' else 4))
+        # 观点提取要多留几条：文章常点名多个标的，截到 4 条会把次要但实质的观点挤掉；
+        # 且要逐篇覆盖，上限随文章数放大（2026-12-09 两篇只写了最新那篇，见教训 299）
+        cap = 4
+        if k == 'article_points':
+            cap = max(6, 3 * len(f.get('articles') or []))
+        vals = pick(raw, k, cap=cap)
         if vals:
             out[k] = vals
+
+    # 逐篇覆盖校验：某篇文章的标题在 article_points 里一句都没出现 → 单独补问这几篇。
+    # 判据用标题的 4 字滑窗，比整串标题更耐模型的改写（2026-12-09 漏掉油价那篇）。
+    def _covered(title, pts):
+        t = re.sub(r'[\s\W_]+', '', title or '')
+        if len(t) < 4:
+            return True
+        grams = {t[i:i + 4] for i in range(len(t) - 3)}
+        blob = re.sub(r'[\s\W_]+', '', ''.join(pts))
+        return any(g in blob for g in grams)
+
+    missing_arts = [a for a in (f.get('articles') or [])
+                    if not _covered(a.get('title'), out.get('article_points') or [])]
+    if missing_arts:
+        ask = ('article_points 漏了下面这几篇文章，请只输出 {"article_points": [...]}：'
+               '每篇补 2~4 条一句话观点，只写文章明确说过的判断，'
+               '每条结尾用「（《篇名》）」标注出处。\n'
+               + '\n'.join(f"- 篇名：{a.get('title')}\n  正文：{(a.get('text') or '')[:1800]}"
+                           for a in missing_arts[:3]))
+        try:
+            txt3 = llm_client.chat(
+                [{'role': 'system', 'content': PROMPT_SYS},
+                 {'role': 'user', 'content': user + '\n\n' + ask}],
+                provider=provider, json_mode=True, temperature=0.3, timeout=240)
+            add = pick(llm_client.parse_json(txt3), 'article_points', cap=8)
+        except Exception:  # noqa: BLE001
+            add = []
+        for x in add:
+            if x not in (out.get('article_points') or []):
+                out.setdefault('article_points', []).append(x)
+
+    # 验证段要跟上观点段：条数对不上说明模型只验了一部分，按观点条数再要一次。
+    if out.get('article_points') and len(out.get('article_check') or []) < len(out['article_points']):
+        ask = ('请只输出 {"article_check": [...]}：条数与 article_points 相同（共 %d 条）、顺序一一对应，'
+               '逐条判断「成立 / 部分成立 / 不成立 / 当日无法验证」，引用 JSON 里的当日数据核对。'
+               % len(out['article_points']))
+        try:
+            txt4 = llm_client.chat(
+                [{'role': 'system', 'content': PROMPT_SYS},
+                 {'role': 'user', 'content': user + '\n\n' + ask}],
+                provider=provider, json_mode=True, temperature=0.3, timeout=240)
+            vals = pick(llm_client.parse_json(txt4), 'article_check',
+                        cap=len(out['article_points']))
+        except Exception:  # noqa: BLE001
+            vals = []
+        if len(vals) == len(out['article_points']):
+            out['article_check'] = vals
 
     # 模型偶尔会漏掉某个键（2026-12-02 漏了 article_check，7.3 只能退回模板）。
     # 缺哪个就单独补问一次，只要求那一段。
@@ -1310,10 +1367,10 @@ def render(d):
     # ── LLM 生成的叙事（有则覆盖模板段落，只覆盖文字，不动表格与数字） ──
     llm = d.get('llm') or {}
     if llm:
-        def llm_box(key, default):
+        def llm_box(key, default, cap=4):
             paras = [str(x).strip() for x in (llm.get(key) or [])
                      if isinstance(x, str) and len(str(x).strip()) >= 10]
-            return rbox(*paras[:4]) if paras else default
+            return rbox(*paras[:cap]) if paras else default
 
         read_health = llm_box('health', read_health)
         read_broad = llm_box('broad', read_broad)
@@ -1324,8 +1381,11 @@ def render(d):
         read_netin = llm_box('netin', read_netin)
         read_sector_margin = llm_box('sector_margin', read_sector_margin)
         read_lhb = llm_box('lhb', read_lhb)
-        read_points = llm_box('article_points', read_points)
-        read_check = llm_box('article_check', read_article)
+        # 观点与验证两段要逐篇覆盖，上限必须大于文章数 × 每条数，
+        # 否则后追加的那篇文章的观点会被 [:4] 截掉（2026-12-10 踩过，见教训 299）
+        _n_pts = len([x for x in (llm.get('article_points') or []) if isinstance(x, str)])
+        read_points = llm_box('article_points', read_points, cap=max(4, _n_pts))
+        read_check = llm_box('article_check', read_article, cap=max(4, _n_pts))
         read_trade = llm_box('article_trade', read_trade)
         lead_llm = (llm.get('lead') or '').strip()
         if len(lead_llm) >= 20:
@@ -1466,6 +1526,8 @@ def main():
                     help='调用 LLM 生成叙事并覆盖模板段落（失败则回退模板）')
     ap.add_argument('--refresh-llm', action='store_true',
                     help='忽略当日已缓存的 LLM 结果，重新调用')
+    ap.add_argument('--force-index', action='store_true',
+                    help='即使不是最新交易日，也把这次生成的页面写到首页（修完旧日后要重发首页时用）')
     ap.add_argument('--provider', default=None,
                     help='LLM 提供商：deepseek / zhipu，默认 deepseek')
     a = ap.parse_args()
@@ -1530,7 +1592,7 @@ def main():
     con2 = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
     latest = con2.execute("SELECT MAX(date) FROM daily_kline_adj").fetchone()[0]
     con2.close()
-    if date == latest:
+    if date == latest or a.force_index:
         with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8', newline='\n') as fh:
             fh.write(html)
     else:
