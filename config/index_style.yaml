@@ -14,6 +14,8 @@ categories:
     name: 中证A股
   - code: '399006'
     name: 创业板指
+  - code: '399673'
+    name: 创业板50
   - code: 000009
     name: 上证380
   - code: '000010'

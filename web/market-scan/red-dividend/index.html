@@ -181,7 +181,10 @@ async function load() {
     wideHtml += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
     wideHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
     wideHtml += '<div class="tx">' + advText(x) + '</div>';
-    wideHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV + '</div>';
+    const ddV = (x.dd_250 == null) ? '—' : x.dd_250 + '%';
+    const noVal = !(x.valuation && (x.valuation.pe_pct != null || x.valuation.dyr_pct != null));
+    wideHtml += '<div class="meta">回撤 ' + ddV + (x.dd_source === 'full_return' ? '（全收益）' : '') +
+      (noVal ? ' · 无估值序列' : ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV) + '</div>';
     wideHtml += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
     wideHtml += '</div>';
   });

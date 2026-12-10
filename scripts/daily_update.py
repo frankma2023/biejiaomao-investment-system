@@ -245,6 +245,8 @@ TASKS = [
     # 2. 指数日K线 + 估值（理杏仁API）
     ("2.指数日K线",       [PYTHON_EXE, "scripts/fetch_index_daily_kline.py", "--all", "--end",
                           today_str, "--lookback", "7"]),
+    # 2b. 理杏仁停更的指数（399673 创业板50 自 2026-04-16 停更），用新浪续上
+    ("2b.新浪补拉指数",   [PYTHON_EXE, "scripts/fetch_index_kline_sina.py"]),
     ("3.指数估值PE/PB",    [PYTHON_EXE, "scripts/fetch_index_fundamental.py", "--incremental", "--end", today_str]),
     # 4. 通达信补K线（ETF + 个股，本地文件读取）
     ("4.通达信ETF+K线",   [PYTHON_EXE, "scripts/fetch_tdx_kline.py"]),

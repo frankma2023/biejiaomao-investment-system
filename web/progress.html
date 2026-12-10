@@ -957,6 +957,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">270. 搜索能力默认继承「所选模型路由的 origin」，模型搬到第三方网关，搜索会跟着搬过去</div><div class="ld">本次 <code>web_search</code> 报 <code>DeepSeek API error (HTTP 405)</code>，URL 是 <code>https://open.bigmodel.cn/v1/tools/search</code>。根因不在搜索插件：<code>web-deepseek-api</code> 未配置 <code>searchBaseURL</code> 时，按「所选模型路由解析后的 Messages 基础地址」的 origin 拼 <code>/v1/tools</code>；而本机 <code>llm-deepseek.baseURL</code> 指向 <code>open.bigmodel.cn/api/paas/v4/chat/completions</code>，于是搜索被带到智谱的域名，那里没有这个接口。修法是把能力固定在官方端点：<code>searchBaseURL: https://api.deepseek.com/v1/tools</code> + <code>searchApiKeyEnv: DEEPSEEK_API_KEY</code>（fetch 同理）。教训：换模型网关时，要一起检查那些「继承模型路由」的旁路能力——搜索、抓取、标题生成都可能被静默带走。</div></div>
       <div class="lesson-card"><div class="ln">285. matplotlib 里 Figure 与画布布局是两套坐标，混用会把卡片画到图表里</div><div class="ld">小红书画卡片的写法是「全幅 axes 当版式层，再 fig.add_axes 叠图表」。第一版把两个都用同一个变量名 <code>ax</code>，后面 <code>card(ax, 0.075, 0.33, …)</code> 就把卡片画进了图表的<b>数据坐标系</b>（0.075 当 x、0.33 当 y 值），渲染结果是卡片消失、文字压在 x 轴刻度上。修法是版式层固定叫 <code>axl</code>、图表层叫 <code>axc</code>，卡片与文字一律画在 <code>axl</code>。同理，局部变量若叫 <code>fig</code> 会覆盖 kit 里的 <code>fig()</code> 函数，报 <code>TypeError: 'Figure' object is not callable</code>——生成器里不要用 <code>fig</code> 当变量名。</div></div>
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
+  <div class="pg-section">
+        <div class="pg-date">2026-12-10</div>
+        <div class="pg-title">红利页宽基 tab 补齐：4 只扩到 13 只</div>
+        <div class="pg-item done"><b>问题</b>　<code>web/market-scan/red-dividend/</code> 的宽基 tab 只有 中证A500 / 沪深300 / 中证500 / 中证全指 四只，缺创业板指、创业板50、科创50 等成长线，也缺中证1000、中证2000 两条小盘线。</div>
+        <div class="pg-item done"><b>先查数据再定名单</b>　逐个查 <code>index_daily_kline</code> 与 <code>index_fundamental_daily</code>：上证50 5,570 行、中证1000 5,327、中证2000 3,146、深证成指 6,527、创业板指 4,013、科创50 1,682、科创100 1,682、北证50 1,119 都够 250 日窗口；<b>创业板50（399673）kline 停在 2026-04-16 且无估值序列</b>。</div>
+        <div class="pg-item done"><b>补数据</b>　新增 <code>scripts/fetch_index_kline_sina.py</code>，从新浪 <code>stock_zh_index_daily</code> 补拉 399673（3,035 条，写入 159 条，库内 1,170 条截至 2026-12-09），并挂进日更第 2b 步。</div>
+        <div class="pg-item done"><b>名单</b>　按市值从大到小：上证50 / 沪深300 / 中证A500 / 中证500 / 中证1000 / 中证2000 / 中证全指 / 深证成指 / 创业板指 / 创业板50 / 科创50 / 科创100 / 北证50，共 13 只。</div>
+        <div class="pg-item done"><b>页面</b>　卡片增加空值保护（<code>dd_250</code> 为 null 时显示「—」）；无估值序列的指数（创业板50）显示「无估值序列」而不是「PE分位 —」；<code>INDEX_NAMES</code> 与 <code>config/index_style.yaml</code> 补 399673 等代码，详情页标题不再显示裸代码。</div>
+        <div class="pg-item done"><b>实测（2026-12-09）</b>　13 张卡片全部渲染、0 pageerror；回撤 上证50 10.6% 最浅、创业板50 51.8% 最深；PE 分位 创业板指 4%、科创100 2% 最低，上证50 89% 最高；中证2000 PE 116.8 但分位仅 58%（序列只有 806 个交易日）。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">291. 观察清单只有 4 个代码，是「当时够用」而不是「设计如此」</div><div class="ld">宽基 tab 最初只放 A500 / 沪深300 / 中证500 / 中证全指，因为那时它只被当成红利风格的对照物。一旦要判断「现在能不能买股票」，缺的是整条市值轴与成长线。补法不是遇到一个加一个，而是先按「市值四层（50 / 300·A500 / 500·1000 / 2000）+ 成长三条（创业板指、科创50、科创100）+ 深市与北交所各一只」列必选表，再逐只查数据可用性。清单穷举过一次，后面就不会反复漏。</div></div>
+      <div class="lesson-card"><div class="ln">292. 序列「有行数」不等于「没断更」</div><div class="ld">399673 在本地有 1,011 行，看上去是完整序列，实际最后一天是 2026-04-16 —— 理杏仁对它停更了。用 <code>dd_250</code> 之类的窗口指标会静默用半年前的收盘价，图形照画、数字照出。判据只有一个：<code>MAX(date)</code> 是否落后最新交易日。修法是给这类代码配备用源（本次用新浪）并固定进日更，而不是等页面看起来不对再查。</div></div>
+
       <div class="pg-section">
     <div class="pg-date">2026-12-08</div>
     <h3>点位与回撤图：默认缩放改成全区间</h3>
