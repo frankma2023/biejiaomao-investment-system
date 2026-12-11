@@ -1129,11 +1129,16 @@ curl "http://localhost:8788/api/market-health"
 
 ### 主力资金流：`stock_fund_flow_daily`（每份体检必取，不得省略）
 
-东财 `push2his` 逐只全历史，落库到 `data/lixinger.db` 的 `stock_fund_flow_daily`。
-日更第 **42c** 步自动维护（`--days 10`），单只补数：
+东财两条通道，落库到 `data/lixinger.db` 的 `stock_fund_flow_daily`。日更第 **42c** 步自动维护。
+
+| 通道 | 特点 | 什么时候用 |
+|---|---|---|
+| `dc`（默认） | datacenter 全市场当日快照，约 6 秒，只有 主力/超大单/大单 | 日常；单只补当日 |
+| `push2his` | 逐只全历史，五档齐全（含中单/小单），约 10~15 分钟 | 回补历史；要中单/小单 |
 
 ```bash
-python scripts/fetch_stock_fund_flow.py --codes 002648 --days 120
+python scripts/fetch_stock_fund_flow.py --source dc --codes 002648
+python scripts/fetch_stock_fund_flow.py --source push2his --codes 002648 --days 500
 ```
 
 查询（近 10 日）：

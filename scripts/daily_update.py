@@ -490,11 +490,12 @@ TASKS.append(("42.板块资金与两融", [PYTHON_EXE, "scripts/gen_sector_flow.
 TASKS.append(("42b.微盘买点数据", [PYTHON_EXE, "scripts/gen_microcap_advice.py"]))
 
 # 步骤 42c：个股资金流向（2026-12-11）
-# 东财 push2his 逐只取全历史（lmt=0）后只写最近 10 个交易日，幂等。
+# 双通道：默认 dc（datacenter 全市场当日快照，11 次请求约 6 秒，只有主力/超大/大单）；
+#         失败或要回补历史时走 push2his（逐只全历史，5 档齐全，约 10~15 分钟）。
 # 用途：个股体检（八大师）必读——主力/超大单/大单/中单/小单净额与占比。
 # 缺数据时不要用「北向」「两融」替代，口径不同（见教训 303）。
-# 东财会整段断连（不是 4xx），脚本内置预检 + 退避重试；
-# 断连当天不丢数据，下次成功时全历史重取会自愈缺口。
+# 东财 quote 域会整段断连（不是 4xx），脚本内置预检 + 退避重试；
+# push2his 断连当天不丢数据，下次成功时全历史重取会自愈缺口。
 TASKS.append(("42c.个股资金流", [PYTHON_EXE, "scripts/fetch_stock_fund_flow.py",
                                  "--days", "10"],
               {"timeout": 3600}))
