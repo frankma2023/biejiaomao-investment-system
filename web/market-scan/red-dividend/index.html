@@ -211,11 +211,18 @@ async function load() {
       const lv = LV[x.advice_level] || LV.hold;
       const peV = x.valuation && x.valuation.pe_pct != null ? x.valuation.pe_pct + '%' : '—';
       const dyV = x.valuation && x.valuation.dyr_pct != null ? x.valuation.dyr_pct + '%' : '—';
+      // 序列不足 3 年的指数（如 932305 仅 531 个交易日），「3年」与「10年」两个窗口
+      // 都等于全部历史，标签必须写「上市以来」，否则会被读成十年分位。
+      const shortHist = x.pct_basis === 'since_listing';
+      const bt = shortHist ? '(上市以来)' : '';
       redHtml += '<div class="sector-card" style="background:' + lv[2].bg + ';border-color:' + lv[2].bd + '" onclick="window.open(\'../dividend-advice-detail.html?code=' + x.code + '&date=' + date + '\')">';
       redHtml += '<div class="sc-title">' + x.name + ' <span class="code">' + x.code + '</span></div>';
       redHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
       redHtml += '<div class="tx">' + advText(x) + '</div>';
-      redHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位 ' + peV + ' · 股息率分位 ' + dyV + '</div>';
+      redHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位' + bt + ' ' + peV + ' · 股息率分位' + bt + ' ' + dyV + '</div>';
+      if (shortHist) {
+        redHtml += '<div class="meta" style="color:#f59e0b">⚠ 仅 ' + x.pct_n + ' 个交易日（' + x.pct_start + ' 起）不足 3 年，分位是上市以来口径</div>';
+      }
       redHtml += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(s => SIG_CN[s] || s).join(' · ') : '—') + '</div>';
       redHtml += '</div>';
     });
@@ -389,7 +396,7 @@ async function load() {
       brokerHtml += '<div class="note">⚠️ 回测未计滑点/手续费；档位锚点 = 250日最低×0.95（滚动，每日随行情重排）；网格超额与趋势强度负相关，大牛市会跑输持有。</div>';
     }
 
-ovHtml += '<div class="note">📊 口径说明：① 回撤：全部红利指数用<b>全收益口径</b>（理杏仁 total_return，2016起），回退价格仅限无全收益数据的指数；买点规则 250日回撤≥10%（回测32次触发/20日胜率75%）。② 全收益对比图：全部全收益口径（含分红再投资），价格口径仅回退。③ 估值分位：PE/PB/股息率分位为<b>10年滚动口径</b>（理杏仁 y10.cvpos），非全历史——红利 PE 分位极少>85%、PB 分位极少>55%、股息率分位从未<20%，属数据特性非异常。④ 网格：中证煤炭用 8% 间距（回测最优），回撤实验室同页可用。</div>';
+ovHtml += '<div class="note">📊 口径说明：① 回撤：全部红利指数用<b>全收益口径</b>（理杏仁 total_return，2016起），回退价格仅限无全收益数据的指数；买点规则 250日回撤≥10%（回测32次触发/20日胜率75%）。② 全收益对比图：全部全收益口径（含分红再投资），价格口径仅回退。③ 估值分位：PE/PB/股息率分位为<b>10年滚动口径</b>（理杏仁 y10.cvpos），非全历史——红利 PE 分位极少>85%、PB 分位极少>55%、股息率分位从未<20%，属数据特性非异常。<b>序列不足 750 个交易日的指数（932305 智选高股息 531 日、931848 800红利低波 622 日、980081 价值100 481 日）不适用十年口径</b>，其卡片标为「分位(上市以来)」，且同一指数的「3 年」与「10 年」两个窗口取值相同。④ 网格：中证煤炭用 8% 间距（回测最优），回撤实验室同页可用。</div>';
     document.getElementById('pane-ov').innerHTML = ovHtml;
     document.getElementById('pane-red').innerHTML = redHtml;
     document.getElementById('pane-fcf').innerHTML = fcfHtml;

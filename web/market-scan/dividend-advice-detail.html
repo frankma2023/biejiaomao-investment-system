@@ -65,6 +65,7 @@ html[data-theme="light"] .tab.active{background:var(--accent-subtle);color:var(-
 
   <div id="pane-advice">
     <div id="advice-box"></div>
+    <div id="kline-box"></div>
     <div id="temp-box"></div>
     <div id="stats-row"></div>
     <div id="charts"></div>
@@ -116,6 +117,72 @@ function loadTemp() {
     });
 }
 
+// 日 K 线走独立接口（index_daily_kline），与温度计一起放在操作建议页最上方。
+// 只画有开高低的日子：理杏仁对发布日之前只给收盘价，硬画会得到假 K 线。
+function loadKline() {
+  const box = document.getElementById('kline-box');
+  if (!box) return;
+  const api = API_BASE + '/api/market-scan/index-kline?code=' + code + '&bars=500' + (date ? '&end=' + date : '');
+  fetch(api)
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+    .then(k => {
+      if (!k || k.error || !k.dates || !k.dates.length) {
+        box.innerHTML = '<div class="chart-card"><div class="ct">📉 日 K 线</div><div class="cs">该指数没有 K 线数据</div></div>';
+        return;
+      }
+      renderKline(k);
+    })
+    .catch(e => {
+      box.innerHTML = '<div class="chart-card"><div class="ct">📉 日 K 线</div><div class="cs">接口异常：' + (e && e.message ? e.message : '未知') + '</div></div>';
+    });
+}
+
+function renderKline(k) {
+  const box = document.getElementById('kline-box');
+  box.innerHTML = '<div class="chart-card"><div class="ct">📉 日 K 线（近 ' + k.bars + ' 个交易日 · 红涨绿跌）</div>'
+    + '<div id="kline-chart" style="height:460px"></div>'
+    + '<div class="cs" style="font-size:0.62rem;line-height:1.9">'
+    + 'OHLC 覆盖 ' + k.ohlc_from + ' ~ ' + k.last + '，共 ' + k.bars + ' 根；指数为点位，无需复权。<br>'
+    + '理杏仁在指数发布日之前只提供收盘价，没有开高低，因此本图只画有开高低的日子——'
+    + '起点早于 ' + k.ohlc_from + ' 的历史无法画成蜡烛图。'
+    + '</div></div>';
+  if (typeof echarts === 'undefined') return;
+  const c = echarts.init(document.getElementById('kline-chart'));
+  const volColors = k.ohlc.map(o => (o[1] >= o[0] ? '#ef4444' : '#10b981'));
+  c.setOption({
+    backgroundColor: chartBg,
+    animation: false,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+    legend: { top: 2, right: 12, itemWidth: 14, itemHeight: 8, textStyle: { color: tx, fontSize: 10 }, data: ['K线', 'MA5', 'MA20', 'MA60'] },
+    grid: [
+      { left: 64, right: 26, top: 34, height: '54%' },
+      { left: 64, right: 26, top: '72%', height: '14%' }
+    ],
+    xAxis: [
+      { type: 'category', data: k.dates, gridIndex: 0, axisLabel: { show: false }, axisLine: { lineStyle: { color: sp } } },
+      { type: 'category', data: k.dates, gridIndex: 1, axisLabel: { color: tx, fontSize: 10 }, axisLine: { lineStyle: { color: sp } } }
+    ],
+    yAxis: [
+      { scale: true, gridIndex: 0, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: tx, fontSize: 10 } },
+      { gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false } }
+    ],
+    dataZoom: [
+      { type: 'inside', xAxisIndex: [0, 1], start: 0, end: 100 },
+      { type: 'slider', xAxisIndex: [0, 1], bottom: 8, height: 16, start: 0, end: 100, textStyle: { color: tx, fontSize: 9 } }
+    ],
+    series: [
+      { name: 'K线', type: 'candlestick', data: k.ohlc,
+        itemStyle: { color: '#ef4444', color0: '#10b981', borderColor: '#ef4444', borderColor0: '#10b981' } },
+      { name: 'MA5', type: 'line', data: k.ma5, symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#f59e0b' } },
+      { name: 'MA20', type: 'line', data: k.ma20, symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#539BF5' } },
+      { name: 'MA60', type: 'line', data: k.ma60, symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#a78bfa' } },
+      { name: '成交量', type: 'bar', xAxisIndex: 1, yAxisIndex: 1,
+        data: k.volume.map((v, i) => ({ value: v, itemStyle: { color: volColors[i] } })) }
+    ]
+  });
+  window.addEventListener('resize', function () { try { c.resize(); } catch (e) {} });
+}
+
 async function load() {
   // allSettled + 单独判断：任一接口失败都不能让整页空白。
   // 原来 Promise.all 里详情接口 500 会让 r.json() 抛错，整个 load() 中断，页面永远停在"加载中"。
@@ -125,17 +192,26 @@ async function load() {
   ]);
   const d = dRes.status === 'fulfilled' ? dRes.value : null;
   const a = aRes.status === 'fulfilled' ? aRes.value : null;
+  // 分位口径：序列不足 3 年的指数（932305 / 931848 / 980081）不能写「滚动3年」
+  window._shortHist = false;
+  if (a && a.indices) {
+    const me = a.indices.find(function (x) { return x.code === code; });
+    window._shortHist = !!(me && me.pct_basis === 'since_listing');
+    window._shortN = me ? me.pct_n : null;
+    window._shortStart = me ? me.pct_start : '';
+  }
   if (!d || d.error) {
     // 详情数据缺失：只提示这一块，温度计等独立区块照常渲染，不留白页
     document.getElementById('meta').textContent = (d && d.error)
       ? '该指数在此日期没有详情数据'
       : '详情接口加载失败：' + ((dRes.reason && dRes.reason.message) || '未知错误');
     loadTemp();
+    loadKline();
     return;
   }
 
   document.getElementById('title').textContent = '📌 ' + d.name + ' · 操作建议详情';
-  document.getElementById('meta').textContent = d.date + ' · 锚定回撤 ' + d.current_dd + '%' + (d.dd_source === 'full_return' ? '（全收益口径，理杏仁 total_return 自2016起）' : '（价格指数口径）') + ' · 回撤与估值分位均为滚动3年口径 · 建议模型 v2.0';
+  document.getElementById('meta').textContent = d.date + ' · 锚定回撤 ' + d.current_dd + '%' + (d.dd_source === 'full_return' ? '（全收益口径，理杏仁 total_return 自2016起）' : '（价格指数口径）') + ' · ' + (window._shortHist ? '估值分位为上市以来口径（' + (window._shortN || '—') + ' 个交易日，自 ' + (window._shortStart || '—') + '，不足 3 年）' : '回撤与估值分位均为滚动3年口径') + ' · 建议模型 v2.0';
 
   // 当前建议（丰富版：结合历史类似估值分位/回撤统计）
   let advice = null;
@@ -199,15 +275,27 @@ async function load() {
     // 因子明细：当前值 / 3年分位 / 10年分位 / 得分
     if (advice.score_detail && advice.score_detail.length) {
       const M = advice.metrics || {};
+      // 序列不足 750 个交易日时，「3年」与「10年」是同一个窗口，
+      // 表头与数值都必须改成「上市以来」，否则读者会当成十年分位。
+      const shortHist = !!((M.pe && M.pe.basis === 'since_listing') || (M.dyr && M.dyr.basis === 'since_listing'));
+      const shortN = (M.pe && M.pe.n) || (M.dyr && M.dyr.n) || null;
+      const shortStart = (M.pe && M.pe.start) || (M.dyr && M.dyr.start) || '';
       const pctCell = (o) => {
         if (!o) return '<span style="color:var(--text-secondary)">—</span>';
         const p3 = o['3y_pct'], p10 = o['10y_pct'];
         const f = (p) => p == null ? '—' : p + '%';
+        if (shortHist) {
+          return '<b style="color:#f59e0b">' + f(p3) + '</b>'
+            + ' <span style="color:var(--text-secondary);font-size:0.62rem">上市以来</span>';
+        }
         return '<b style="color:#f59e0b">' + f(p3) + '</b>'
           + ' <span style="color:var(--text-secondary)">/ ' + f(p10) + '</span>';
       };
       advHtml.push('<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:0.7rem">');
-      advHtml.push('<tr style="color:var(--text-secondary)"><th style="text-align:left;padding:4px 6px;font-weight:500">因子</th><th style="text-align:left;padding:4px 6px;font-weight:500">说明</th><th style="text-align:right;padding:4px 6px;font-weight:500"><span style="color:#f59e0b">3年分位</span> <span style="color:var(--text-secondary)">/ 10年参照</span></th><th style="text-align:right;padding:4px 6px;font-weight:500">得分</th></tr>');
+      const pctHeader = shortHist
+        ? '<span style="color:#f59e0b">上市以来分位</span> <span style="color:var(--text-secondary);font-size:0.62rem">（' + (shortN || '—') + ' 日，自 ' + (shortStart || '—') + '，不足 3 年）</span>'
+        : '<span style="color:#f59e0b">3年分位</span> <span style="color:var(--text-secondary)">/ 10年参照</span>';
+      advHtml.push('<tr style="color:var(--text-secondary)"><th style="text-align:left;padding:4px 6px;font-weight:500">因子</th><th style="text-align:left;padding:4px 6px;font-weight:500">说明</th><th style="text-align:right;padding:4px 6px;font-weight:500">' + pctHeader + '</th><th style="text-align:right;padding:4px 6px;font-weight:500">得分</th></tr>');
       advice.score_detail.forEach(function(s){
         const c = s.value >= 60 ? '#ef4444' : (s.value >= 30 ? '#f59e0b' : 'var(--text-secondary)');
         let pct = '';
@@ -272,6 +360,7 @@ async function load() {
 
   // 红利温度计（拥挤度/恐慌贪婪/股债息差）
   loadTemp();
+  loadKline();
 
   // 历史类似统计
   const st = d.stats || {};

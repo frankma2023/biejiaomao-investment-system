@@ -2045,6 +2045,12 @@ def _pct_and_quantiles(db, code, target_date, field):
         out[label + '_pct'] = round(sum(1 for x in w if x <= cur) / len(w) * 100, 1)
         out[label] = {'n': len(w), 'min': _q(w, 0), 'p25': _q(w, 25),
                       'p50': _q(w, 50), 'p75': _q(w, 75), 'max': _q(w, 100)}
+    # 口径标记：序列短于 3 年（750 个交易日）时，「3年」与「10年」两个窗口
+    # 实际都等于全部历史，标签必须写成「上市以来」，否则会被读成十年分位。
+    # 例：932305 智选高股息只有 531 个交易日（2024-09-26 起）。
+    out['n'] = len(vals)
+    out['start'] = rows[0]['date']
+    out['basis'] = 'since_listing' if len(vals) < 750 else 'window'
     return out
 
 
@@ -2316,6 +2322,12 @@ def api_market_dividend_advice():
             'pe': _pct_and_quantiles(db, code, target_date, 'pe_ttm'),
             'spread': _pct_and_quantiles(db, code, target_date, 'spread'),
         }
+        # 分位口径：三个指标同源同窗口，取 pe 的标记即可；
+        # 序列不足 750 日的指数（932305 等）标为「上市以来」，前端据此改标签。
+        _pm = metrics.get('pe') or metrics.get('dyr') or {}
+        pct_basis = _pm.get('basis')
+        pct_n = _pm.get('n')
+        pct_start = _pm.get('start')
         advice, level = advice_of_v2(buy, risk, risk_breadth)
 
         results.append({
@@ -2332,6 +2344,9 @@ def api_market_dividend_advice():
                 'dd': ad['anchored_dd'],
             },
             'metrics': metrics,
+            'pct_basis': pct_basis,
+            'pct_n': pct_n,
+            'pct_start': pct_start,
             'dd_250': dd250['dd_250'] if dd250 else None,
             'rsi20': rsi20,
             'buy_score': buy,
@@ -4570,6 +4585,60 @@ def api_market_coal_detail():
         },
         'data_note': COAL_DATA_NOTE,
     })
+
+# ═══════════════════════════════════════════════
+# API: GET /api/market-scan/index-kline（红利/宽基详情页日 K 线）
+# ═══════════════════════════════════════════════
+
+@app.route('/api/market-scan/index-kline')
+def api_market_scan_index_kline():
+    """指数日 K + MA5/20/60，供详情页画蜡烛图。
+
+    口径：只返回 open/high/low 齐全的交易日。理杏仁对部分指数只在发布日之后
+    才给 OHLC（发布前仅有收盘），例如 931848 自 2024-06-17、932305 自 2025-03-19。
+    因此返回 ohlc_from 与 total_rows，前端必须据此标注实际覆盖起点，
+    不得把「缺 OHLC 的历史」当成连续 K 线。
+    """
+    code = request.args.get('code', '000922')
+    bars = request.args.get('bars', type=int) or 500
+    end = request.args.get('end') or ''
+    db = get_db()
+    sql = """SELECT date, open, high, low, close, volume, amount
+             FROM index_daily_kline
+             WHERE stock_code=? AND kline_type='normal'
+               AND open IS NOT NULL AND high IS NOT NULL AND low IS NOT NULL"""
+    args = [code]
+    if end:
+        sql += " AND date<=?"
+        args.append(end)
+    sql += " ORDER BY date"
+    rows = [dict(r) for r in db.execute(sql, args).fetchall()]
+    if not rows:
+        return jsonify({'code': code, 'error': 'no kline', 'dates': [], 'ohlc': []})
+
+    closes = [r['close'] for r in rows]
+
+    def _ma(n, i):
+        if i + 1 < n:
+            return None
+        return round(sum(closes[i - n + 1:i + 1]) / n, 2)
+
+    sel = rows[-bars:]
+    off = len(rows) - len(sel)
+    out = {'code': code, 'dates': [], 'ohlc': [], 'volume': [], 'amount': [],
+           'ma5': [], 'ma20': [], 'ma60': [],
+           'ohlc_from': rows[0]['date'], 'last': rows[-1]['date'],
+           'bars': len(sel), 'total_rows': len(rows)}
+    for j, r in enumerate(sel):
+        i = off + j
+        out['dates'].append(r['date'])
+        # echarts candlestick 的数据顺序固定为 [open, close, low, high]
+        out['ohlc'].append([r['open'], r['close'], r['low'], r['high']])
+        out['volume'].append(r['volume'] or 0)
+        out['amount'].append(r['amount'] or 0)
+        for n in (5, 20, 60):
+            out['ma%d' % n].append(_ma(n, i))
+    return jsonify(out)
 
 # ═══════════════════════════════════════════════
 # API: GET /api/market-scan/red-metrics（红利指数温度计：拥挤度/恐慌贪婪/股债息差）

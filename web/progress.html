@@ -1028,6 +1028,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">299. 行业剔除表要查覆盖，不能只看名字</div><div class="ld"><code>stock_industry</code> 只有 17,141 行，601398、601318 这类大行/大险无记录，按名字剔除等于没剔，三家银行直接占据聚合格的前四名（FCF 率 277%）。换 <code>stock_sw_industry</code>（申万一级，5,500 只）按代码 480000/490000/430000 剔除后，PE 从 7.0 回到 13.0。</div></div>
 
   <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">红利指数分位口径修正 + 详情页加日 K 线</div>
+        <div class="pg-item done"><b>起因</b>　用户问「智选高股息是不是中证智选高股息策略指数」。核实：是 932305（简称智选高股息，全称中证智选高股息策略指数，发布 2024-09-30，基日 2005-12-30，50 只、预案股息率选样、预案股息率/波动率加权、单只≤10%、每年 5 月第六个交易日调样）。但发现该指数的估值序列只有 <b>531 个交易日</b>，「3 年分位」与「10 年分位」是同一组数，页面却按十年口径叙述。</div>
+        <div class="pg-item done"><b>数据</b>　九只红利指数的估值序列长度差别很大：中证红利/红利低波/红利指数 2,656 日（2016-01-04 起）、港股通高股息 2,476、红利低波100 2,317（2017-05-26）、红利质量 1,591（2020-05-21）；<b>不足 750 日的三只</b>：800红利低波 622（2024-05-21）、智选高股息 531（2024-09-30）、价值100 481（2024-12-16）。</div>
+        <div class="pg-item done"><b>接口</b>　<code>_pct_and_quantiles()</code> 每个指标新增 <code>n / start / basis</code>，<code>basis='since_listing'</code> 当且仅当样本 &lt; 750 个交易日；卡片新增 <code>pct_basis / pct_n / pct_start</code> 三个顶层字段。</div>
+        <div class="pg-item done"><b>页面</b>　① 列表卡：短历史指数写「PE分位(上市以来)」，并加一行橙色提示「仅 531 个交易日（2024-09-30 起）不足 3 年」；② 详情页：表头从「3年分位 / 10年参照」改为「上市以来分位（531 日，自 2024-09-30，不足 3 年）」，单元格去掉重复的第二个数；③ 页面顶部 meta 从「均为滚动3年口径」改为「估值分位为上市以来口径」；④ 总览口径说明补三只短历史指数的名单。</div>
+        <div class="pg-item done"><b>新增图表</b>　所有红利指数详情页在「操作建议」卡与「温度计」之间加日 K 线卡：蜡烛图 + MA5/20/60 + 成交量副图 + dataZoom，红涨绿跌。新接口 <code>/api/market-scan/index-kline?code=&amp;bars=500&amp;end=</code>，返回 dates/ohlc/volume/amount/ma5/ma20/ma60 与 <code>ohlc_from</code>。</div>
+        <div class="pg-item warn"><b>数据限制</b>　理杏仁对指数只在<b>发布日之后</b>提供开高低：932305 自 2025-03-19 起（422 根）、931848 自 2024-06-17、980081 自 2024-10-29；000922/000015/H30269 自 2005 起。接口只返回 OHLC 齐全的交易日，卡上注明实际覆盖起点，不把缺开高低的历史画成蜡烛。</div>
+        <div class="pg-item done"><b>验证</b>　Playwright 渲染：932305 详情页 K 线卡 422 根、canvas 存在、0 pageerror；000922 详情页 500 根、表头仍是「3年分位 / 10年参照」；列表页 9 张卡中 3 张带「上市以来」标记与橙色提示。</div>
+        <div class="pg-item warn"><b>注意</b>　<code>src/server.py</code> 改了接口，Flask 不自动重载，必须重启 8788 进程（本次重启 PID 换新）。未重启时 <code>pct_basis</code> 返回 null，卡片不会出现「上市以来」。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">305. 分位标签由序列长度决定，不由字段名决定</div><div class="ld">接口字段叫 <code>10y_pct</code>，不代表它真的用了十年窗口。<b>样本不足窗口长度时，实际窗口 = 全部历史</b>。判据写在服务端（<code>n &lt; 750 → since_listing</code>），标签写在消费方，两边都不许凭名字猜。同一指数出现「3年 = 10年」两个相同数字，就是序列过短的信号。</div></div>
+      <div class="lesson-card"><div class="ln">306. 缺开高低的历史不能画成蜡烛图</div><div class="ld">指数发布前，供应商常常只存收盘价。硬把收盘价复制成 open/high/low，会得到一排「无影线」的假 K 线，波动被系统性低估。<b>正确做法：只画 OHLC 齐全的交易日，并在图上写明覆盖起点与缺失原因</b>，让读者知道图不是全历史。</div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
         <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
         <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>
