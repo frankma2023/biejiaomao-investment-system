@@ -1,0 +1,12 @@
+# 实际持有（单位：万元）。把这行数字改成你账户里的真实金额，脚本就会输出「加/减多少」。
+# 留空或写 0 表示还没建仓，脚本按「建仓」处理。
+asof: null
+holdings:
+  cash: 0
+  short_bond: 0
+  microcap: 0
+  small_enh: 0
+  dividend: 0
+  broad: 0
+  gold: 0
+  overseas_bond: 0

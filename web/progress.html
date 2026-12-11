@@ -1044,6 +1044,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">306. 缺开高低的历史不能画成蜡烛图</div><div class="ld">指数发布前，供应商常常只存收盘价。硬把收盘价复制成 open/high/low，会得到一排「无影线」的假 K 线，波动被系统性低估。<b>正确做法：只画 OHLC 齐全的交易日，并在图上写明覆盖起点与缺失原因</b>，让读者知道图不是全历史。</div></div>
 
   <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">100 万配置计划：价格档位规则 + 盘后自动对照</div>
+        <div class="pg-item done"><b>配置</b>　<code>config/portfolio/100w_2026q4.yaml</code>：8 个品种 / 100 万。现金 15、短债 10、微盘 15、小盘增强 10、红利与自由现金流 15、宽基 15、黄金 8、海外债 10。</div>
+        <div class="pg-item done"><b>规则</b>　每个品种有「满仓额」与「仓位系数」。系数由价格档位机械决定：微盘看微盘400 距 250 日峰值回撤（含成交额 20 日均值降权）、小盘增强与宽基看指数回撤、红利看 PE 近 750 日分位、黄金看伦敦金距 5 年峰值回撤、海外债看美国 10Y。全部不含日历。</div>
+        <div class="pg-item done"><b>脚本</b>　<code>scripts/portfolio_daily_check.py</code> 读规则 + <code>config/portfolio/holdings.yaml</code> 的实际持有，算「今日应到多少万」，输出 <code>data/portfolio/latest.json</code>、<code>history.jsonl</code> 与 <code>web/portfolio/index.html</code>；接入日更第 44 步。</div>
+        <div class="pg-item done"><b>实测（2026-12-11）</b>　应有 77.0 万 / 未分配 23.0 万。微盘 15（回撤 −20.88%，峰值 8,688.73 于 2026-05-11，成交额 20 日均 1.63 万亿）、小盘增强 10（中证2000 −30.79%）、宽基 15（中证A500 −24.61%）、红利 3（000922 PE 9.09，近 750 日分位 96.3%）、黄金 6（伦敦金 3,733.36，回撤 −31.05%）、海外债 3（美国 10Y 4.930%）。</div>
+        <div class="pg-item warn"><b>踩坑</b>　回撤是小数（−0.2088），规则阈值写的是百分数（−20）→ 全部落到「无回撤」档，微盘只给 20%。修法是判定前乘 100。另外 akshare 缓存目录不存在会抛 FileNotFoundError，被 <code>except</code> 吞掉后误报「数据不足」，缓存写入必须单独 try。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">307. 规则阈值与数据单位必须同制</div><div class="ld">回撤算出来是 −0.2088，规则写 −20；<code>-0.2088 &lt;= -20</code> 为假，于是逐档穿透到「无回撤」兜底档，结果看起来「规则跑通了」但仓位全错。<b>凡是分档阈值，先打印一条实际值与命中的档位再交付</b>——只看有没有报错，看不出量纲错。</div></div>
+      <div class="lesson-card"><div class="ln">308. 目标仓位与成交节奏是两件事</div><div class="ld">「今日应到 77 万」不等于「今天买 77 万」。规则回答的是配置位置，节奏要另立条款（差额 ≥5 万拆 1/3、间隔 ≥5 个交易日、减仓一次到位不等回抽）。把两者混在一个数字里，会出现「信号正确、执行失控」。</div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
         <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
         <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>

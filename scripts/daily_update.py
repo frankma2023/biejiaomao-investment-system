@@ -505,6 +505,16 @@ TASKS.append(("42c.个股资金流", [PYTHON_EXE, "scripts/fetch_stock_fund_flow
 # 产出 market_bottom_daily，供大盘扫描页顶部区块读取。
 TASKS.append(("43.市场底部判断", [PYTHON_EXE, "scripts/compute_market_bottom.py"]))
 
+# 步骤 44：100 万配置计划盘后对照（2026-12-11）
+# 读 config/portfolio/100w_2026q4.yaml 的价格档位规则，算每个品种「今日应到多少万」，
+# 与 config/portfolio/holdings.yaml 里的实际持有对比，输出加/减/持 + 差额。
+# 产出 data/portfolio/latest.json（+ history.jsonl 追加）与 web/portfolio/index.html。
+# 规则只含价格、估值分位、利率，不含日历；差额 < 0.5 万不触发动作。
+# 美国 10Y 走 akshare bond_zh_us_rate（T+1），取不到时用 data/portfolio/us10y_cache.json 兜底，
+# 所以日更排在 2 步之后即可，不依赖外部交易时段。
+TASKS.append(("44.配置计划对照", [PYTHON_EXE, "scripts/portfolio_daily_check.py"],
+              {"timeout": 600}))
+
 # TRADE_GUARD：非交易日早退。
 # 2026-11-03 清理了 2026-05-30/06-06/06-21 等 7 条非交易日残留
 # （周末或节假日被误算，因为入口未校验今天是否交易日）。

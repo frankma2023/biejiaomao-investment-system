@@ -1,0 +1,468 @@
+# -*- coding: utf-8 -*-
+"""100 万配置计划：盘后逐品种评估「该加还是该减，目标仓位多少」。
+
+规则全部来自 config/portfolio/100w_2026Q4.yaml（价格档位，不含日历）。
+输出：
+  data/portfolio/latest.json      当日结果
+  data/portfolio/history.jsonl    追加记录（每日一行）
+  web/portfolio/index.html        看板
+
+用法：
+  python scripts/portfolio_daily_check.py
+  python scripts/portfolio_daily_check.py --date 2026-12-11
+  python scripts/portfolio_daily_check.py --no-html
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sqlite3
+import sys
+from datetime import date
+
+import yaml
+
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.path.join(PROJECT_DIR, 'data', 'lixinger.db')
+CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', '100w_2026q4.yaml')
+HOLD_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'holdings.yaml')
+OUT_JSON = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'latest.json')
+OUT_HTML = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'index.html')
+CACHE_US10Y = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'us10y_cache.json')
+
+C = {
+    'up': '#ef4444', 'down': '#10b981', 'add': '#10b981', 'cut': '#ef4444',
+    'hold': '#94a3b8', 'ink': '#e8edf5', 'mute': '#8b98ab',
+}
+
+
+# ---------------------------------------------------------------- 数据层
+def connect():
+    return sqlite3.connect(f'file:{DB_PATH}?mode=ro', uri=True)
+
+
+def index_closes(conn, code, end_date, limit=1400):
+    rows = conn.execute(
+        "SELECT date, close FROM index_daily_kline WHERE stock_code=? AND kline_type='normal' "
+        "AND date<=? AND close IS NOT NULL ORDER BY date DESC LIMIT ?",
+        (code, end_date, limit)).fetchall()
+    rows.reverse()
+    return [(d, float(v)) for d, v in rows]
+
+
+def microcap_closes(conn, index_type, end_date, limit=1400):
+    rows = conn.execute(
+        "SELECT date, point FROM microcap_index_daily WHERE index_type=? AND date<=? "
+        "AND point IS NOT NULL ORDER BY date DESC LIMIT ?",
+        (index_type, end_date, limit)).fetchall()
+    rows.reverse()
+    return [(d, float(v)) for d, v in rows]
+
+
+def gold_closes(conn, source, end_date, limit=1600):
+    rows = conn.execute(
+        "SELECT date, close FROM gold_daily WHERE source=? AND date<=? AND close IS NOT NULL "
+        "ORDER BY date DESC LIMIT ?", (source, end_date, limit)).fetchall()
+    rows.reverse()
+    return [(d, float(v)) for d, v in rows]
+
+
+def turnover_series(conn, codes, end_date, limit=40):
+    ph = ','.join('?' * len(codes))
+    rows = conn.execute(
+        f"SELECT date, SUM(amount) FROM index_daily_kline WHERE stock_code IN ({ph}) "
+        f"AND kline_type='normal' AND date<=? GROUP BY date ORDER BY date DESC LIMIT ?",
+        (*codes, end_date, limit)).fetchall()
+    out = [(d, float(v) / 1e8) for d, v in rows if v]
+    out.reverse()
+    return out           # 亿元
+
+
+def pe_series(conn, code, end_date, limit=800):
+    rows = conn.execute(
+        "SELECT date, pe_ttm FROM index_fundamental_daily WHERE stock_code=? AND date<=? "
+        "AND pe_ttm IS NOT NULL AND pe_ttm>0 ORDER BY date DESC LIMIT ?",
+        (code, end_date, limit)).fetchall()
+    rows.reverse()
+    return [(d, float(v)) for d, v in rows]
+
+
+def us10y_latest(conn, end_date):
+    """美国 10 年期国债收益率（%）。akshare 为主，缓存兜底。"""
+    cached = None
+    if os.path.exists(CACHE_US10Y):
+        try:
+            with open(CACHE_US10Y, encoding='utf-8') as f:
+                cached = json.load(f)
+        except Exception:
+            cached = None
+    try:
+        import akshare as ak
+        df = ak.bond_zh_us_rate(start_date=end_date.replace('-', '')[:6] + '01')
+        col = [c for c in df.columns if '美国国债收益率10年' in c][0]
+        dcol = df.columns[0]
+        rows = [(str(r[dcol])[:10], r[col]) for _, r in df.iterrows()]
+        rows = [(d, float(v)) for d, v in rows if v == v and v is not None]
+        if rows:
+            d, v = rows[-1]
+            try:                       # 缓存写失败不能丢掉已取到的值
+                os.makedirs(os.path.dirname(CACHE_US10Y), exist_ok=True)
+                with open(CACHE_US10Y, 'w', encoding='utf-8') as f:
+                    json.dump({'date': d, 'value': v}, f)
+            except Exception:          # noqa: BLE001
+                pass
+            return {'value': v, 'date': d, 'source': 'akshare bond_zh_us_rate'}
+    except Exception as e:                     # noqa: BLE001
+        note = f'{type(e).__name__}: {e}'
+    else:
+        note = 'akshare 返回空'
+    if cached:
+        return {'value': cached['value'], 'date': cached['date'],
+                'source': f'缓存（{note}）'}
+    return {'value': None, 'date': None, 'source': f'不可用（{note}）'}
+
+
+# ---------------------------------------------------------------- 规则层
+def dd_from_peak(series, peak_days):
+    win = series[-peak_days:]
+    if not win:
+        return None
+    peak = max(v for _, v in win)
+    peak_date = max(win, key=lambda x: x[1])[0]
+    last = series[-1][1]
+    return {'last': last, 'peak': peak, 'peak_date': peak_date,
+            'dd': last / peak - 1.0, 'n': len(win)}
+
+
+def pctile(series, window_days):
+    win = series[-window_days:]
+    if len(win) < 60:
+        return None
+    vals = [v for _, v in win]
+    cur = vals[-1]
+    pct = sum(1 for v in vals if v <= cur) / len(vals) * 100
+    return {'value': cur, 'pct': pct, 'n': len(vals), 'start': win[0][0], 'end': win[-1][0],
+            'min': min(vals), 'max': max(vals), 'med': sorted(vals)[len(vals) // 2]}
+
+
+def pick_stage(stages, key, value, mode):
+    """stages 按顺序匹配，命中第一条。mode: 'le'（value<=阈值）或 'ge'（value>=阈值）。"""
+    for s in stages:
+        thr = s.get(key)
+        if thr is None:
+            continue
+        if (mode == 'le' and value <= thr) or (mode == 'ge' and value >= thr):
+            return s
+    return stages[-1]
+
+
+def eval_sleeve(conn, s, end_date):
+    rule = s['rule']
+    kind = rule['kind']
+    ev, weight, why = {}, 1.0, ''
+
+    if kind == 'fixed':
+        weight, why = float(rule['weight']), rule['why']
+
+    elif kind == 'microcap':
+        ser = microcap_closes(conn, str(rule['index_type']), end_date)
+        if len(ser) < 60:
+            return None
+        d = dd_from_peak(ser, rule['peak_days'])
+        t = turnover_series(conn, rule['turnover_index'], end_date, 30)
+        last_turn = t[-1][1] if t else None
+        turn20 = sum(v for _, v in t[-20:]) / max(1, len(t[-20:]))
+        ev = {'date': ser[-1][0], 'point': d['last'], 'peak': d['peak'],
+              'peak_date': d['peak_date'], 'dd': d['dd'],
+              'turnover': last_turn, 'turnover20': turn20}
+        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
+        weight, why = float(st['weight']), st['why']
+        for cap in rule.get('caps', []):
+            cond = cap['when']
+            if 'turnover20_below' in cond and turn20 < cond['turnover20_below']:
+                if float(cap['max_weight']) < weight:
+                    weight, why = float(cap['max_weight']), cap['why']
+        ev['stage'] = why
+
+    elif kind == 'drawdown':
+        ser = index_closes(conn, rule['code'], end_date)
+        if len(ser) < 60:
+            return None
+        d = dd_from_peak(ser, rule['peak_days'])
+        ev = {'date': ser[-1][0], 'close': d['last'], 'peak': d['peak'],
+              'peak_date': d['peak_date'], 'dd': d['dd']}
+        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
+        weight, why = float(st['weight']), st['why']
+        for cap in rule.get('caps', []):
+            if 'pe_pct_3y_above' in cap['when']:
+                p = pctile(pe_series(conn, rule['code'], end_date, 760), 750)
+                ev['pe_pct'] = p['pct'] if p else None
+                if p and p['pct'] > cap['when']['pe_pct_3y_above'] and float(cap['max_weight']) < weight:
+                    weight, why = float(cap['max_weight']), cap['why']
+
+    elif kind == 'valuation':
+        p = pctile(pe_series(conn, rule['code'], end_date, rule['window_days'] + 10), rule['window_days'])
+        if not p:
+            return None
+        ev = {'date': p['end'], 'pe': p['value'], 'pct': p['pct'], 'n': p['n'],
+              'start': p['start'], 'med': p['med'], 'min': p['min'], 'max': p['max']}
+        st = pick_stage(rule['stages'], 'max_pct', p['pct'], 'le')
+        weight, why = float(st['weight']), st['why']
+
+    elif kind == 'gold_drawdown':
+        ser = gold_closes(conn, rule['source'], end_date, 2600)
+        if len(ser) < 250:
+            return None
+        d = dd_from_peak(ser, rule['peak_days'])
+        ev = {'date': ser[-1][0], 'price': d['last'], 'peak': d['peak'],
+              'peak_date': d['peak_date'], 'dd': d['dd']}
+        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
+        weight, why = float(st['weight']), st['why']
+
+    elif kind == 'rate':
+        u = us10y_latest(conn, end_date)
+        if u['value'] is None:
+            return None
+        ev = dict(u)
+        st = pick_stage(rule['stages'], 'min_value', u['value'], 'ge')
+        weight, why = float(st['weight']), st['why']
+
+    else:
+        raise ValueError(f'未知规则 {kind}')
+
+    for cap in rule.get('caps', []):
+        pass
+    target = round(s['cap_wan'] * weight, 1)
+    return {'id': s['id'], 'name': s['name'], 'role': s['role'], 'cap_wan': s['cap_wan'],
+            'weight': round(weight, 3), 'target_wan': target, 'why': why, 'evidence': ev,
+            'instruments': s['instruments']}
+
+
+# ---------------------------------------------------------------- 输出层
+def load_holdings(sleeves):
+    if not os.path.exists(HOLD_PATH):
+        return {s['id']: 0.0 for s in sleeves}, None
+    with open(HOLD_PATH, encoding='utf-8') as f:
+        raw = yaml.safe_load(f) or {}
+    hold = raw.get('holdings') or {}
+    return {s['id']: float(hold.get(s['id'], 0.0)) for s in sleeves}, raw.get('asof')
+
+
+def fmt_wan(v):
+    return f'{v:,.1f} 万'
+
+
+def build_html(doc, cfg):
+    rows = doc['sleeves']
+    total = doc['total_wan']
+    tot_target = sum(r['target_wan'] for r in rows)
+    tot_hold = sum(r['hold_wan'] for r in rows)
+    acts = [r for r in rows if abs(r['target_wan'] - r['hold_wan']) >= 0.5]
+    acts.sort(key=lambda r: -abs(r['target_wan'] - r['hold_wan']))
+
+    def act_of(r):
+        delta = r['target_wan'] - r['hold_wan']
+        if delta >= 0.5:
+            return ('加仓', C['add'], f"+{delta:.1f} 万")
+        if delta <= -0.5:
+            return ('减仓', C['cut'], f"{delta:.1f} 万")
+        return ('不动', C['hold'], '0.0 万')
+
+    cards = []
+    for r in rows:
+        a, color, dtxt = act_of(r)
+        e = r['evidence']
+        evbits = []
+        if 'dd' in e and e.get('dd') is not None:
+            evbits.append(f"回撤 {e['dd']*100:.2f}%（峰值 {e['peak']:,.2f} / {e['peak_date']}）")
+        if 'turnover20' in e and e['turnover20']:
+            evbits.append(f"成交额 20 日均 {e['turnover20']/10000:.2f} 万亿，当日 {e['turnover']/10000:.2f} 万亿")
+        if 'pct' in e:
+            evbits.append(f"PE {e['pe']:.2f}，近 {e['n']} 日分位 {e['pct']:.1f}%（中位 {e['med']:.2f}）")
+        if 'value' in e and r['id'] == 'overseas_bond':
+            evbits.append(f"美国 10Y {e['value']:.3f}%（{e['date']}）")
+        inst = '　'.join(f"{i['name']}（{i['code']}）{i['share']*100:.0f}%"
+                         for i in r['instruments'])
+        cards.append(f"""
+    <div class="card">
+      <div class="card-h"><span class="tag" style="background:{color}22;color:{color};border-color:{color}55">{a}</span>
+        <b>{r['name']}</b><span class="spacer"></span>
+        <span class="num">{r['target_wan']:.1f}<small> / {r['cap_wan']:.0f} 万</small></span></div>
+      <div class="card-b">
+        <div class="kv"><span>当前持有</span><b>{r['hold_wan']:.1f} 万</b></div>
+        <div class="kv"><span>今日动作</span><b style="color:{color}">{dtxt}</b></div>
+        <div class="kv"><span>仓位系数</span><b>{r['weight']*100:.0f}%</b></div>
+        <div class="why">{r['why']}</div>
+        <div class="ev">{'　'.join(evbits) if evbits else '固定仓位，不参与择时'}</div>
+        <div class="inst">{inst}</div>
+      </div>
+    </div>""")
+
+    act_rows = ''.join(
+        f"<tr><td>{r['name']}</td><td style='color:{act_of(r)[1]};font-weight:700'>{act_of(r)[0]}</td>"
+        f"<td class='r'>{r['hold_wan']:.1f}</td><td class='r'>{r['target_wan']:.1f}</td>"
+        f"<td class='r' style='color:{act_of(r)[1]}'>{act_of(r)[2]}</td>"
+        f"<td>{r['why']}</td></tr>"
+        for r in acts) or "<tr><td colspan='6' class='empty'>今日无动作，全部品种仓位在目标区间内</td></tr>"
+
+    rule_rows = []
+    for s in cfg['sleeves']:
+        k = s['rule']['kind']
+        if k == 'fixed':
+            desc = '固定，不择时'
+        elif k == 'microcap':
+            desc = '微盘400 距 250 日峰值回撤分档；成交额 20 日均低于 1 万亿降权'
+        elif k == 'drawdown':
+            desc = '指数距 250 日峰值回撤分档'
+        elif k == 'valuation':
+            desc = 'PE 近 750 交易日分位分档'
+        elif k == 'gold_drawdown':
+            desc = '伦敦金距 5 年峰值回撤分档'
+        elif k == 'rate':
+            desc = '美国 10 年期国债收益率分档'
+        else:
+            desc = k
+        rule_rows.append(f"<tr><td>{s['name']}</td><td>{s['cap_wan']:.0f} 万</td><td>{desc}</td></tr>")
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100 万配置计划 · 盘后对照</title>
+<style>
+  :root {{ color-scheme: dark; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin:0; background:#0b1017; color:{C['ink']};
+    font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }}
+  .wrap {{ max-width:1180px; margin:0 auto; padding:28px 20px 60px; }}
+  h1 {{ font-size:23px; margin:0 0 6px; letter-spacing:.3px; }}
+  .sub {{ color:{C['mute']}; font-size:13.5px; margin-bottom:22px; }}
+  .hero {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:22px; }}
+  .hcard {{ background:#131b26; border:1px solid #1f2b3a; border-radius:12px; padding:14px 16px; }}
+  .hcard span {{ color:{C['mute']}; font-size:12.5px; display:block; }}
+  .hcard b {{ font-size:24px; font-variant-numeric:tabular-nums; }}
+  h2 {{ font-size:16px; margin:26px 0 12px; padding-left:10px; border-left:3px solid #3b82f6; }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px; }}
+  .card {{ background:#131b26; border:1px solid #1f2b3a; border-radius:12px; overflow:hidden; }}
+  .card-h {{ display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #1f2b3a; }}
+  .card-h b {{ font-size:14.5px; }}
+  .spacer {{ flex:1; }}
+  .num {{ font-size:20px; font-variant-numeric:tabular-nums; }}
+  .num small {{ font-size:12px; color:{C['mute']}; }}
+  .tag {{ font-size:11.5px; padding:2px 8px; border-radius:999px; border:1px solid; }}
+  .card-b {{ padding:12px 14px; }}
+  .kv {{ display:flex; justify-content:space-between; font-size:13px; padding:2px 0; }}
+  .kv span {{ color:{C['mute']}; }}
+  .why {{ margin-top:8px; font-size:13px; color:#c7d2e0; }}
+  .ev {{ margin-top:6px; font-size:12.5px; color:{C['mute']}; }}
+  .inst {{ margin-top:8px; font-size:12px; color:#7f8ea3; border-top:1px dashed #22303f; padding-top:7px; }}
+  table {{ width:100%; border-collapse:collapse; font-size:13.5px; background:#131b26;
+    border:1px solid #1f2b3a; border-radius:10px; overflow:hidden; }}
+  th, td {{ padding:9px 11px; border-bottom:1px solid #1b2634; text-align:left; }}
+  th {{ background:#182231; color:#a9b7c8; font-weight:600; font-size:12.5px; }}
+  td.r, th.r {{ text-align:right; font-variant-numeric:tabular-nums; }}
+  tr:last-child td {{ border-bottom:none; }}
+  .empty {{ color:{C['mute']}; text-align:center; padding:18px; }}
+  .note {{ margin-top:26px; font-size:12.5px; color:{C['mute']}; line-height:1.8; }}
+  code {{ background:#1b2634; padding:1px 5px; border-radius:4px; font-size:12px; }}
+</style>
+</head>
+<body><div class="wrap">
+  <h1>100 万配置计划 · 盘后对照</h1>
+  <div class="sub">数据日 {doc['asof']}　生成于 {doc['built_at']}　规则版本 {cfg['meta']['version']}　
+    口径：目标仓位 = 满仓额 × 仓位系数，系数由价格档位（回撤 / 估值分位 / 利率）机械决定，不含日历</div>
+
+  <div class="hero">
+    <div class="hcard"><span>计划总额</span><b>{total:.0f} 万</b></div>
+    <div class="hcard"><span>今日应有仓位</span><b>{tot_target:.1f} 万</b><small style="color:{C['mute']}"> / {tot_target/total*100:.0f}%</small></div>
+    <div class="hcard"><span>当前持有</span><b>{tot_hold:.1f} 万</b><small style="color:{C['mute']}"> / {tot_hold/total*100:.0f}%</small></div>
+    <div class="hcard"><span>待调整差额</span><b style="color:{C['add'] if tot_target>=tot_hold else C['cut']}">{tot_target-tot_hold:+.1f} 万</b></div>
+    <div class="hcard"><span>未分配（回货基）</span><b>{total-tot_target:.1f} 万</b><small style="color:{C['mute']}"> / {(total-tot_target)/total*100:.0f}%</small></div>
+  </div>
+
+  <h2>今日动作清单</h2>
+  <table>
+    <tr><th>品种</th><th>动作</th><th class="r">持有(万)</th><th class="r">目标(万)</th><th class="r">差额</th><th>依据</th></tr>
+    {act_rows}
+  </table>
+
+  <h2>逐品种明细</h2>
+  <div class="grid">{''.join(cards)}</div>
+
+  <h2>规则表</h2>
+  <table>
+    <tr><th>品种</th><th>满仓额</th><th>仓位系数依据</th></tr>
+    {''.join(rule_rows)}
+  </table>
+
+  <div class="note">
+    <b>统计口径</b><br>
+    1. 回撤＝当日值 ÷ 近 N 日峰值 − 1，峰值窗口见规则表（微盘 250 日、黄金 1,250 日）。<br>
+    2. 估值分位＝当前 PE 在近 750 个交易日中的百分位，样本不足 750 日按实际长度。<br>
+    3. 成交额＝上证指数（000001）与深证成指（399001）的 amount 合计，单位万亿元。<br>
+    4. 美国 10 年期国债收益率来自 akshare <code>bond_zh_us_rate</code>，T+1 更新；取不到时用本地缓存并标注。<br>
+    5. 目标仓位只回答「该到多少」，不回答「今天必须成交」。差额小于 0.5 万不触发动作。<br>
+    6. 差额 ≥5 万时按 1/3 分批进，间隔不短于 5 个交易日；差额为负时一次性减到目标（减仓不等回抽）。<br>
+    7. 本页为个人资产管理记录，不构成投资建议。
+  </div>
+</div></body></html>"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--date', default=None, help='评估日（YYYY-MM-DD），默认取库内最新交易日')
+    ap.add_argument('--no-html', action='store_true')
+    args = ap.parse_args()
+
+    with open(CFG_PATH, encoding='utf-8') as f:
+        cfg = yaml.safe_load(f)
+
+    conn = connect()
+    end_date = args.date
+    if not end_date:
+        end_date = conn.execute(
+            "SELECT MAX(date) FROM index_daily_kline WHERE stock_code='000001' "
+            "AND kline_type='normal'").fetchone()[0]
+
+    results = []
+    for s in cfg['sleeves']:
+        r = eval_sleeve(conn, s, end_date)
+        if r is None:
+            raise SystemExit(f'[FAIL] {s["id"]} 数据不足，评估中止')
+        results.append(r)
+    conn.close()
+
+    holdings, hold_asof = load_holdings(cfg['sleeves'])
+    for r in results:
+        r['hold_wan'] = holdings.get(r['id'], 0.0)
+        r['delta_wan'] = round(r['target_wan'] - r['hold_wan'], 1)
+
+    doc = {'asof': end_date, 'built_at': __import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M'),
+           'total_wan': cfg['meta']['total_wan'], 'holdings_asof': hold_asof,
+           'sleeves': results,
+           'tot_target': round(sum(r['target_wan'] for r in results), 1),
+           'tot_hold': round(sum(r['hold_wan'] for r in results), 1)}
+
+    os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
+    with open(OUT_JSON, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(os.path.dirname(OUT_JSON), 'history.jsonl'), 'a', encoding='utf-8') as f:
+        f.write(json.dumps({'asof': end_date, 'tot_target': doc['tot_target'],
+                            'tot_hold': doc['tot_hold'],
+                            'weights': {r['id']: r['weight'] for r in results}},
+                           ensure_ascii=False) + '\n')
+
+    if not args.no_html:
+        os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
+        with open(OUT_HTML, 'w', encoding='utf-8') as f:
+            f.write(build_html(doc, cfg))
+
+    print(f"[OK] {end_date}  应有 {doc['tot_target']:.1f} 万 / 持有 {doc['tot_hold']:.1f} 万")
+    for r in results:
+        flag = '加' if r['delta_wan'] >= 0.5 else ('减' if r['delta_wan'] <= -0.5 else '持')
+        print(f"  {flag}  {r['name']:<14} 目标 {r['target_wan']:5.1f} 万  系数 {r['weight']*100:5.0f}%  {r['why']}")
+
+
+if __name__ == '__main__':
+    sys.exit(main())

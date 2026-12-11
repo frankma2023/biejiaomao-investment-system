@@ -1,0 +1,143 @@
+# 100 万配置计划（2026-12-11 版）
+# 规则全部机械可算：脚本 scripts/portfolio_daily_check.py 每日盘后评估。
+# 仓位单位：万元。weight 是该品种「满仓额」的折扣系数，0~1。
+meta:
+  name: 100万配置计划
+  version: "2026-12-11"
+  total_wan: 100
+  build_style: 左侧分批，按价格档位不用日历
+  cash_floor_wan: 5          # 货基之外的机动现金下限
+
+sleeves:
+  - id: cash
+    name: 现金与货币基金
+    cap_wan: 15
+    role: 弹药与缓冲
+    rule: {kind: fixed, weight: 1.0, why: "分档加仓的弹药，不参与择时"}
+    instruments:
+      - {code: "511990", name: "华宝添益（场内货基）", share: 0.5}
+      - {code: "000198", name: "天弘余额宝（场外）", share: 0.5}
+
+  - id: short_bond
+    name: 短债
+    cap_wan: 10
+    role: 低波动打底
+    rule: {kind: fixed, weight: 1.0, why: "替代存款，久期短，不赌利率"}
+    instruments:
+      - {code: "002301", name: "兴业短债A", share: 1.0}
+
+  - id: microcap
+    name: 微盘（真微盘通道）
+    cap_wan: 15
+    role: 散户对手盘溢价
+    rule:
+      kind: microcap
+      index_type: "400"
+      peak_days: 250
+      turnover_index: ["000001", "399001"]
+      stages:                     # dd 为微盘400 距近 250 日峰值的回撤，负数
+        - {max_dd: -30, weight: 1.0, why: "深跌区，越跌越买"}
+        - {max_dd: -20, weight: 1.0, why: "回撤达标且成交额活跃，规则满仓"}
+        - {max_dd: -12, weight: 0.5, why: "回撤未达标，半仓试探"}
+        - {max_dd: 0,   weight: 0.2, why: "无回撤折价，只留底仓"}
+      caps:
+        - {when: {turnover20_below: 1.0}, max_weight: 0.3, why: "两市成交额 20 日均值低于 1 万亿，散户离场，降半"}
+        - {when: {turnover20_below: 0.8}, max_weight: 0.15, why: "成交额枯竭，只留底仓"}
+    instruments:
+      - {code: "320016", name: "诺安多策略A（β400 0.81）", share: 0.67}
+      - {code: "165531", name: "中信保诚多策略A（β400 0.56）", share: 0.33}
+
+  - id: small_enh
+    name: 小盘增强
+    cap_wan: 10
+    role: 中证2000 增强与选股 α
+    rule:
+      kind: drawdown
+      code: "932000"
+      peak_days: 250
+      stages:
+        - {max_dd: -25, weight: 1.0, why: "深度回撤"}
+        - {max_dd: -15, weight: 0.8, why: "回撤达标"}
+        - {max_dd: -8,  weight: 0.6, why: "轻度回撤"}
+        - {max_dd: 0,   weight: 0.35, why: "无折价，底仓"}
+      caps:
+        - {when: {pe_pct_3y_above: 85}, max_weight: 0.5, why: "中证2000 估值处 3 年 85% 分位以上"}
+    instruments:
+      - {code: "000006", name: "西部利得量化成长A（β2000 0.48）", share: 0.6}
+      - {code: "001917", name: "招商量化精选A（β2000 0.56）", share: 0.4}
+
+  - id: dividend
+    name: 红利与自由现金流
+    cap_wan: 15
+    role: 现金流
+    rule:
+      kind: valuation
+      code: "000922"
+      field: pe_ttm
+      window_days: 750
+      stages:                     # pct 为该指标在近 750 交易日中的分位
+        - {max_pct: 30, weight: 1.0, why: "估值低位，满仓"}
+        - {max_pct: 50, weight: 0.8, why: "中位以下"}
+        - {max_pct: 70, weight: 0.6, why: "中位以上，减配"}
+        - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
+        - {max_pct: 101, weight: 0.2, why: "极端高位，等回落"}
+    instruments:
+      - {code: "009051", name: "易方达中证红利ETF联接A（000922）", share: 0.53}
+      - {code: "023917", name: "华夏国证自由现金流联接A（980092）", share: 0.47}
+
+  - id: broad
+    name: 宽基
+    cap_wan: 15
+    role: 市场 β
+    rule:
+      kind: drawdown
+      code: "000510"
+      peak_days: 250
+      stages:
+        - {max_dd: -20, weight: 1.0, why: "深度回撤，满仓"}
+        - {max_dd: -12, weight: 0.8, why: "回撤达标"}
+        - {max_dd: -6,  weight: 0.6, why: "轻度回撤"}
+        - {max_dd: 0,   weight: 0.4, why: "无折价，底仓"}
+      caps:
+        - {when: {pe_pct_3y_above: 90}, max_weight: 0.4, why: "中证A500 估值 3 年 90% 分位以上"}
+    instruments:
+      - {code: "022430", name: "华夏中证A500联接A（000510）", share: 0.53}
+      - {code: "110020", name: "易方达沪深300联接A（000300）", share: 0.47}
+
+  - id: gold
+    name: 黄金
+    cap_wan: 8
+    role: 抗通胀与避险，左侧
+    rule:
+      kind: gold_drawdown
+      source: xau
+      peak_days: 1250
+      stages:
+        - {max_dd: -30, weight: 0.75, why: "距高点跌三成，加至上限 6 万"}
+        - {max_dd: -25, weight: 0.55, why: "跌超两成半"}
+        - {max_dd: -15, weight: 0.35, why: "温和回调"}
+        - {max_dd: 0,   weight: 0.15, why: "接近高点，只留哨兵仓"}
+    instruments:
+      - {code: "518880", name: "华安黄金ETF（场内）", share: 0.5}
+      - {code: "000216", name: "华安黄金联接A（场外）", share: 0.5}
+
+  - id: overseas_bond
+    name: 海外债
+    cap_wan: 10
+    role: 利率下行期权
+    rule:
+      kind: rate
+      series: us10y
+      stages:                     # 收益率越高越买，单位 %
+        - {min_value: 5.30, weight: 1.0, why: "10Y 站上 5.3%，赔率最好"}
+        - {min_value: 5.10, weight: 0.7, why: "10Y 5.1~5.3%"}
+        - {min_value: 4.90, weight: 0.3, why: "10Y 4.9~5.1%，只建观察仓"}
+        - {min_value: 0.0,  weight: 0.15, why: "收益率回落，降息交易已走一段，不加"}
+    instruments:
+      - {code: "511260", name: "十年国债ETF（人民币替代）", share: 0.5}
+      - {code: "007360", name: "易方达中短期美元债A（QDII，注意信用下沉）", share: 0.5}
+
+# 组合层面的减仓熔断：命中则整体降仓
+circuit_breakers:
+  - {id: microcap_reset, when: {sleeve: microcap, max_dd: -35}, action: "微盘 sleeve 目标仓位 ×0.5", why: "回撤超 35%，规则失效区"}
+  - {id: turnover_collapse, when: {turnover20_below: 0.8}, action: "微盘 sleeve 目标仓位 ×0.5", why: "成交额降至 0.8 万亿以下"}
