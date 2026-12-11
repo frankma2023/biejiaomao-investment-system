@@ -985,6 +985,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">个股资金流向常态化采集（日更 42c）</div>
+        <div class="pg-item done"><b>起因</b>　分析卫星化学（002648）时用 MCP 临时取到主力资金流，数据有用但不可复用、无历史。用户要求常态化采集，并写进个股体检的必取项。</div>
+        <div class="pg-item done"><b>数据源</b>　东财 <code>push2his.eastmoney.com/api/qt/stock/fflow/daykline/get</code>，逐只 <code>lmt=0</code> 取全历史，字段 f51~f61：主力/小单/中单/大单/超大单净额与占比。</div>
+        <div class="pg-item done"><b>落库</b>　新表 <code>stock_fund_flow_daily</code>（主键 stock_code + date，14 列，金额单位元、占比单位 %），脚本 <code>scripts/fetch_stock_fund_flow.py</code>，接入日更第 <b>42c</b> 步（<code>--days 10</code>，幂等）。</div>
+        <div class="pg-item warn"><b>踩坑</b>　① 少 <code>ut</code> 参数会被东财<b>直接断连</b>（<code>RemoteDisconnected</code>），不是 4xx，看起来像网络故障；② 高频请求会被整段封，隔几分钟恢复；③ 批量接口 <code>clist</code>（fid=f62）在本机基本不可用，只能逐只取。</div>
+        <div class="pg-item done"><b>容错设计</b>　<code>lmt=0</code> 返回全历史 → 断连当天不丢数据，下次成功自动回补；脚本内置 2 只预检，整段不可达时 1 分钟内退出（退出码 3），不空跑 30 分钟。</div>
+        <div class="pg-item done"><b>技能同步</b>　<code>stock-health-report/SKILL.md</code> 新增「主力资金流」必取项：§6.3 至少给 5 行净额与占比，并回答「资金拐点是否领先价格」「融资余额与主力是否背离」。</div>
+        <div class="pg-item warn"><b>当前状态（2026-12-11 11:44）</b>　东财本时段整段断连，采集尚未跑通；已用 MCP 同一接口拿到 12-08~12-10 数据佐证口径一致。待网络恢复后首次全池回补。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">303. 主力资金流、两融余额、北向是三种东西，不能互相替代</div><div class="ld">主力资金流是<b>当日逐笔成交按单笔金额分档</b>（超大单 + 大单 = 主力）；两融是<b>杠杆资金的持仓余额</b>；北向是<b>境外通道的净买入</b>。卫星化学 12-02~12-09 融资余额从 10.85 亿降到 10.11 亿（资金在撤），同期主力资金 12-08 起转为净流入（主动买盘回来了）——两个信号方向相反，才是有效信息。缺一个就下结论，等于把「谁在买」和「谁还欠着钱」混为一谈。</div></div>
+      <div class="lesson-card"><div class="ln">304. 缺少鉴权参数时，服务端可能不发 4xx，而是直接断连</div><div class="ld">东财 <code>fflow/daykline</code> 少了 <code>ut</code> 就 <code>RemoteDisconnected</code>，异常类型是 <code>ConnectionError</code>，和断网、DNS、超时长得一样。判断顺序应是：<b>先用浏览器可用的最短参数复现一次成功</b>，再逐个参数删掉对比，而不是先去查网络。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
         <div class="pg-title">自由现金流详情页接入「自建十年分位」</div>
         <div class="pg-item done"><b>需求</b>　把重建的十年分位接到 <code>fcf-advice-detail.html</code>，<b>单独一张图</b>，不替代原有「上市以来分位」，并加一行对照。</div>
         <div class="pg-item done"><b>接口</b>　<code>api_market_fcf_detail</code> 增 <code>rebuilt</code> 字段（仅 980092）：126 个月三条分位序列、当前值分位、口径区间、保真度。缓存键含文件 mtime 与当日值，日更后自动失效。</div>

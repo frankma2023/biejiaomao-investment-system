@@ -489,6 +489,16 @@ TASKS.append(("42.板块资金与两融", [PYTHON_EXE, "scripts/gen_sector_flow.
 # 依赖：microcap_index_daily（27 步之前的微盘重建）、index_fundamental_daily（3 步估值）。
 TASKS.append(("42b.微盘买点数据", [PYTHON_EXE, "scripts/gen_microcap_advice.py"]))
 
+# 步骤 42c：个股资金流向（2026-12-11）
+# 东财 push2his 逐只取全历史（lmt=0）后只写最近 10 个交易日，幂等。
+# 用途：个股体检（八大师）必读——主力/超大单/大单/中单/小单净额与占比。
+# 缺数据时不要用「北向」「两融」替代，口径不同（见教训 303）。
+# 东财会整段断连（不是 4xx），脚本内置预检 + 退避重试；
+# 断连当天不丢数据，下次成功时全历史重取会自愈缺口。
+TASKS.append(("42c.个股资金流", [PYTHON_EXE, "scripts/fetch_stock_fund_flow.py",
+                                 "--days", "10"],
+              {"timeout": 3600}))
+
 # 步骤 43：市场底部判断（2026-11-17）
 # 依赖：指数 K 线、指数估值、个股 PB、两融、健康分、卖出分 —— 必须排在它们之后。
 # 产出 market_bottom_daily，供大盘扫描页顶部区块读取。

@@ -1107,7 +1107,8 @@ hanako-glass 的 `--rise` 是**绿** `#10b981`、`--fall` 是**红** `#ef4444`�
 | **CANSLIM 评分** | **`GET /api/canslim-score?code=<CODE>`**；读 `score`/`grade`/`C~M` | ❌ 不要读 `total`/`items`（不存在）；M 分量可能为空 |
 | **业务分部收入/毛利占比** | **理杏仁 `POST /company/operation-revenue-constitution`** | ❌ 不要搜年报，也不要试 `/company/revenue-composition`（404） |
 | **行业格局／价格／供需前瞻** | `web_search` + `web_fetch`（关键词见下） | ❌ 不要断言「搜不到」 |
-| CYQ 筹码／主力资金 | 本地缺（东财风控）→ 用股东户数 proxy 并标注 | — |
+| CYQ 筹码 | 本地缺 → 用股东户数 proxy 并标注 | — |
+| **主力资金流（主力/超大/大/中/小 净额与占比）** | **`python scripts/fetch_stock_fund_flow.py --codes <CODE> --days 60`**（落 `stock_fund_flow_daily`）；查询示例见 3.2 | ❌ 不要用两融余额或北向替代（口径不同）；❌ 东财断连时不要写「无数据」，改走 MCP `get_fund_flow` 或次日重跑（全历史可回补） |
 | 北向 | 2024-08 起停更，不纳入 | — |
 
 ### 3.1 大盘环境：`/api/market-health`
@@ -1125,6 +1126,40 @@ curl "http://localhost:8788/api/market-health"
 | `indicators[]` | 逐项明细 | 尤其 `ma50_above`（MA50 上方个股占比）、`margin_5d`、`fear_greed`、`limit_up_down` |
 | `groups[]` | L2/策略/主题 强弱分组 | 判断板块轮动方向 |
 | `date` | 数据日期 | 必须写进报告 |
+
+### 主力资金流：`stock_fund_flow_daily`（每份体检必取，不得省略）
+
+东财 `push2his` 逐只全历史，落库到 `data/lixinger.db` 的 `stock_fund_flow_daily`。
+日更第 **42c** 步自动维护（`--days 10`），单只补数：
+
+```bash
+python scripts/fetch_stock_fund_flow.py --codes 002648 --days 120
+```
+
+查询（近 10 日）：
+
+```sql
+SELECT date, main_net/1e4 AS 主力万, main_pct AS 主力占比,
+       super_net/1e4 AS 超大万, large_net/1e4 AS 大单万,
+       medium_net/1e4 AS 中单万, small_net/1e4 AS 小单万
+FROM stock_fund_flow_daily WHERE stock_code='002648'
+ORDER BY date DESC LIMIT 10;
+```
+
+**写进报告的位置**：§6.3 量能与资金。至少给 5 行「主力净额 + 占比」，并回答三个问题：
+
+1. 近 5 日主力是净流入还是净流出，拐点在哪一天
+2. 拐点与价格拐点是否同向（资金先于价格 = 有效；同一天 = 噪声）
+3. 融资余额同期是增还是减（`daily_margin_history`）——融资加仓 + 主力流出 = 危险的组合
+
+**口径纪律**：
+
+- 东财「主力」= 超大单 + 大单，**不等于**「全部净流入」，也不等于北向或两融。
+- 单位是元。占比是当日成交额的百分比。
+- 接口会整段断连（`RemoteDisconnected`，不是 4xx）。此时先重试，仍失败就次日重跑：
+  `lmt=0` 返回全历史，缺口自愈，不会丢数据。
+- 本地无表数据时，可临时调 MCP `mcp__vibe-trading__get_fund_flow` 取同一口径补数。
+  该 MCP 也是东财源，同一时段一起挂。
 
 ### 3.1.1 CANSLIM 评分：`/api/canslim-score`
 
@@ -1320,7 +1355,7 @@ SELECT COUNT(*), MAX(report_date) FROM stock_financials_quarterly WHERE stock_co
 - 诚实>好看：不确定处明说，与数据矛盾的直觉要标注"与数据不一致，存疑"
 - <b>④财务评估与⑥择时是报告的"肉"，禁止简表</b>：
   - ④ 财务评估必含：4.1 季度盈利趋势近 8 季明细表（营收/净利/毛利率/同比，标注拐点季）→ 4.2 年度轨迹表（近 6-10 年 + TTM，标注周期位置与距前顶空间）→ 4.3 六卡实际输出（DCF 目标价+敏感性带 / comps 中位与可比明细 / model 预测标注"机械外推"局限 / quality 警示逐条 / cashflow 年度 OCF-FCF）——quality/cashflow 异常必须上升为风险提示
-  - ⑥ 择时必含：6.1 均线系统全表（MA5~MA250 数值+现价相对位置+排列判断，MA120/250 压制要显式指出，禁笼统"多头"）→ 6.2 指标读数（MACD/KDJ/RSI6-12-24/BOLL）→ 6.3 量能与资金（量比/近10日涨跌量额/两融）→ 6.4 支撑压力（60/250日高低+斐波那契+BOLL+均线粘合位）→ 6.5 个股 vs 行业 RS 对比（差距显式）+ 缠论连续两日信号（翻转要警示）→ 6.6 近期 K 线/价格行为表 → 择时小结（关键位+两种情景路径）
+  - ⑥ 择时必含：6.1 均线系统全表（MA5~MA250 数值+现价相对位置+排列判断，MA120/250 压制要显式指出，禁笼统"多头"）→ 6.2 指标读数（MACD/KDJ/RSI6-12-24/BOLL）→ 6.3 量能与资金（量比/近10日涨跌量额/**主力资金流近5日净额与占比（必填，见 §3 主力资金流）/两融**）→ 6.4 支撑压力（60/250日高低+斐波那契+BOLL+均线粘合位）→ 6.5 个股 vs 行业 RS 对比（差距显式）+ 缠论连续两日信号（翻转要警示）→ 6.6 近期 K 线/价格行为表 → 择时小结（关键位+两种情景路径）
   - <b>行业口径纪律（踩过坑）</b>：行业归属用申万（stock_sw_industry，如万华/卫星同为"化工"）；行业/产业 RS 是另一套中证 L2 产业分类（如 800材料/油气产业）——报告必须分开标注两套口径，禁止把"产业指数 RS"写成"化工行业 RS"，也禁止据此断言两股属不同行业
   - ④⑥ 两节合计应占正文 40%+，每个结论带具体数字
 
