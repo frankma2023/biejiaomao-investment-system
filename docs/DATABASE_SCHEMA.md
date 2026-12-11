@@ -2616,3 +2616,117 @@ Oliver Kell CPA 的**真周K**版本：日线 → ISO 周K（代表日=该周最
 
 **调用链**：`daily_update.py 第39步` → 写本表 → `GET /api/cockpit/entry-alerts`
 → 驾驶舱「🔔 自选提醒」tab。
+
+
+## 86. stock_fund_flow_daily — 个股资金流向（2026-12-11 新增）
+
+个股逐日资金流向，按单笔成交金额分档统计净流入。数据源为东方财富，日更第 **42c** 步维护，
+脚本 `scripts/fetch_stock_fund_flow.py`。用途：个股体检（八大师）§6.3 量能与资金，
+判断「谁在买」，与两融余额（杠杆筹码）、北向（境外通道）三者不可互替。
+
+### 建表语句（实际结构）
+
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| stock_code | TEXT NOT NULL | 6 位代码，无市场后缀（002648 / 600309） |
+| date | TEXT NOT NULL | 交易日 YYYY-MM-DD |
+| main_net | REAL | 主力净流入（元）= 超大单 + 大单 |
+| main_pct | REAL | 主力净占比（%），dc 通道取 `RATIO × 100` |
+| super_net | REAL | 超大单净流入（元） |
+| super_pct | REAL | 超大单净占比（%），仅 push2his |
+| large_net | REAL | 大单净流入（元） |
+| large_pct | REAL | 大单净占比（%），仅 push2his |
+| medium_net | REAL | 中单净流入（元），**仅 push2his** |
+| medium_pct | REAL | 中单净占比（%），**仅 push2his** |
+| small_net | REAL | 小单净流入（元），**仅 push2his** |
+| small_pct | REAL | 小单净占比（%），**仅 push2his** |
+| source | TEXT DEFAULT 'eastmoney' | 实际写入 `eastmoney_dc` / `eastmoney_push2his`；默认值是建表遗留，不要按它判断通道 |
+| fetched_at | TEXT | 抓取时间，ISO 秒级 |
+| close | REAL | 收盘价（元） |
+| chg_pct | REAL | 涨跌幅（%） |
+| turnover | REAL | 换手率（%） |
+| prime_cost | REAL | 主力成本（元），仅 dc 通道 |
+
+- 主键：`(stock_code, date)`；索引 `idx_sff_date(date)`。
+- 金额单位为**元**，不是万元；`_pct` 为百分比数值（4.24 表示 4.24%）。
+- 唯一性：同一只股票同一天只有一行，`INSERT OR REPLACE`，后到的完整数据覆盖先到的残缺行。
+
+### 两条采集通道
+
+| 通道 | 接口 | 覆盖 | 档位 | 速度 | 可回补历史 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `dc`（默认） | `datacenter-web.eastmoney.com/api/data/v1/get`，`reportName=RPT_DMSK_TS_STOCKNEW` | 全市场约 5,200 只 / 当日 | 主力、超大单、大单 | 约 6 秒 | **不能**，接口只保留最近一个交易日 |
+| `push2his` | `push2his.eastmoney.com/api/qt/stock/fflow/daykline/get`，`lmt=0` | 逐只全历史 | 主力、超大、大、中、小 | 全池 10~15 分钟 | 能 |
+
+**dc 通道的字段映射**：`PRIME_INFLOW` → `main_net`；`SUPERDEAL_INFLOW − SUPERDEAL_OUTFLOW` → `super_net`；
+`BIGDEAL_INFLOW − BIGDEAL_OUTFLOW` → `large_net`；`RATIO` → `main_pct`（乘 100）；
+`CLOSE_PRICE / CHANGE_RATE / TURNOVERRATE / PRIME_COST` → `close / chg_pct / turnover / prime_cost`。
+恒等式 `main_net = super_net + large_net` 实测成立（600839 2026-12-10：21.18 亿 − 3.16 亿 = 18.02 亿）。
+
+**push2his 通道的字段顺序**：`fields2=f51..f61` 依次为
+日期、主力净流入、小单、中单、大单、超大单、主力占比、小单占比、中单占比、大单占比、超大单占比。
+
+### 已知限制与坑
+
+1. **`ut` 参数不可省**。`push2his` 缺 `ut` 会被直接断连，异常类型是 `ConnectionError` /
+   `RemoteDisconnected`，不是 4xx —— 看起来像断网，实际是鉴权。值见脚本常量 `UT`。
+2. **quote 域名会整段封**。`push2.eastmoney.com` 与 `push2his.eastmoney.com` 在本机常被整段拒绝，
+   而 `data.eastmoney.com` / `datacenter-web.eastmoney.com` 正常。dc 通道因此成为日常主路径。
+   脚本内置 2 只预检，整段不可达时 60 秒内退出（退出码 3），不空跑。
+3. **断连不丢数据**。`push2his` 的 `lmt=0` 返回全历史，某天没跑成功，下次成功时会把窗口内的缺口一起补齐。
+   dc 通道没有这个能力，一旦漏当天就永久缺，因此日更必须每天跑。
+4. **中单、小单在 dc 通道为 NULL，不是 0**。做分档加总时必须先判空，否则会把「无数据」算成「零净流入」。
+5. **两融、北向不可替代**。主力资金流是当日成交分档，两融是持仓余额，北向是境外通道净买入；
+   三者方向可以相反，组合起来才有信息。（卫星化学 002648，2026-12-02~12-10：融资余额 10.85 亿 → 10.11 亿，同期主力资金 12-08 起转净流入。）
+
+### 当前数据状况（asOf 2026-12-10）
+
+| 项目 | 数值 |
+| :--- | :--- |
+| 行数 | 5,212 |
+| 覆盖股票 | 5,212 只（当日有 K 线 5,657 只的 92.1%） |
+| 覆盖交易日 | 1 天（2026-12-10） |
+| 非空 medium_net / small_net | 0（全部来自 dc 通道） |
+
+历史深度从 2026-12-11 起逐日累积；要立即补历史，等 `push2his` 可用时执行
+`python scripts/fetch_stock_fund_flow.py --source push2his --days 500`。
+
+### 常用查询
+
+```sql
+-- 近 10 日主力资金
+SELECT date, ROUND(main_net/1e4, 0) AS 主力万, ROUND(main_pct, 2) AS 主力占比,
+       ROUND(super_net/1e4, 0) AS 超大万, ROUND(large_net/1e4, 0) AS 大单万
+FROM stock_fund_flow_daily WHERE stock_code='002648'
+ORDER BY date DESC LIMIT 10;
+
+-- 当日主力净流入排行（剔除成交额过小）
+SELECT stock_code, ROUND(main_net/1e8, 2) AS 主力亿, ROUND(main_pct, 2) AS 占比
+FROM stock_fund_flow_daily
+WHERE date=(SELECT MAX(date) FROM stock_fund_flow_daily) AND main_net > 0
+ORDER BY main_net DESC LIMIT 20;
+
+-- 连续净流入天数（截至最新交易日；breaks 记「出现过几次断点」，只看断点之前那段）
+WITH ordered AS (
+    SELECT stock_code, date, main_net,
+           ROW_NUMBER() OVER (PARTITION BY stock_code ORDER BY date DESC) AS rn
+    FROM stock_fund_flow_daily
+), flag AS (
+    SELECT stock_code, main_net,
+           SUM(CASE WHEN main_net > 0 THEN 0 ELSE 1 END)
+               OVER (PARTITION BY stock_code ORDER BY rn) AS breaks
+    FROM ordered
+)
+SELECT stock_code, COUNT(*) AS 连续流入日
+FROM flag WHERE breaks = 0
+GROUP BY stock_code HAVING COUNT(*) >= 3;
+```
+
+### 维护与相关文件
+
+| 事项 | 位置 |
+| :--- | :--- |
+| 采集脚本 | `scripts/fetch_stock_fund_flow.py` |
+| 日更接入 | `scripts/daily_update.py` 第 42c 步 |
+| 技能约束 | `.agents/skills/stock-health-report/SKILL.md` §3「主力资金流」、§6.3 必填 |
+| 平台形态 | `web/progress.html` 2026-12-11 卡片 + 教训 303、304 |
