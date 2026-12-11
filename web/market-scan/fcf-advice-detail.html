@@ -204,9 +204,8 @@ function render(d) {
       <div class="note"><b>⚠ 口径与红利页不同：</b>980092 的估值数据只有
       <b>2024-09-18 起 ${(d.val_days||0)} 个交易日</b>，所以这里是<b>近 2 年分位</b>，不是十年分位。
       分位越低越便宜（PE/PB），股息率分位越高越便宜。
-      <br><b>为什么不补十年：</b>点位可以回溯（本页主图自 2012-12-31 起 3,384 个交易日），
-      估值不能。估值需要每个调样期的成分与权重，国证只公开当期成分（2026-11-30 快照），
-      历史调样不公开；理杏仁、蛋卷均只有发布后数据。
+      <br><b>十年分位另有一张图：</b>见下方「自建十年分位」。那张图不是官方数据，
+      是按国证编制方案用本地库逐季重算的结果，两者并列供对照，不作替代。
       <br>指数层面的 <b>ROE / EPS / 营业收入 / 净利润 / 营业利润率 / 净利润率</b>
       在本地库中没有对应数据表，因此不展示。</div>`);
 
@@ -230,13 +229,64 @@ function render(d) {
       <br>股息率用百分数（4.04 表示 4.04%）；虚线为窗口内中位数。</div>`);
   }
 
+  // 4d 自建十年分位（重建序列，与官方近 2 年分位并列）
+  const rb = d.rebuilt;
+  if (VIEW !== 'compact' && rb) {
+    const fd = rb.fidelity || {};
+    const vsr = d.val_stats || {};
+    const lastOf = (arr) => {
+      for (let i = (arr || []).length - 1; i >= 0; i--) if (arr[i] != null) return arr[i];
+      return null;
+    };
+    const offPct = {
+      pe: lastOf(d.pe_series), pb: lastOf(d.pb_series), dyr: lastOf(d.dyr_series)
+    };
+    const row = (lab, k, unit, nd) => {
+      const s = rb[k], o = vsr[k];
+      if (!s) return '';
+      const f = (v) => (v == null ? '—' : Number(v).toFixed(nd) + unit);
+      const cc = s.usable
+        ? `<b>${s.pct}%</b> <span style="color:#8f8f97">（口径区间 ${s.pct_lo}~${s.pct_hi}%）</span>`
+        : `<b style="color:#8f8f97">不给数</b> <span style="color:#8f8f97">（重建序列区间 ${(s.range_raw||[]).join('~')}${unit} 过窄）</span>`;
+      return `<tr><td>${lab}</td>
+        <td>${o && o.cur != null ? f(o.cur) + ' · ' : ''}<b>${offPct[k] == null ? '—' : offPct[k] + '%'}</b></td>
+        <td>${f(s.cur)} · ${cc}</td></tr>`;
+    };
+    out += card(`<h3>自建十年分位
+      <span class="tag">按国证编制方案重建 · ${rb.months} 个月</span></h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 10px">
+        <thead><tr style="color:#8f8f97;font-size:11px;text-align:left">
+          <th style="padding:4px 8px;border-bottom:1px solid #2a2a33">指标</th>
+          <th style="padding:4px 8px;border-bottom:1px solid #2a2a33">上市以来分位（官方 · 近 2 年）</th>
+          <th style="padding:4px 8px;border-bottom:1px solid #2a2a33">自建十年分位（重建 · ${rb.start.slice(0,7)} 起）</th>
+        </tr></thead>
+        <tbody style="color:#d8d8de">
+          ${row('PE-TTM', 'pe', ' 倍', 2)}
+          ${row('PB', 'pb', ' 倍', 2)}
+          ${row('股息率', 'dyr', '%', 2)}
+        </tbody></table>
+      <div id="c-rb" class="chart" style="height:560px"></div>
+      <div class="note"><b>这张图是什么：</b>按国证编制方案，用本地库逐季重算 ${rb.months} 个调样期的
+      成分与权重（40~65 只与官方重合，平均 ${fd.overlap_avg}/100），再按权重聚合估值，
+      得到 ${rb.start} ~ ${rb.end} 的月度序列。曲线是每期在十年分布中的百分位。
+      <br><b>可信度：</b>27 个重叠月份里 PE 相对误差中位 ${fd.pe_bias}%、PB ${fd.pb_bias}%、
+      股息率 +${fd.dyr_bias}%，相关性 ${fd.corr_pe} / ${fd.corr_pb}。误差主要来自营业利润不可得
+      （用净利润代理）与无 ST 历史，因此给的是<b>口径区间</b>而不是单点：区间宽度超 40 个百分点时
+      不给分位数字。PB 就是这种情况——重建 PB 序列的波动区间比真实序列窄，
+      无论算哪个口径，当前值都会被推出分布之外，所以 PB 这一列只作参考。
+      <br><b>怎么用：</b>两列差异大时，说明结论依赖窗口。上市以来偏便宜、十年偏贵，
+      意味着近两年是这只指数的相对高位段，不能用它的内部低点当作「便宜」。
+      <br>重建脚本：<code>scripts/build_fcf_index_history.py</code>，
+      报告：<code>docs/analysis/980092成分股历史/十年估值重建.md</code>。</div>`);
+  }
+
   // 5 数据缺口
   out += `<div class="gaps"><b>⚠ 数据缺口声明</b><ul>
     ${d.data_gaps.map(g => `<li>${g}</li>`).join('')}</ul></div>`;
 
   document.getElementById('root').innerHTML = out;
   drawPrice(d);
-  if (VIEW !== 'compact') { drawRsi(d); drawAlt(d); drawVal(d); drawAbs(d); }
+  if (VIEW !== 'compact') { drawRsi(d); drawAlt(d); drawVal(d); drawAbs(d); drawRebuilt(d); }
 }
 
 function gopt(bottom) {
@@ -613,6 +663,63 @@ function drawAbs(d) {
     yAxis: [0, 1, 2].map(function (k) {
       return {gridIndex: k, type: 'value', scale: true,
               axisLabel: {color: '#8f8f97', fontSize: 9}, splitNumber: 3,
+              splitLine: {lineStyle: {color: '#2a2a33'}}};
+    }),
+    series: series
+  });
+}
+
+// 自建十年分位：三段百分位曲线（每期在十年分布中的排名）
+function drawRebuilt(d) {
+  const el = document.getElementById('c-rb');
+  const rb = d.rebuilt;
+  if (!el || !rb) return;
+  const c = echarts.init(el);
+  const X = rb.dates || [];
+  const panels = [
+    {name: 'PE-TTM 分位', data: rb.pe.series, color: '#539BF5', title: 'PE-TTM 十年分位（%）'},
+    {name: 'PB 分位', data: rb.pb.series, color: '#a855f7', title: 'PB 十年分位（%）'},
+    {name: '股息率分位', data: rb.dyr.series, color: '#f59e0b', title: '股息率十年分位（%）'}
+  ];
+  const series = panels.map(function (p, idx) {
+    return {
+      name: p.name, type: 'line', xAxisIndex: idx, yAxisIndex: idx,
+      data: p.data, smooth: true, showSymbol: false,
+      lineStyle: {color: p.color, width: 1.6},
+      areaStyle: {color: p.color, opacity: .10},
+      markLine: {silent: true, symbol: 'none', data: [
+        {yAxis: 33, lineStyle: {color: '#10b981', type: 'dashed', width: 1},
+         label: {formatter: '33 便宜', color: '#10b981', fontSize: 9,
+                 position: 'insideStartTop'}},
+        {yAxis: 66, lineStyle: {color: '#ef4444', type: 'dashed', width: 1},
+         label: {formatter: '66 贵', color: '#ef4444', fontSize: 9,
+                 position: 'insideStartBottom'}}
+      ]}
+    };
+  });
+  c.setOption({
+    backgroundColor: 'transparent',
+    axisPointer: {link: [{xAxisIndex: 'all'}],
+                  label: {backgroundColor: '#3a3a42', fontSize: 9}},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'cross',
+              crossStyle: {color: '#8f8f97'}}, textStyle: {fontSize: 11}},
+    title: panels.map(function (p, i) {
+      return {text: p.title, left: '8%', top: 4 + i * 168,
+              textStyle: {color: '#8f8f97', fontSize: 11, fontWeight: 'normal'}};
+    }),
+    grid: [
+      {left: '8%', right: '4%', top: 26, height: 122},
+      {left: '8%', right: '4%', top: 194, height: 122},
+      {left: '8%', right: '4%', top: 362, height: 100}
+    ],
+    xAxis: [0, 1, 2].map(function (k) {
+      return {type: 'category', gridIndex: k, data: X, boundaryGap: false,
+              axisLine: {lineStyle: {color: '#2a2a33'}}, axisTick: {show: false},
+              axisLabel: {show: k === 2, color: '#8f8f97', fontSize: 10}};
+    }),
+    yAxis: [0, 1, 2].map(function (k) {
+      return {gridIndex: k, type: 'value', min: 0, max: 100,
+              axisLabel: {color: '#8f8f97', fontSize: 9}, splitNumber: 2,
               splitLine: {lineStyle: {color: '#2a2a33'}}};
     }),
     series: series

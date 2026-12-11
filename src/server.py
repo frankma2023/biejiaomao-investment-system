@@ -3293,6 +3293,110 @@ def api_market_fcf_advice():
     return jsonify({'date': target_date, 'indices': results})
 
 
+_FCF_REBUILT_CACHE = {}
+
+
+def _fcf_rebuilt_ten_year(code, cur=None):
+    """自建十年估值分位（按官方编制方案逐季重算成分，见 docs/analysis/980092成分股历史/十年估值重建.md）
+
+    只有 980092 做过重建，其余代码返回 None。分位 = **官方当日实际值**在重建十年分布中的排名
+    （用重建序列自己的当日值排名会得到 PB 4.4% 这种假象：重建序列的 PB 系统性低 22%）。
+
+    保真度（与官方 9 期快照比对）：成分重合平均 53.8/100，PE 相对误差中位 −7.4%、
+    PB −22.4%、股息率 +9.4%。因此同时返回把样本按误差方向校正后的分位 pct_adj。
+    cur：{'pe': float, 'pb': float, 'dyr': 小数}，来自 index_fundamental_daily。
+    """
+    if code != '980092':
+        return None
+    path = os.path.join(PROJECT_DIR, 'data', 'analysis', 'fcf980092',
+                        'valuation_monthly.csv')
+    if not os.path.exists(path):
+        return None
+    try:
+        mtime = os.path.getmtime(path)
+        ckey = (path, mtime, tuple(sorted((cur or {}).items())))
+        cached = _FCF_REBUILT_CACHE.get(ckey)
+        if cached:
+            return cached[1]
+        rows = []
+        with open(path, 'r', encoding='utf-8') as fh:
+            for line in fh.read().splitlines()[1:]:
+                parts = line.split(',')
+                if len(parts) < 8 or not parts[0]:
+                    continue
+                def _f(i, _p=parts):
+                    try:
+                        return float(_p[i])
+                    except (TypeError, ValueError):
+                        return None
+                rows.append({'date': parts[0], 'pe': _f(4), 'pb': _f(5),
+                             'dyr': _f(7)})
+        rows = [r for r in rows if r['pe'] or r['pb'] or r['dyr']]
+        if len(rows) < 24:
+            return None
+
+        def _rank(sample, v):
+            s = sorted(x for x in sample if x is not None)
+            if not s or v is None:
+                return None
+            below = sum(1 for x in s if x < v)
+            equal = sum(1 for x in s if x == v)
+            return round((below + 0.5 * equal) / len(s) * 100, 1)
+
+        # 三种口径给出分位区间：①原始对比 ②把重建序列按今日比值锚定到官方水平
+        # ③把重建序列按已知系统偏差整体平移。三者都成立，差异就是口径不确定性。
+        BIAS = {'pe': 1.074, 'pb': 1.224, 'dyr': 1.0 / 1.094}
+        out = {}
+        for key in ('pe', 'pb', 'dyr'):
+            sample = [r[key] for r in rows]
+            vals = sorted(x for x in sample if x is not None)
+            _cur = (cur or {}).get(key)
+            last_rb = next((rows[i][key] for i in range(len(rows) - 1, -1, -1)
+                            if rows[i][key] is not None), None)
+            if _cur is None:  # 没有官方当日值时才退回重建序列的末值
+                _cur = last_rb
+            scale = 100.0 if key == 'dyr' else 1.0
+            pcts = []
+            if _cur is not None and vals:
+                pcts.append(_rank(sample, _cur))
+                if last_rb:
+                    anchor = _cur / last_rb
+                    pcts.append(_rank([x * anchor for x in sample], _cur))
+                pcts.append(_rank([x * BIAS[key] for x in sample], _cur))
+            pcts = [p for p in pcts if p is not None]
+            _lo = min(pcts) if pcts else None
+            _hi = max(pcts) if pcts else None
+            out[key] = {
+                'series': [_rank(sample, sample[i]) for i in range(len(rows))],
+                'cur': None if _cur is None else _cur * scale,
+                'cur_date': rows[-1]['date'],
+                'pct': pcts[0] if pcts else None,
+                'pct_lo': _lo,
+                'pct_hi': _hi,
+                # 区间宽度超过 40 个百分点说明口径选择直接改变结论，不给分位数字
+                'usable': bool(_lo is not None and _hi is not None and _hi - _lo <= 40),
+                'median': vals[len(vals) // 2] * scale if vals else None,
+                'n': len(vals),
+                'range_raw': None if not vals else
+                    [round(vals[0] * scale, 2), round(vals[-1] * scale, 2)],
+            }
+        result = {
+            'code': code, 'months': len(rows),
+            'start': rows[0]['date'], 'end': rows[-1]['date'],
+            'dates': [r['date'] for r in rows],
+            'pe': out['pe'], 'pb': out['pb'], 'dyr': out['dyr'],
+            'fidelity': {'overlap_avg': 53.8, 'overlap_min': 40, 'overlap_max': 65,
+                         'pe_bias': -7.4, 'pb_bias': -22.4, 'dyr_bias': 9.4,
+                         'corr_pe': 0.44, 'corr_pb': 0.40},
+            'note': '按国证编制方案用本地库逐季重算（43 期调样），成分与官方平均重合 53.8/100',
+        }
+        _FCF_REBUILT_CACHE[ckey] = (mtime, result)
+        return result
+    except Exception as exc:  # 重建序列是附加信息，失败不影响主接口
+        app.logger.warning('fcf rebuilt load failed: %s', exc)
+        return None
+
+
 @app.route('/api/market-scan/fcf-advice-detail')
 def api_market_fcf_detail():
     """自由现金流指数详情：净值回撤曲线/估值分位走势/信号时间线/历史类似情况统计"""
@@ -3598,6 +3702,11 @@ def api_market_fcf_detail():
             'baseline_annual': FCF_BASELINE_ANNUAL,
             'closes_tr': closes_tr,
         'pe_pct_series': pe_series, 'pb_pct_series': pb_series, 'dyr_pct_series': dyr_series,
+        'rebuilt': _fcf_rebuilt_ten_year(code, {
+            'pe': (val_stats.get('pe') or {}).get('cur'),
+            'pb': (val_stats.get('pb') or {}).get('cur'),
+            'dyr': ((val_stats.get('dyr') or {}).get('cur') or 0) / 100.0 or None,
+        }),
         'events': events, 'similar': similar, 'stats': stats,
         'current_dd': current_dd,
         'data_note': FCF_DATA_NOTE,

@@ -985,11 +985,25 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">自由现金流详情页接入「自建十年分位」</div>
+        <div class="pg-item done"><b>需求</b>　把重建的十年分位接到 <code>fcf-advice-detail.html</code>，<b>单独一张图</b>，不替代原有「上市以来分位」，并加一行对照。</div>
+        <div class="pg-item done"><b>接口</b>　<code>api_market_fcf_detail</code> 增 <code>rebuilt</code> 字段（仅 980092）：126 个月三条分位序列、当前值分位、口径区间、保真度。缓存键含文件 mtime 与当日值，日更后自动失效。</div>
+        <div class="pg-item done"><b>页面</b>　新增「自建十年分位」卡片：三列对照表（指标 / 上市以来分位 / 自建十年分位）+ 三段分位曲线 + 可信度说明；原「为什么不补十年」段落改为指向新卡片。</div>
+        <div class="pg-item done"><b>实测（2026-12-10）</b>　PE 12.46 倍：官方近 2 年 <b>27%</b>，自建十年 <b>62.7%</b>（44.4~68.7）；股息率 4.04%：官方 <b>93%</b>、自建 <b>73.8%</b>（53.6~88.9）；PB 1.35 倍：官方 6%，自建不给数。</div>
+        <div class="pg-item warn"><b>关键结论</b>　同一只指数、同一个点位，两个窗口给出相反的估值判断：近 2 年 PE 27%（便宜），十年 63%（偏贵）。「上市以来分位」不能当「历史分位」用，这里是实证。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">300. 分位要用真实值，去比重建出来的分布</div><div class="ld">最初拿重建序列的末值（PE 12.99 / PB 1.01）在重建分布里排名，算出 PB 4.4% 这种假象——重建序列的 PB 系统性低 22%，自己跟自己比当然落在低分位。<b>正确做法：官方当日真实值，去排名重建出来的分布</b>，再把分布偏差换算成区间。</div></div>
+      <div class="lesson-card"><div class="ln">301. 分位区间宽度超过 40 个百分点，就不该给数字</div><div class="ld">三种合理口径（原始对比 / 按今日比值锚定 / 按已知系统偏差平移）算出的分位：PE 44~69、股息率 54~89、PB 4.4~74。前两个可以给区间，PB 宽 69pp，说明口径选择直接改变结论，此时给「—」比给一个数字更负责。</div></div>
+      <div class="lesson-card"><div class="ln">302. 一个指标可重建，不代表它的每个分项都可重建</div><div class="ld">同一套成分与权重，PE 的误差 −7.4%（相关 0.44）可用，PB 的 −22.4%（相关 0.40）不可用，原因是净资产分母只能从个股 PB 反推、且少数股东权益口径不同。交付时按指标分别给可用性，不要用「重建成功」一句话覆盖全部。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
         <div class="pg-title">980092 十年估值重建：PE 63% 分位，不便宜</div>
         <div class="pg-item done"><b>问题</b>　「12.46 倍、上市以来 27% 分位」听着便宜，但本地库只有 539 个交易日，所谓分位只是两年窗口内的分位，回答不了十年贵不贵。</div>
         <div class="pg-item done"><b>做法</b>　按官方编制方案用本地库逐季重算成分：43 期调样、126 个月（2016-06-30~2026-12-10），输出 <code>data/analysis/fcf980092/</code>；报告 <code>docs/analysis/980092成分股历史/十年估值重建.md</code>。</div>
         <div class="pg-item done"><b>保真度</b>　与官方 9 期真实成分比，重合 40~65 只（平均 53.8）；27 个重叠月份里 PE 相对误差中位 −7.4%，PB −22.4%，股息率 +9.4%。分母已验：官方 100 只套本库数据得 PE 13.23（官方 12.46）。</div>
-        <div class="pg-item done"><b>结果</b>　十年分位：PE 12.46 → <b>63%</b>；PB 1.35 → <b>74%</b>；股息率 4.04% → <b>74%</b>。三项一致指向上半区。</div>
+        <div class="pg-item done"><b>结果</b>　十年分位：PE 12.46 → <b>63%</b>（口径区间 44~69）；股息率 4.04% → <b>74%</b>（54~89）；PB 1.35 → <b>不给数</b>——重建 PB 分布只有 0.96~1.69，比真实的 1.26~1.81 窄，当前值会被推出分布之外。两项可用的分位一致指向上半区。</div>
         <div class="pg-item warn"><b>结论反转</b>　「便宜」来自窗口：2024-09 以来本身就是它十年最贵的一段，12.46 倍在这段内部偏低，放到十年是中位偏上。</div>
         <div class="pg-item done"><b>修掉四个 bug</b>　① 行业剔除改用申万一级（原表缺 601398，银行进池）；② 净资产改「市值/个股 PB」反推归母；③ 单只 PE 截断在 (2,500)；④ 股息率是小数不是百分数。</div>
       </div>
