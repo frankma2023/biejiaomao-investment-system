@@ -1057,7 +1057,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">308. 目标仓位与成交节奏是两件事</div><div class="ld">「今日应到 77 万」不等于「今天买 77 万」。规则回答的是配置位置，节奏要另立条款（差额 ≥5 万拆 1/3、间隔 ≥5 个交易日、减仓一次到位不等回抽）。把两者混在一个数字里，会出现「信号正确、执行失控」。</div></div>
 
   <div class="pg-section">
-        <div class="pg-date">2026-12-10</div>
+        <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">每日评估建议页：回撤档位加「20 日确认」，目标仓位从 77 万降到 62.2 万</div>
+        <div class="pg-item done"><b>新页面</b>　<code>web/portfolio/advice.html</code>，由 <code>scripts/portfolio_daily_check.py</code> 生成，接日更第 44 步。<b>访问 <code>/portfolio/advice.html</code></b>：8 个品种各一张卡（加/减/持、目标/满仓、依据、驱动图），顶部四个 KPI。</div>
+        <div class="pg-item done"><b>图的三种形态</b>　回撤型（微盘400 / 中证2000 / 中证A500 / 伦敦金）画回撤路径 + 各档虚线；估值型（中证红利 000922）画 PE 序列 + 中位线；利率型（美国 10Y）画收益率 + 5.30/5.10/4.90 三条档位线。</div>
+        <div class="pg-item done"><b>规则改动</b>　回撤型加 <code>confirm_days: 20</code>：刚跌破某档不满 20 个交易日的，只按<b>上一档</b>给仓位，并标「破线 N/20 日」。深度回答「能不能买」，持续时间回答「该买多少」。</div>
+        <div class="pg-item done"><b>效果</b>　微盘 15→6.8 万（破 −20% 仅 17 日）、小盘 10→8.0 万（破 −30% 仅 5 日）、黄金 6→4.4 万（破 −30% 仅 1 日）；宽基 −20% 已 41 日，12 万不变。合计目标 77.0 → <b>62.2 万</b>，未分配 37.8 万。</div>
+        <div class="pg-item warn"><b>三个坑</b>　①模板是普通字符串却写 <code>{{ }}</code>，输出后 JS 报 <code>Unexpected token '{'</code>；②<code>file://</code> 打开时 <code>/shared/js/echarts.min.js</code> 绝对路径失效，报 <code>echarts is not defined</code>，验证必须走 <code>http://localhost:8772/portfolio/advice.html</code>；③红利卡无图，因估值分支的 evidence 只带 <code>pe</code> 没带 <code>series</code>，且取 <code>cur</code> 时误用 <code>e['value']</code>。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">307. 「能不能买」与「该买多少」是两个条件，都要量化</div><div class="ld">只看回撤深度，−20% 一破就满配；只看时间，等 20 日可能错过更深的位置。<b>深度定档位、时间定生效</b>：破线不满 20 个交易日按上一档执行。这样规则可机械复现，也不会在同一天把所有现金打出去。</div></div>
+      <div class="lesson-card"><div class="ln">308. 普通字符串模板不要写双花括号；验证页面必须用 http 不能用 file://</div><div class="ld">Python 的三引号字符串不做转义，<code>{{ }}</code> 会原样进 HTML，JS 直接语法错误——只有 f-string 才需要双花括号。另外，页面里 <code>/shared/...</code> 是站点根路径，<code>file://</code> 下解析成盘符根目录，一定 404；本地截图验证统一走 <code>http://localhost:8772/</code>。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
         <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
         <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>
         <div class="pg-item done"><b>原因</b>　接口原来只查 <code>pe_ttm_pct / pb_pct / dyr_pct</code> 三列，绝对值 <code>pe_ttm / pb / dyr</code> 从未取出来；前端 <code>pe_series</code> 与 <code>pe_pct_series</code> 其实是同一份分位数据。</div>

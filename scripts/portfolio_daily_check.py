@@ -29,6 +29,7 @@ CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', '100w_2026q4.yaml')
 HOLD_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'holdings.yaml')
 OUT_JSON = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'latest.json')
 OUT_HTML = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'index.html')
+OUT_ADVICE = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'advice.html')
 CACHE_US10Y = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'us10y_cache.json')
 
 C = {
@@ -99,27 +100,31 @@ def us10y_latest(conn, end_date):
             cached = None
     try:
         import akshare as ak
-        df = ak.bond_zh_us_rate(start_date=end_date.replace('-', '')[:6] + '01')
+        start = end_date.replace('-', '')
+        start = str(int(start[:4]) - 2) + start[4:]   # 取两年，供画图与相对位置判断
+        df = ak.bond_zh_us_rate(start_date=start)
         col = [c for c in df.columns if '美国国债收益率10年' in c][0]
         dcol = df.columns[0]
         rows = [(str(r[dcol])[:10], r[col]) for _, r in df.iterrows()]
         rows = [(d, float(v)) for d, v in rows if v == v and v is not None]
+        rows = [r for r in rows if r[0] <= end_date]
         if rows:
             d, v = rows[-1]
+            path = [[d_, round(v_, 4)] for d_, v_ in rows[-500:]]
             try:                       # 缓存写失败不能丢掉已取到的值
                 os.makedirs(os.path.dirname(CACHE_US10Y), exist_ok=True)
                 with open(CACHE_US10Y, 'w', encoding='utf-8') as f:
-                    json.dump({'date': d, 'value': v}, f)
+                    json.dump({'date': d, 'value': v, 'path': path}, f)
             except Exception:          # noqa: BLE001
                 pass
-            return {'value': v, 'date': d, 'source': 'akshare bond_zh_us_rate'}
+            return {'value': v, 'date': d, 'source': 'akshare bond_zh_us_rate', 'path': path}
     except Exception as e:                     # noqa: BLE001
         note = f'{type(e).__name__}: {e}'
     else:
         note = 'akshare 返回空'
     if cached:
         return {'value': cached['value'], 'date': cached['date'],
-                'source': f'缓存（{note}）'}
+                'source': f'缓存（{note}）', 'path': cached.get('path')}
     return {'value': None, 'date': None, 'source': f'不可用（{note}）'}
 
 
@@ -135,6 +140,61 @@ def dd_from_peak(series, peak_days):
             'dd': last / peak - 1.0, 'n': len(win)}
 
 
+def dd_path(series, peak_days):
+    """回撤路径（百分数），用于找档位穿越日。"""
+    win = series[-peak_days:]
+    peak = None
+    out = []
+    for d, v in win:
+        peak = v if peak is None else max(peak, v)
+        out.append((d, (v / peak - 1.0) * 100))
+    return out
+
+
+def days_since_cross(path, thr):
+    """最近一次「从上方跌破 thr」距今多少个交易日；窗口内从未跌破返回 None。"""
+    idx = None
+    for i in range(1, len(path)):
+        if path[i - 1][1] > thr >= path[i][1]:
+            idx = i
+    if idx is None:
+        return None
+    return len(path) - 1 - idx
+
+
+def apply_dd_stages(rule, ser):
+    """按回撤深度选档，并做「持续时间确认」：刚跌破的档位要等 confirm_days 才生效。"""
+    d = dd_from_peak(ser, rule['peak_days'])
+    path = dd_path(ser, rule['peak_days'])
+    confirm = int(rule.get('confirm_days', 0) or 0)
+    stages = rule['stages']
+    cur = d['dd'] * 100
+
+    hit = None
+    for i, s in enumerate(stages):
+        if cur <= s['max_dd']:
+            hit = i
+            break
+    if hit is None:
+        hit = len(stages) - 1
+
+    pending = None
+    weight = float(stages[hit]['weight'])
+    why = stages[hit]['why']
+    thr = stages[hit]['max_dd']
+    if confirm and thr != 0:
+        since = days_since_cross(path, thr)
+        if since is not None and since < confirm:
+            pending = {'thr': thr, 'days': since, 'need': confirm,
+                       'label': f'跌破 {thr:g}% 仅 {since} 个交易日，需满 {confirm} 日'}
+            nxt = hit + 1 if hit + 1 < len(stages) else hit
+            weight = float(stages[nxt]['weight'])
+            why = f"{why}（待确认，暂按上一档）"
+
+    d.update({'cur': cur, 'stage_thr': thr, 'pending': pending, 'path': path})
+    return weight, why, d
+
+
 def pctile(series, window_days):
     win = series[-window_days:]
     if len(win) < 60:
@@ -143,7 +203,8 @@ def pctile(series, window_days):
     cur = vals[-1]
     pct = sum(1 for v in vals if v <= cur) / len(vals) * 100
     return {'value': cur, 'pct': pct, 'n': len(vals), 'start': win[0][0], 'end': win[-1][0],
-            'min': min(vals), 'max': max(vals), 'med': sorted(vals)[len(vals) // 2]}
+            'min': min(vals), 'max': max(vals), 'med': sorted(vals)[len(vals) // 2],
+            'series': [[d, round(v, 4)] for d, v in win]}
 
 
 def pick_stage(stages, key, value, mode):
@@ -169,15 +230,14 @@ def eval_sleeve(conn, s, end_date):
         ser = microcap_closes(conn, str(rule['index_type']), end_date)
         if len(ser) < 60:
             return None
-        d = dd_from_peak(ser, rule['peak_days'])
+        weight, why, d = apply_dd_stages(rule, ser)
         t = turnover_series(conn, rule['turnover_index'], end_date, 30)
         last_turn = t[-1][1] if t else None
         turn20 = sum(v for _, v in t[-20:]) / max(1, len(t[-20:]))
         ev = {'date': ser[-1][0], 'point': d['last'], 'peak': d['peak'],
-              'peak_date': d['peak_date'], 'dd': d['dd'],
+              'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
+              'pending': d['pending'], 'path': d['path'],
               'turnover': last_turn, 'turnover20': turn20}
-        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
-        weight, why = float(st['weight']), st['why']
         for cap in rule.get('caps', []):
             cond = cap['when']
             if 'turnover20_below' in cond and turn20 < cond['turnover20_below']:
@@ -189,11 +249,10 @@ def eval_sleeve(conn, s, end_date):
         ser = index_closes(conn, rule['code'], end_date)
         if len(ser) < 60:
             return None
-        d = dd_from_peak(ser, rule['peak_days'])
+        weight, why, d = apply_dd_stages(rule, ser)
         ev = {'date': ser[-1][0], 'close': d['last'], 'peak': d['peak'],
-              'peak_date': d['peak_date'], 'dd': d['dd']}
-        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
-        weight, why = float(st['weight']), st['why']
+              'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
+              'pending': d['pending'], 'path': d['path']}
         for cap in rule.get('caps', []):
             if 'pe_pct_3y_above' in cap['when']:
                 p = pctile(pe_series(conn, rule['code'], end_date, 760), 750)
@@ -206,7 +265,8 @@ def eval_sleeve(conn, s, end_date):
         if not p:
             return None
         ev = {'date': p['end'], 'pe': p['value'], 'pct': p['pct'], 'n': p['n'],
-              'start': p['start'], 'med': p['med'], 'min': p['min'], 'max': p['max']}
+              'start': p['start'], 'med': p['med'], 'min': p['min'], 'max': p['max'],
+              'series': p['series']}
         st = pick_stage(rule['stages'], 'max_pct', p['pct'], 'le')
         weight, why = float(st['weight']), st['why']
 
@@ -214,11 +274,10 @@ def eval_sleeve(conn, s, end_date):
         ser = gold_closes(conn, rule['source'], end_date, 2600)
         if len(ser) < 250:
             return None
-        d = dd_from_peak(ser, rule['peak_days'])
+        weight, why, d = apply_dd_stages(rule, ser)
         ev = {'date': ser[-1][0], 'price': d['last'], 'peak': d['peak'],
-              'peak_date': d['peak_date'], 'dd': d['dd']}
-        st = pick_stage(rule['stages'], 'max_dd', d['dd'] * 100, 'le')
-        weight, why = float(st['weight']), st['why']
+              'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
+              'pending': d['pending'], 'path': d['path']}
 
     elif kind == 'rate':
         u = us10y_latest(conn, end_date)
@@ -370,6 +429,7 @@ def build_html(doc, cfg):
 </head>
 <body><div class="wrap">
   <h1>100 万配置计划 · 盘后对照</h1>
+  <div style="margin:0 0 10px"><a href="advice.html" style="color:#3b82f6;text-decoration:none;font-size:12.5px">→ 打开每日评估建议页（逐品种加/减多少、档位触发提示）</a></div>
   <div class="sub">数据日 {doc['asof']}　生成于 {doc['built_at']}　规则版本 {cfg['meta']['version']}　
     口径：目标仓位 = 满仓额 × 仓位系数，系数由价格档位（回撤 / 估值分位 / 利率）机械决定，不含日历</div>
 
@@ -407,6 +467,185 @@ def build_html(doc, cfg):
     7. 本页为个人资产管理记录，不构成投资建议。
   </div>
 </div></body></html>"""
+
+
+def build_advice_html(doc, cfg):
+    """每日评估建议页：每个品种一张卡 + 驱动序列图 + 档位线 + 待确认状态。"""
+    charts, cards = [], []
+    for r in doc['sleeves']:
+        e = r['evidence']
+        delta = r['target_wan'] - r['hold_wan']
+        if delta >= 0.5:
+            lab, col = '加仓', C['add']
+        elif delta <= -0.5:
+            lab, col = '减仓', C['cut']
+        else:
+            lab, col = '不动', C['hold']
+        pend = e.get('pending') if isinstance(e, dict) else None
+        badge = ''
+        if pend:
+            badge = (f"<span class='pend'>破线 {pend['days']}/{pend['need']} 日</span>"
+                     f"<span class='pendnote'>{pend['label']}</span>")
+
+        lines = []
+        if 'dd' in e and e.get('dd') is not None:
+            lines.append(f"回撤 <b>{e['dd']*100:.2f}%</b>　峰值 {e['peak']:,.2f}（{e['peak_date']}）　现值 {e.get('point') or e.get('close') or e.get('price'):,.2f}")
+        if e.get('turnover20'):
+            lines.append(f"两市成交额 当日 {e['turnover']/10000:.2f} 万亿　20 日均 {e['turnover20']/10000:.2f} 万亿")
+        if 'pct' in e:
+            lines.append(f"PE {e['pe']:.2f}　近 {e['n']} 日分位 <b>{e['pct']:.1f}%</b>　中位 {e['med']:.2f}　区间 {e['min']:.2f}~{e['max']:.2f}")
+        if r['id'] == 'overseas_bond' and 'value' in e:
+            lines.append(f"美国 10Y <b>{e['value']:.3f}%</b>（{e['date']}，{e['source']}）")
+
+        spec = None
+        rule = next(x for x in cfg['sleeves'] if x['id'] == r['id'])['rule']
+        kind = rule.get('kind')
+        if r['id'] == 'overseas_bond' and e.get('path'):
+            stage_cfg = [{'y': 5.30, 'label': '5.30% 满仓'},
+                         {'y': 5.10, 'label': '5.10% 七成'},
+                         {'y': 4.90, 'label': '4.90% 三成'}]
+            spec = {'id': 'c_' + r['id'], 'unit': '%', 'kind': 'rate', 'pts': e['path'],
+                    'marks': stage_cfg, 'cur': e['value'], 'thr': None}
+        elif kind in ('microcap', 'drawdown', 'gold_drawdown') and e.get('path'):
+            spec = {'id': 'c_' + r['id'], 'unit': '%', 'kind': 'dd',
+                    'pts': [[d, round(v, 2)] for d, v in e['path']],
+                    'marks': [{'y': s['max_dd'], 'label': f"{s['max_dd']:g}% × {s['weight']*100:.0f}%",
+                               'color': '#64748b'} for s in rule['stages']],
+                    'cur': e.get('cur'), 'thr': e.get('stage_thr')}
+        elif e.get('series'):
+            spec = {'id': 'c_' + r['id'], 'unit': '', 'kind': 'pe', 'pts': e['series'],
+                    'marks': [{'y': round(e['med'], 2), 'label': f"中位 {e['med']:.2f}",
+                               'color': '#64748b'}],
+                    'cur': e.get('pe', e.get('value')), 'thr': None}
+        if spec:
+            charts.append(spec)
+
+        chart_div = (f"<div class='chart' id='{spec['id']}'></div>" if spec
+                     else "<div class='chart nochart'>固定仓位，不参与择时</div>")
+        why = r['why']
+        ev = '<br>'.join(lines) if lines else '固定仓位，不参与择时'
+        cards.append(f"""
+    <section class="blk">
+      <div class="blk-h">
+        <span class="pill" style="color:{col};background:{col}18;border-color:{col}55">{lab}</span>
+        <b>{r['name']}</b>
+        <span class="spacer"></span>
+        <span class="num" style="color:{col}">{r['target_wan']:.1f}<small> / {r['cap_wan']:.0f} 万</small></span>
+      </div>
+      {badge}
+      <div class="blk-b">
+        <div class="left">
+          <div class="why">{why}</div>
+          <div class="ev">{ev}</div>
+          <div class="inst">{'　'.join(f"{i['name']}（{i['code']}）{i['share']*100:.0f}%" for i in r['instruments'])}</div>
+        </div>
+        <div class="right">{chart_div}</div>
+      </div>
+    </section>""")
+
+    tpl = """<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日评估建议 · 100 万配置</title>
+<script src="/shared/js/echarts.min.js"></script>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b1017;color:#e8edf5;font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:23px;margin:0 0 6px}
+  .sub{color:#8b98ab;font-size:13.5px;margin-bottom:20px}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+  .hc{background:#131b26;border:1px solid #1f2b3a;border-radius:12px;padding:13px 16px}
+  .hc span{display:block;color:#8b98ab;font-size:12.5px}
+  .hc b{font-size:23px;font-variant-numeric:tabular-nums}
+  .blk{background:#131b26;border:1px solid #1f2b3a;border-radius:13px;margin-bottom:13px;overflow:hidden}
+  .blk-h{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid #1f2b3a}
+  .blk-h b{font-size:15px}
+  .spacer{flex:1}
+  .num{font-size:21px;font-variant-numeric:tabular-nums}
+  .num small{font-size:12px;color:#8b98ab}
+  .pill{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid}
+  .pend{display:inline-block;margin:9px 16px 0;font-size:12px;padding:2px 9px;border-radius:999px;
+    color:#f59e0b;background:#f59e0b18;border:1px solid #f59e0b55}
+  .pendnote{margin-left:8px;font-size:12px;color:#b9932f}
+  .blk-b{display:grid;grid-template-columns:1fr 420px;gap:16px;padding:12px 16px 16px}
+  .why{font-size:13.5px;color:#cfd9e6;margin-bottom:7px}
+  .ev{font-size:12.5px;color:#8b98ab;line-height:1.85}
+  .ev b{color:#dbe6f3}
+  .inst{margin-top:9px;padding-top:7px;border-top:1px dashed #22303f;font-size:12px;color:#7f8ea3}
+  .chart{height:190px;width:100%}
+  .nochart{display:flex;align-items:center;justify-content:center;color:#5c6b80;font-size:12.5px;
+    background:#0f1720;border-radius:9px;border:1px dashed #22303f}
+  .note{margin-top:22px;font-size:12.5px;color:#8b98ab;line-height:1.85}
+  @media(max-width:900px){.blk-b{grid-template-columns:1fr}.chart{height:170px}}
+</style></head><body><div class="wrap">
+<h1>每日评估建议</h1>
+  <div style="margin:0 0 10px"><a href="index.html" style="color:#3b82f6;text-decoration:none;font-size:12.5px">← 返回盘后对照表</a></div>
+<div class="sub">数据日 __ASOF__　生成于 __BUILT__　规则版本 __VER__　
+总目标 __TOT__ 万（__PCT__%）／未分配 __FREE__ 万　
+口径：目标 = 满仓额 × 仓位系数；系数由回撤档位（且须持续 20 个交易日）或估值分位决定</div>
+<div class="hero">
+  <div class="hc"><span>今日目标仓位</span><b>__TOT__ 万</b></div>
+  <div class="hc"><span>占总计划</span><b>__PCT__%</b></div>
+  <div class="hc"><span>未分配（回货基）</span><b>__FREE__ 万</b></div>
+  <div class="hc"><span>待确认档位</span><b>__PEND__ 个</b></div>
+</div>
+__CARDS__
+<div class="note">
+<b>怎么读这张页</b><br>
+1. 灰虚线是档位线，右侧标注「档位 × 仓位系数」。当前值落在哪两档之间，就按下面那一档取系数。<br>
+2. 橙色「待确认」= 刚跌破该档不满 20 个交易日，规则只按上一档给仓位；满 20 日后自动升档。<br>
+3. 回撤图是「距近 N 日峰值的回撤路径」，不是价格；向下＝离高点更远。<br>
+4. 估值图是 PE-TTM 序列与近 750 交易日中位数，不含分位带；分位数值见文字。<br>
+5. 本页每日 18:30 由日更第 44 步重算，也可手动 <code>python scripts/portfolio_daily_check.py</code>。<br>
+6. 个人资产管理记录，不构成投资建议。
+</div>
+</div>
+<script>
+const CHARTS = __CHARTJSON__;
+CHARTS.forEach(function(s){{
+  const el = document.getElementById(s.id);
+  if(!el) return;
+  const dates = s.pts.map(p=>p[0]);
+  const vals  = s.pts.map(p=>p[1]);
+  const isDd = s.kind === 'dd';
+  const color = isDd ? '#60a5fa' : (s.kind === 'pe' ? '#a78bfa' : '#34d399');
+  const c = echarts.init(el, null, {{renderer:'canvas'}});
+  c.setOption({{
+    backgroundColor:'transparent',
+    grid:{{left:44,right:14,top:16,bottom:26}},
+    tooltip:{{trigger:'axis',backgroundColor:'#131b26',borderColor:'#2a3a4d',textStyle:{{color:'#e8edf5',fontSize:12}},
+      formatter:function(ps){{const p=ps[0];return p.axisValue+'<br>'+(isDd?'回撤 ':'')+p.data.toFixed(2)+(s.unit||'');}}}},
+    xAxis:{{type:'category',data:dates,boundaryGap:false,
+      axisLine:{{lineStyle:{{color:'#2a3a4d'}}}},axisLabel:{{color:'#718096',fontSize:10,
+        formatter:function(v){{return v.slice(2,7);}}}},axisTick:{{show:false}}}},
+    yAxis:{{type:'value',scale:true,
+      axisLabel:{{color:'#718096',fontSize:10,formatter:function(v){{return v.toFixed(0)+(s.unit||'');}}}},
+      splitLine:{{lineStyle:{{color:'#1b2634'}}}}}},
+    series:[{{type:'line',data:vals,showSymbol:false,smooth:false,
+      lineStyle:{{width:1.6,color:color}},
+      areaStyle:isDd?{{color:'rgba(96,165,250,0.10)'}}:null,
+      markLine:{{silent:true,symbol:'none',
+        label:{{position:'insideEndTop',color:'#8798ad',fontSize:10,formatter:'{b}'}},
+        data:(s.marks||[]).map(function(m){{return {{yAxis:m.y,name:m.label,
+          lineStyle:{{type:'dashed',color:m.color,width:1}},label:{{formatter:m.label}}}};}})}}}}]
+  }});
+  window.addEventListener('resize', function(){{ c.resize(); }});
+}});
+</script></body></html>"""
+    pend_n = sum(1 for r in doc['sleeves'] if isinstance(r['evidence'], dict) and r['evidence'].get('pending'))
+    tpl = tpl.replace('{{', '{').replace('}}', '}')   # 模板是普通字符串，双花括号要还原成单花括号
+    out = (tpl.replace('__ASOF__', doc['asof'])
+              .replace('__BUILT__', doc['built_at'])
+              .replace('__VER__', str(cfg['meta']['version']))
+              .replace('__TOT__', f"{doc['tot_target']:.1f}")
+              .replace('__PCT__', f"{doc['tot_target']/doc['total_wan']*100:.0f}")
+              .replace('__FREE__', f"{doc['total_wan']-doc['tot_target']:.1f}")
+              .replace('__PEND__', str(pend_n))
+              .replace('__CARDS__', ''.join(cards))
+              .replace('__CHARTJSON__', json.dumps(charts, ensure_ascii=False)))
+    return out
 
 
 def main():
@@ -457,6 +696,8 @@ def main():
         os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
         with open(OUT_HTML, 'w', encoding='utf-8') as f:
             f.write(build_html(doc, cfg))
+        with open(OUT_ADVICE, 'w', encoding='utf-8') as f:
+            f.write(build_advice_html(doc, cfg))
 
     print(f"[OK] {end_date}  应有 {doc['tot_target']:.1f} 万 / 持有 {doc['tot_hold']:.1f} 万")
     for r in results:

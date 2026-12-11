@@ -1,6 +1,8 @@
 # 100 万配置计划（2026-12-11 版）
 # 规则全部机械可算：脚本 scripts/portfolio_daily_check.py 每日盘后评估。
 # 仓位单位：万元。weight 是该品种「满仓额」的折扣系数，0~1。
+# confirm_days：档位「持续时间确认」。刚跌破某档的前 N 个交易日只按上一档给仓位，
+#   避免「第一天破线就满仓」。回撤越大越要确认，因为深档的样本本来就少。
 meta:
   name: 100万配置计划
   version: "2026-12-11"
@@ -34,14 +36,16 @@ sleeves:
       kind: microcap
       index_type: "400"
       peak_days: 250
+      confirm_days: 20
       turnover_index: ["000001", "399001"]
-      stages:                     # dd 为微盘400 距近 250 日峰值的回撤，负数
-        - {max_dd: -30, weight: 1.0, why: "深跌区，越跌越买"}
-        - {max_dd: -20, weight: 1.0, why: "回撤达标且成交额活跃，规则满仓"}
-        - {max_dd: -12, weight: 0.5, why: "回撤未达标，半仓试探"}
-        - {max_dd: 0,   weight: 0.2, why: "无回撤折价，只留底仓"}
+      stages:                     # dd 为微盘400 距近 250 日峰值的回撤（百分数，负数）
+        - {max_dd: -30, weight: 1.00, why: "回撤超三成，样本内最深的加仓区"}
+        - {max_dd: -25, weight: 0.85, why: "回撤 25% 以上"}
+        - {max_dd: -20, weight: 0.70, why: "回撤 20% 达标，建主仓"}
+        - {max_dd: -12, weight: 0.45, why: "回撤未达标，半仓以下试探"}
+        - {max_dd: 0,   weight: 0.20, why: "无回撤折价，只留底仓"}
       caps:
-        - {when: {turnover20_below: 1.0}, max_weight: 0.3, why: "两市成交额 20 日均值低于 1 万亿，散户离场，降半"}
+        - {when: {turnover20_below: 1.0}, max_weight: 0.3, why: "两市成交额 20 日均值低于 1 万亿，散户离场"}
         - {when: {turnover20_below: 0.8}, max_weight: 0.15, why: "成交额枯竭，只留底仓"}
     instruments:
       - {code: "320016", name: "诺安多策略A（β400 0.81）", share: 0.67}
@@ -55,11 +59,13 @@ sleeves:
       kind: drawdown
       code: "932000"
       peak_days: 250
+      confirm_days: 20
       stages:
-        - {max_dd: -25, weight: 1.0, why: "深度回撤"}
-        - {max_dd: -15, weight: 0.8, why: "回撤达标"}
-        - {max_dd: -8,  weight: 0.6, why: "轻度回撤"}
-        - {max_dd: 0,   weight: 0.35, why: "无折价，底仓"}
+        - {max_dd: -30, weight: 1.00, why: "回撤超三成"}
+        - {max_dd: -25, weight: 0.80, why: "回撤 25% 以上"}
+        - {max_dd: -15, weight: 0.60, why: "回撤 15% 以上"}
+        - {max_dd: -8,  weight: 0.40, why: "轻度回撤"}
+        - {max_dd: 0,   weight: 0.25, why: "无折价，底仓"}
       caps:
         - {when: {pe_pct_3y_above: 85}, max_weight: 0.5, why: "中证2000 估值处 3 年 85% 分位以上"}
     instruments:
@@ -76,11 +82,11 @@ sleeves:
       field: pe_ttm
       window_days: 750
       stages:                     # pct 为该指标在近 750 交易日中的分位
-        - {max_pct: 30, weight: 1.0, why: "估值低位，满仓"}
-        - {max_pct: 50, weight: 0.8, why: "中位以下"}
-        - {max_pct: 70, weight: 0.6, why: "中位以上，减配"}
+        - {max_pct: 30, weight: 1.00, why: "估值低位，满仓"}
+        - {max_pct: 50, weight: 0.80, why: "中位以下"}
+        - {max_pct: 70, weight: 0.60, why: "中位以上，减配"}
         - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
-        - {max_pct: 101, weight: 0.2, why: "极端高位，等回落"}
+        - {max_pct: 101, weight: 0.20, why: "极端高位，等回落"}
     instruments:
       - {code: "009051", name: "易方达中证红利ETF联接A（000922）", share: 0.53}
       - {code: "023917", name: "华夏国证自由现金流联接A（980092）", share: 0.47}
@@ -93,11 +99,13 @@ sleeves:
       kind: drawdown
       code: "000510"
       peak_days: 250
+      confirm_days: 20
       stages:
-        - {max_dd: -20, weight: 1.0, why: "深度回撤，满仓"}
-        - {max_dd: -12, weight: 0.8, why: "回撤达标"}
-        - {max_dd: -6,  weight: 0.6, why: "轻度回撤"}
-        - {max_dd: 0,   weight: 0.4, why: "无折价，底仓"}
+        - {max_dd: -25, weight: 1.00, why: "回撤超 25%，样本内最深区"}
+        - {max_dd: -20, weight: 0.80, why: "回撤 20% 达标"}
+        - {max_dd: -12, weight: 0.60, why: "回撤 12% 以上"}
+        - {max_dd: -6,  weight: 0.40, why: "轻度回撤"}
+        - {max_dd: 0,   weight: 0.30, why: "无折价，底仓"}
       caps:
         - {when: {pe_pct_3y_above: 90}, max_weight: 0.4, why: "中证A500 估值 3 年 90% 分位以上"}
     instruments:
@@ -112,7 +120,9 @@ sleeves:
       kind: gold_drawdown
       source: xau
       peak_days: 1250
+      confirm_days: 20
       stages:
+        - {max_dd: -35, weight: 0.85, why: "距高点跌超三成半"}
         - {max_dd: -30, weight: 0.75, why: "距高点跌三成，加至上限 6 万"}
         - {max_dd: -25, weight: 0.55, why: "跌超两成半"}
         - {max_dd: -15, weight: 0.35, why: "温和回调"}
@@ -129,9 +139,9 @@ sleeves:
       kind: rate
       series: us10y
       stages:                     # 收益率越高越买，单位 %
-        - {min_value: 5.30, weight: 1.0, why: "10Y 站上 5.3%，赔率最好"}
-        - {min_value: 5.10, weight: 0.7, why: "10Y 5.1~5.3%"}
-        - {min_value: 4.90, weight: 0.3, why: "10Y 4.9~5.1%，只建观察仓"}
+        - {min_value: 5.30, weight: 1.00, why: "10Y 站上 5.3%，赔率最好"}
+        - {min_value: 5.10, weight: 0.70, why: "10Y 5.1~5.3%"}
+        - {min_value: 4.90, weight: 0.30, why: "10Y 4.9~5.1%，只建观察仓"}
         - {min_value: 0.0,  weight: 0.15, why: "收益率回落，降息交易已走一段，不加"}
     instruments:
       - {code: "511260", name: "十年国债ETF（人民币替代）", share: 0.5}
