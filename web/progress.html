@@ -984,6 +984,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">298. 用今天的成分回溯历史估值，误差会落在最需要判断的地方</div><div class="ld">若硬要估：股本用 2026-11-30 的市值倒推并假设不变，净资产只能按年报插值，股息率无台账。三个近似叠加后，「十年分位」恰好在你最想知道的档位（当前 PE 贵不贵）上失真。这种情况下<b>给出「窗口只有 2 年」比给一条假的十年线更负责</b>。</div></div>
 
   <div class="pg-section">
+        <div class="pg-date">2026-12-11</div>
+        <div class="pg-title">980092 十年估值重建：PE 63% 分位，不便宜</div>
+        <div class="pg-item done"><b>问题</b>　「12.46 倍、上市以来 27% 分位」听着便宜，但本地库只有 539 个交易日，所谓分位只是两年窗口内的分位，回答不了十年贵不贵。</div>
+        <div class="pg-item done"><b>做法</b>　按官方编制方案用本地库逐季重算成分：43 期调样、126 个月（2016-06-30~2026-12-10），输出 <code>data/analysis/fcf980092/</code>；报告 <code>docs/analysis/980092成分股历史/十年估值重建.md</code>。</div>
+        <div class="pg-item done"><b>保真度</b>　与官方 9 期真实成分比，重合 40~65 只（平均 53.8）；27 个重叠月份里 PE 相对误差中位 −7.4%，PB −22.4%，股息率 +9.4%。分母已验：官方 100 只套本库数据得 PE 13.23（官方 12.46）。</div>
+        <div class="pg-item done"><b>结果</b>　十年分位：PE 12.46 → <b>63%</b>；PB 1.35 → <b>74%</b>；股息率 4.04% → <b>74%</b>。三项一致指向上半区。</div>
+        <div class="pg-item warn"><b>结论反转</b>　「便宜」来自窗口：2024-09 以来本身就是它十年最贵的一段，12.46 倍在这段内部偏低，放到十年是中位偏上。</div>
+        <div class="pg-item done"><b>修掉四个 bug</b>　① 行业剔除改用申万一级（原表缺 601398，银行进池）；② 净资产改「市值/个股 PB」反推归母；③ 单只 PE 截断在 (2,500)；④ 股息率是小数不是百分数。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">297. 「上市以来分位」不是「历史分位」</div><div class="ld">同一只指数，两年窗口给 27 分位，十年窗口给 63 分位，两个都对。窗口选的不是长度，是<b>结论的方向</b>。回答分位问题必须写明起点，并且先查「这段窗口是不是恰好落在趋势的一侧」——2024-09 之后是 980092 十年里最贵的一段，用这段算分位，便宜是结构性假象。</div></div>
+      <div class="lesson-card"><div class="ln">298. 重建指数必须先验证分母，再验证选样</div><div class="ld">PE 差 40% 时，先问「公式错了还是选样错了」。拿官方成分套本库财务算一遍：若算出 13.23 对官方 12.46，说明公式无问题，偏差一定在选样。这一步花五分钟，能省掉几小时的盲目调参。</div></div>
+      <div class="lesson-card"><div class="ln">299. 行业剔除表要查覆盖，不能只看名字</div><div class="ld"><code>stock_industry</code> 只有 17,141 行，601398、601318 这类大行/大险无记录，按名字剔除等于没剔，三家银行直接占据聚合格的前四名（FCF 率 277%）。换 <code>stock_sw_industry</code>（申万一级，5,500 只）按代码 480000/490000/430000 剔除后，PE 从 7.0 回到 13.0。</div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
         <div class="pg-title">自由现金流详情页补估值绝对值图表</div>
         <div class="pg-item done"><b>问题</b>　<code>fcf-advice-detail.html?code=980092</code> 的「估值全景」只有三条分位曲线（0~100），读者看得到「排第几」看不到「PE 到底几倍」，无法判断 12.46 倍是好是坏。</div>
