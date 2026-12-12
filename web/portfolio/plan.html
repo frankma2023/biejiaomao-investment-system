@@ -73,6 +73,22 @@ code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
 .mini{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
   font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 
+/* 今日复核 */
+.rv-head{margin:14px 0 18px;padding:16px 18px;border-radius:12px;
+  background:var(--card);border-left:3px solid var(--accent);font-size:16.5px;font-weight:600}
+.rv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rv-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.rv-card h3{font-size:14px;margin:0 0 10px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.rv-list{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.75}
+.rv-list li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.rv-list li:last-child{border-bottom:0}
+.rv-list .mut{font-size:12.5px;margin-left:6px}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11.5px;font-weight:600;
+  vertical-align:1px}
+.tag.buy{background:rgba(16,185,129,.14);color:#0f8a63}
+.tag.sell{background:rgba(239,68,68,.14);color:#b33636}
+.rv-foot{margin-top:14px;font-size:12.5px;color:var(--mute)}
+
 /* 区块 */
 section{padding:52px 0 0}
 .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
@@ -279,7 +295,7 @@ footer p{margin:5px 0;max-width:74em}
 <body>
 <div class="top"><div class="top-in">
   <div class="brand"><b>100 万投资规划</b><span>数据 2026-12-11</span></div>
-  <nav class="nav"><a href="#now">现在</a><a href="#phases">路线</a><a href="#actions">清单</a><a href="#buckets">三桶再平衡</a><a href="#sleeves">品种</a><a href="#rules">手册</a></nav>
+  <nav class="nav"><a href="#review">复核</a><a href="#phases">路线</a><a href="#actions">清单</a><a href="#buckets">三桶再平衡</a><a href="#sleeves">品种</a><a href="#rules">手册</a></nav>
 </div></div>
 
 <section class="hero" id="now">
@@ -316,6 +332,35 @@ footer p{margin:5px 0;max-width:74em}
       <div class="rg"><b>多久更新一次</b>每次买入后改 <code>holdings.yaml</code>，页面次日盘后自动重算；市场信号每天更新。</div>
       <div class="rg"><b>季末才做的事</b>3 / 6 / 9 / 12 月最后一个交易日，看三桶是否越界。其余时间不动。</div>
     </div>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap">
+    <div class="sec-head"><h2>今日复核</h2><p>数据 2026-12-11 · 每日盘后自动重算</p></div>
+    <div class="rv-head">今天有 1 笔动作，第一笔：买宽基 5 万。</div>
+    <div class="rv-grid">
+      <div class="rv-card">
+        <h3>状态</h3>
+        <div class="kv"><dt>当前阶段</dt><dd>建底仓</dd></div>
+        <div class="kv"><dt>今日目标</dt><dd>68.7 万</dd></div>
+        <div class="kv"><dt>已记录持仓</dt><dd>0.0 万</dd></div>
+        <div class="kv"><dt>持仓台账日期</dt><dd>未登记</dd></div>
+      </div>
+      <div class="rv-card">
+        <h3>今日动作</h3>
+        <ul class="rv-list"><li><span class="tag buy">买入</span> <b>宽基</b> <b>5.0 万</b><span class="mut">首期额度 5 万，已投 0 万；单笔上限 5 万，间隔 ≥5 个交易日</span></li></ul>
+      </div>
+      <div class="rv-card">
+        <h3>待确认档位</h3>
+        <ul class="rv-list"><li>微盘（真微盘通道）：已确认 <b>17/20</b> 个交易日，再满 <b>3</b> 日升档 → 目标 10.5 万（现在 6.8 万）</li><li>小盘增强：已确认 <b>5/20</b> 个交易日，再满 <b>15</b> 日升档 → 目标 10.0 万（现在 8.0 万）</li><li>成长卫星（创业板50 + 科创100）：已确认 <b>5/20</b> 个交易日，再满 <b>15</b> 日升档 → 目标 5.0 万（现在 4.0 万）</li><li>黄金：已确认 <b>1/20</b> 个交易日，再满 <b>19</b> 日升档 → 目标 5.2 万（现在 3.9 万）</li></ul>
+      </div>
+      <div class="rv-card">
+        <h3>相比上一交易日</h3>
+        <ul class="rv-list"><li class="mut">这是第一条记录，没有可比的上一交易日。</li></ul>
+      </div>
+    </div>
+    <p class="rv-foot">复核时点在日更最后一步（第 44 步，指数与估值全部入库之后）。除季末再平衡日外，平日只看这一屏；没有动作就关掉。</p>
   </div>
 </section>
 
@@ -411,7 +456,7 @@ footer p{margin:5px 0;max-width:74em}
       </div>
       <div class="mets"><div class="met"><i>微盘400 回撤</i><b>−20.9%</b><s>高点 2026-05-11（8,689）</s></div><div class="met"><i>两市 20 日均成交</i><b>1.63 万亿</b><s>散户活跃度，低于 1 万亿减配</s></div><div class="met"><i>确认天数</i><b>17/20</b><s>跌破当日不算数</s></div></div>
       
-      <div class="dec-line"><i>为什么是这个数</i><span>回撤 20% 达标，建主仓；这次按上一档 0.45 给（确认中 17/20 个交易日），确认后升档 → 目标 6.8 万。</span></div>
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤 20% 达标，建主仓；这次按上一档 0.45 给（确认中 17/20 个交易日），确认后升档 → 目标 10.5 万。</span></div>
       <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>320016</b><span class="nm">诺安多策略A（β400 0.81）</span><em>4.6 万 · 67%</em><s>管理 1.20% · 托管 0.20% · 申购 0.80%</s></li><li><b>165531</b><span class="nm">中信保诚多策略A（β400 0.56）</span><em>2.2 万 · 33%</em><s>管理 1.20% · 托管 0.20% · 申购 1.20%</s></li></ul></div>
       <div class="dec-line"><i>下一步</i><span>回撤再深到 -25% → 系数 0.85（目标 12.8 万）；两市 20 日均成交 <1 万亿 → 上限 0.30；两市 20 日均成交 <0.8 万亿 → 上限 0.15</span></div>
     </article>
@@ -425,7 +470,7 @@ footer p{margin:5px 0;max-width:74em}
       </div>
       <div class="mets"><div class="met"><i>中证2000 回撤</i><b>−30.8%</b><s>高点 2026-05-13</s></div><div class="met"><i>中证2000 PE</i><b>118.81</b><s>3 年 56% 分位（亏损面大，仅参考）</s></div><div class="met"><i>确认天数</i><b>5/20</b><s>跌破当日不算数</s></div></div>
       
-      <div class="dec-line"><i>为什么是这个数</i><span>回撤超三成；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 8.0 万。</span></div>
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤超三成；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 10.0 万。</span></div>
       <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>000006</b><span class="nm">西部利得量化成长A（β2000 0.48）</span><em>4.8 万 · 60%</em><s>管理 1.20% · 托管 0.10% · 申购 1.20%</s></li><li><b>001917</b><span class="nm">招商量化精选A（β2000 0.56）</span><em>3.2 万 · 40%</em><s>管理 1.20% · 托管 0.20% · 申购 1.20%</s></li></ul></div>
       <div class="dec-line"><i>下一步</i><span>已在最深一档，再跌也不加；PE 3 年 >85% → 上限系数 0.50</span></div>
     </article>
@@ -439,7 +484,7 @@ footer p{margin:5px 0;max-width:74em}
       </div>
       <div class="mets"><div class="met"><i>创业板50 回撤</i><b>−51.7%</b><s>高点 2026-06-25</s></div><div class="met"><i>创业板50 PE</i><b>20.92</b><s>3 年 2% 分位</s></div><div class="met"><i>科创100 PE</i><b>60.05</b><s>3 年 2% 分位</s></div></div>
       
-      <div class="dec-line"><i>为什么是这个数</i><span>回撤腰斩，极端低估区；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 4.0 万。</span></div>
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤腰斩，极端低估区；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 5.0 万。</span></div>
       <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>018482</b><span class="nm">鹏华创业板50ETF联接A（399673）</span><em>2.4 万 · 60%</em><s>管理 0.15% · 托管 0.05% · 申购 0.40%</s></li><li><b>020291</b><span class="nm">华夏科创100ETF联接A（000698）</span><em>1.6 万 · 40%</em><s>管理 0.15% · 托管 0.05% · 申购 0.50%</s></li></ul></div>
       <div class="dec-line"><i>下一步</i><span>已在最深一档，再跌也不加</span></div>
     </article>
@@ -453,7 +498,7 @@ footer p{margin:5px 0;max-width:74em}
       </div>
       <div class="mets"><div class="met"><i>伦敦金</i><b>3,733</b><s>2026-12-11</s></div><div class="met"><i>距高点</i><b>−31.1%</b><s>高点 2026-01-28（5,415）</s></div><div class="met"><i>确认天数</i><b>1/20</b><s>跌破当日不算数</s></div></div>
       
-      <div class="dec-line"><i>为什么是这个数</i><span>距高点跌三成；这次按上一档 0.55 给（确认中 1/20 个交易日），确认后升档 → 目标 3.9 万。</span></div>
+      <div class="dec-line"><i>为什么是这个数</i><span>距高点跌三成；这次按上一档 0.55 给（确认中 1/20 个交易日），确认后升档 → 目标 5.2 万。</span></div>
       <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>518880</b><span class="nm">华安黄金ETF（场内）</span><em>1.9 万 · 50%</em><s>管理 0.50% · 托管 0.10%</s></li><li><b>000216</b><span class="nm">华安黄金联接A（场外）</span><em>1.9 万 · 50%</em><s>管理 0.50% · 托管 0.10% · 申购 0.50%</s></li></ul></div>
       <div class="dec-line"><i>下一步</i><span>回撤再深到 -35% → 系数 0.85（目标 6.0 万）</span></div>
     </article>
@@ -719,7 +764,7 @@ footer p{margin:5px 0;max-width:74em}
 
 <footer>
   <div class="wrap">
-    <p><b>口径。</b>数据日 2026-12-11，生成于 2026-12-12 23:11。
+    <p><b>口径。</b>数据日 2026-12-11，生成于 2026-12-12 23:22。
       目标仓位 = 满仓额 × 信号系数；信号系数由各品种的规则现算（回撤档位、估值分位、利率档位）。
       持仓以 <code>config/portfolio/holdings.yaml</code> 为准，未记录视为 0。
       再平衡回测区间见上表注，股腿沪深300 全收益、债腿上证国债指数（全价，票息体现在价格里、无票息再投）。</p>

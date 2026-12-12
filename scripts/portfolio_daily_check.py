@@ -245,6 +245,8 @@ def apply_dd_stages(rule, ser):
         since = days_since_cross(path, thr)
         if since is not None and since < confirm:
             pending = {'thr': thr, 'days': since, 'need': confirm,
+                       'prev_weight': float(stages[hit + 1]['weight']) if hit + 1 < len(stages) else float(stages[hit]['weight']),
+                       'next_weight': float(stages[hit]['weight']),
                        'label': f'跌破 {thr:g}% 仅 {since} 个交易日，需满 {confirm} 日'}
             nxt = hit + 1 if hit + 1 < len(stages) else hit
             weight = float(stages[nxt]['weight'])
@@ -799,6 +801,117 @@ def build_plan_html(doc, cfg):
     return plan_page.render(doc, cfg)
 
 
+def load_prev_weights(end_date):
+    """取上一个交易日的权重快照，用于「今天变了什么」。"""
+    path = os.path.join(os.path.dirname(OUT_JSON), 'history.jsonl')
+    if not os.path.exists(path):
+        return None
+    best = None
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if not rec.get('asof') or rec['asof'] >= end_date:
+                continue
+            if best is None or rec['asof'] >= best['asof']:
+                best = rec
+    return best
+
+
+def build_review(doc, cfg, prev):
+    """每日复核：状态、相比上一交易日的变化、今日动作清单、待确认倒计时。"""
+    asof = doc['asof']
+    sleeves = {r['id']: r for r in doc['sleeves']}
+    cfg_sleeves = {s['id']: s for s in cfg['sleeves']}
+    by_name = {s['id']: s.get('name') or s['id'] for s in cfg['sleeves']}
+    tot_hold, tot_target = doc['tot_hold'], doc['tot_target']
+
+    phases = cfg.get('phases') or []
+    phase = None
+    for p in phases:
+        if p['from_wan'] <= tot_hold < p['to_wan']:
+            phase = p
+            break
+    if phase is None and phases:
+        phase = phases[-1]
+
+    # 1) 相比上一交易日变了什么
+    changed = []
+    if prev:
+        pw = prev.get('weights') or {}
+        for sid, r in sleeves.items():
+            old = pw.get(sid)
+            if old is None:
+                continue
+            if abs(r['weight'] - old) >= 0.05:
+                changed.append({'name': by_name[sid], 'old': old, 'new': r['weight'],
+                                'up': r['weight'] > old, 'why': r.get('why')})
+
+    # 2) 待确认档位倒计时
+    pending = []
+    for sid, r in sleeves.items():
+        p = (r.get('evidence') or {}).get('pending')
+        if p:
+            cap = float(cfg_sleeves.get(sid, {}).get('cap_wan') or 0)
+            nw = p.get('next_weight')
+            pending.append({'name': by_name[sid], 'days': p.get('days'),
+                            'need': p.get('need'),
+                            'left': max(0, (p.get('need') or 0) - (p.get('days') or 0)),
+                            'target': r['target_wan'],
+                            'target_after': round(cap * nw, 1) if nw is not None else None})
+
+    # 3) 今日动作
+    actions = []
+    if phase and phase['id'] == 'p1':
+        order = cfg['meta'].get('funding_order') or []
+        cap = float(cfg['meta'].get('initial_max_wan') or 20)
+        batch = float(cfg['buckets']['guard'].get('batch_split_wan') or 5)
+        room = max(0.0, cap - tot_hold)
+        for sid in order:
+            r = sleeves.get(sid)
+            if not r or room <= 0:
+                continue
+            need = float(cfg_sleeves.get(sid, {}).get('first_wan') or 0) - float(r.get('hold_wan') or 0)
+            if need < 0.5:
+                continue
+            amt = round(min(need, batch, room), 1)
+            actions.append({'kind': 'buy', 'name': by_name[sid], 'wan': amt,
+                            'note': f'首期额度 {cfg_sleeves.get(sid, {}).get("first_wan") or 0:g} 万，'
+                                    f'已投 {r.get("hold_wan") or 0:g} 万；'
+                                    f'单笔上限 {batch:g} 万，间隔 ≥'
+                                    f'{cfg["buckets"]["guard"].get("gap_days") or 5} 个交易日'})
+            room = round(room - amt, 1)
+            break          # 建仓期一次只买一笔，买完等下一个交易日再看
+    else:
+        for sid, r in sleeves.items():
+            d = r.get('delta_wan') or 0
+            if d >= 0.5:
+                actions.append({'kind': 'buy', 'name': by_name[sid],
+                                'wan': round(min(d, 5.0), 1),
+                                'note': r.get('why') or ''})
+            elif d <= -0.5:
+                actions.append({'kind': 'sell', 'name': by_name[sid], 'wan': round(-d, 1),
+                                'note': '减仓一次到位，不分批'})
+
+    # 4) 一句话结论
+    if actions:
+        head = f"今天有 {len(actions)} 笔动作，第一笔：{actions[0]['kind'] == 'buy' and '买' or '卖'}" \
+               f"{actions[0]['name']} {actions[0]['wan']:g} 万。"
+    elif pending and min(p['left'] for p in pending) == 0:
+        head = '有档位确认到期，但今日无需动手。'
+    else:
+        head = '今天不动手，等价格走到下一档。'
+
+    return {'asof': asof, 'prev_asof': (prev or {}).get('asof'), 'phase': phase,
+            'tot_hold': tot_hold, 'tot_target': tot_target,
+            'changed': changed, 'pending': pending, 'actions': actions, 'headline': head}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', default=None, help='评估日（YYYY-MM-DD），默认取库内最新交易日')
@@ -834,14 +947,33 @@ def main():
            'tot_target': round(sum(r['target_wan'] for r in results), 1),
            'tot_hold': round(sum(r['hold_wan'] for r in results), 1)}
 
+    prev = load_prev_weights(end_date)
+    doc['review'] = build_review(doc, cfg, prev)
+
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     with open(OUT_JSON, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(os.path.dirname(OUT_JSON), 'history.jsonl'), 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'asof': end_date, 'tot_target': doc['tot_target'],
+    hist_path = os.path.join(os.path.dirname(OUT_JSON), 'history.jsonl')
+    rows = []
+    if os.path.exists(hist_path):
+        with open(hist_path, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get('asof') == end_date:      # 同一天重跑：覆盖，不重复追加
+                    continue
+                rows.append(line)
+    rows.append(json.dumps({'asof': end_date, 'tot_target': doc['tot_target'],
                             'tot_hold': doc['tot_hold'],
                             'weights': {r['id']: r['weight'] for r in results}},
-                           ensure_ascii=False) + '\n')
+                           ensure_ascii=False))
+    with open(hist_path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(rows) + '\n')
 
     if not args.no_html:
         os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
@@ -856,6 +988,12 @@ def main():
     for r in results:
         flag = '加' if r['delta_wan'] >= 0.5 else ('减' if r['delta_wan'] <= -0.5 else '持')
         print(f"  {flag}  {r['name']:<14} 目标 {r['target_wan']:5.1f} 万  系数 {r['weight']*100:5.0f}%  {r['why']}")
+    rv = doc['review']
+    print(f"[复核] 阶段 {rv['phase']['name'] if rv['phase'] else '—'} · 已投 {rv['tot_hold']:.1f} 万 · "
+          f"较 {rv['prev_asof'] or '无'} 变化 {len(rv['changed'])} 项 · 待确认 {len(rv['pending'])} 档")
+    print(f"[建议] {rv['headline']}")
+    for a in rv['actions']:
+        print(f"  {a['kind'] == 'buy' and '买入' or '卖出'}  {a['name']} {a['wan']:g} 万  {a['note']}")
 
 
 if __name__ == '__main__':

@@ -100,7 +100,8 @@ def build_ctx(doc, cfg):
             'next_row': next_row, 'bt': bt, 'guard': guard, 'risk': risk,
             'asof': doc['asof'], 'built': doc['built_at'],
             'tot_target': doc['tot_target'], 'holdings_asof': doc.get('holdings_asof'),
-            'version': cfg['meta'].get('version')}
+            'version': cfg['meta'].get('version'),
+            'review': doc.get('review') or {}}
 
 
 # ---------------------------------------------------------------- 片段
@@ -222,6 +223,22 @@ code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
 .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .mini{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
   font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* 今日复核 */
+.rv-head{margin:14px 0 18px;padding:16px 18px;border-radius:12px;
+  background:var(--card);border-left:3px solid var(--accent);font-size:16.5px;font-weight:600}
+.rv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rv-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.rv-card h3{font-size:14px;margin:0 0 10px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.rv-list{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.75}
+.rv-list li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.rv-list li:last-child{border-bottom:0}
+.rv-list .mut{font-size:12.5px;margin-left:6px}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11.5px;font-weight:600;
+  vertical-align:1px}
+.tag.buy{background:rgba(16,185,129,.14);color:#0f8a63}
+.tag.sell{background:rgba(239,68,68,.14);color:#b33636}
+.rv-foot{margin-top:14px;font-size:12.5px;color:var(--mute)}
 
 /* 区块 */
 section{padding:52px 0 0}
@@ -718,8 +735,11 @@ def _why_line(x, s, ev, rule, weight, target):
     base = x['why'] or ev.get('stage') or ''
     if ev.get('pending'):
         p = ev['pending']
+        nw = p.get('next_weight')
+        after = s['cap_wan'] * nw if nw is not None else target
         tail = (f'这次按上一档 {weight:.2f} 给'
-                f'（确认中 {p.get("days")}/{p.get("need")} 个交易日），确认后升档 → 目标 {_f(target)} 万')
+                f'（确认中 {p.get("days")}/{p.get("need")} 个交易日），'
+                f'确认后升档 → 目标 {_f(after)} 万')
     else:
         tail = f'系数 {weight:.2f} → 目标 {_f(target)} 万'
     return f'{base}；{tail}。'
@@ -750,6 +770,78 @@ def _next_line(x, s, ev, rule):
     if rule.get('kind') == 'valuation':
         return 'PE 分位下行到下一档时自动加配'
     return ''
+
+
+def review(c):
+    """今日复核：状态 / 相比上一交易日的变化 / 动作清单 / 待确认倒计时。"""
+    rv = c.get('review') or {}
+    if not rv:
+        return ''
+    ph = (rv.get('phase') or {}).get('name') or '—'
+    hold, tgt = rv.get('tot_hold') or 0, rv.get('tot_target') or 0
+
+    chg = rv.get('changed') or []
+    if chg:
+        chg_html = ''.join(
+            f'<li><b>{x["name"]}</b> 系数 {x["old"]:.2f} → {x["new"]:.2f}'
+            f'（{"上调" if x["up"] else "下调"}）'
+            f'<span class="mut">{x.get("why") or ""}</span></li>' for x in chg)
+    elif rv.get('prev_asof'):
+        chg_html = f'<li class="mut">与 {rv["prev_asof"]} 相比，九个品种的档位都没有变化。</li>'
+    else:
+        chg_html = '<li class="mut">这是第一条记录，没有可比的上一交易日。</li>'
+
+    pend = rv.get('pending') or []
+    if pend:
+        def _pend(p):
+            after = p.get('target_after')
+            tail = (f' → 目标 {_f(after)} 万（现在 {_f(p["target"])} 万）'
+                    if after is not None else f' → 目标 {_f(p["target"])} 万')
+            return (f'<li>{p["name"]}：已确认 <b>{p["days"]}/{p["need"]}</b> 个交易日，'
+                    f'再满 <b>{p["left"]}</b> 日升档{tail}</li>')
+        pend_html = ''.join(_pend(p) for p in sorted(pend, key=lambda x: x['left']))
+    else:
+        pend_html = '<li class="mut">没有处于确认期的档位。</li>'
+
+    acts = rv.get('actions') or []
+    if acts:
+        act_html = ''.join(
+            f'<li><span class="tag {"buy" if a["kind"] == "buy" else "sell"}">'
+            f'{"买入" if a["kind"] == "buy" else "卖出"}</span> '
+            f'<b>{a["name"]}</b> <b>{_f(a["wan"])} 万</b>'
+            f'<span class="mut">{a.get("note") or ""}</span></li>' for a in acts)
+    else:
+        act_html = '<li class="mut">今天不动手。没有品种跌破新档位，持仓也不需要调整。</li>'
+
+    return f"""
+<section id="review">
+  <div class="wrap">
+    <div class="sec-head"><h2>今日复核</h2><p>数据 {rv.get('asof')} · 每日盘后自动重算</p></div>
+    <div class="rv-head">{rv.get('headline') or ''}</div>
+    <div class="rv-grid">
+      <div class="rv-card">
+        <h3>状态</h3>
+        <div class="kv"><dt>当前阶段</dt><dd>{ph}</dd></div>
+        <div class="kv"><dt>今日目标</dt><dd>{_f(tgt)} 万</dd></div>
+        <div class="kv"><dt>已记录持仓</dt><dd>{_f(hold)} 万</dd></div>
+        <div class="kv"><dt>持仓台账日期</dt><dd>{c.get('holdings_asof') or '未登记'}</dd></div>
+      </div>
+      <div class="rv-card">
+        <h3>今日动作</h3>
+        <ul class="rv-list">{act_html}</ul>
+      </div>
+      <div class="rv-card">
+        <h3>待确认档位</h3>
+        <ul class="rv-list">{pend_html}</ul>
+      </div>
+      <div class="rv-card">
+        <h3>相比上一交易日</h3>
+        <ul class="rv-list">{chg_html}</ul>
+      </div>
+    </div>
+    <p class="rv-foot">复核时点在日更最后一步（第 44 步，指数与估值全部入库之后）。除季末再平衡日外，平日只看这一屏；没有动作就关掉。</p>
+  </div>
+</section>"""
 
 
 def actions(c):
@@ -1006,7 +1098,7 @@ def footer(c):
 
 def render(doc, cfg):
     c = build_ctx(doc, cfg)
-    nav = [('now', '现在'), ('phases', '路线'), ('actions', '清单'),
+    nav = [('review', '复核'), ('phases', '路线'), ('actions', '清单'),
            ('buckets', '三桶再平衡'), ('sleeves', '品种'), ('rules', '手册')]
     nav_html = ''.join(f'<a href="#{i}">{t}</a>' for i, t in nav)
     return f"""<!DOCTYPE html>
@@ -1021,6 +1113,7 @@ def render(doc, cfg):
   <nav class="nav">{nav_html}</nav>
 </div></div>
 {hero(c)}
+{review(c)}
 {phases(c)}
 {actions(c)}
 {buckets(c)}

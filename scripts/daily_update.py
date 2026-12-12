@@ -505,14 +505,20 @@ TASKS.append(("42c.个股资金流", [PYTHON_EXE, "scripts/fetch_stock_fund_flow
 # 产出 market_bottom_daily，供大盘扫描页顶部区块读取。
 TASKS.append(("43.市场底部判断", [PYTHON_EXE, "scripts/compute_market_bottom.py"]))
 
-# 步骤 44：100 万配置计划盘后对照（2026-12-11）
+# 步骤 44：投资规划每日复核与操作建议（2026-12-11 接入，2026-12-12 加复核块）
 # 读 config/portfolio/100w_2026q4.yaml 的价格档位规则，算每个品种「今日应到多少万」，
-# 与 config/portfolio/holdings.yaml 里的实际持有对比，输出加/减/持 + 差额。
-# 产出 data/portfolio/latest.json（+ history.jsonl 追加）与 web/portfolio/index.html。
+# 与 config/portfolio/holdings.yaml 的实际持有对比，输出加/减/持 + 差额。
+# 产出三页 + 两份数据：
+#   web/portfolio/index.html   盘后对照表（品种 × 目标 × 持仓 × 差额）
+#   web/portfolio/advice.html  逐品种档位图与待确认提示
+#   web/portfolio/plan.html    执行页（今日复核 / 四阶段 / 九张决策卡 / 三桶 / 手册）
+#   data/portfolio/latest.json + history.jsonl（同日重跑覆盖，不重复追加）
 # 规则只含价格、估值分位、利率，不含日历；差额 < 0.5 万不触发动作。
 # 美国 10Y 走 akshare bond_zh_us_rate（T+1），取不到时用 data/portfolio/us10y_cache.json 兜底，
 # 所以日更排在 2 步之后即可，不依赖外部交易时段。
-TASKS.append(("44.配置计划对照", [PYTHON_EXE, "scripts/portfolio_daily_check.py"],
+# 日志会打印 [复核]（阶段/已投/变化/待确认）与 [建议]（今日动作清单）两行，
+# 以及每笔动作的「买入 名称 金额」。日更失败时先看这两行。
+TASKS.append(("44.规划复核与建议", [PYTHON_EXE, "scripts/portfolio_daily_check.py"],
               {"timeout": 600}))
 
 # TRADE_GUARD：非交易日早退。

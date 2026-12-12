@@ -959,6 +959,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-12</div>
+        <div class="pg-title">规划每日复核：第 44 步给出「今天做什么」</div>
+        <div class="pg-item warn"><b>缺口</b>　第 44 步 12-11 就接进了日更，但只输出「目标 vs 持仓」对照表。用户要的是复核：今天该不该动手、动手买什么、还有几档在等确认。</div>
+        <div class="pg-item done"><b>复核块</b>　<code>build_review()</code> 生成四块：状态（阶段 / 今日目标 / 已投 / 台账日期）、今日动作（买入或卖出、金额、单笔上限与间隔）、待确认档位（已确认 N/20 日、再满几日升档、升档后目标）、相比上一交易日的变化（系数 0.45→0.70 与原因）。</div>
+        <div class="pg-item done"><b>落点</b>　<code>plan.html</code> 顶部新增「今日复核」，导航第一项改为「复核」；日更日志打印 <code>[复核]</code> 与 <code>[建议]</code> 两行，再逐笔打印动作，失败时先看这两行。</div>
+        <div class="pg-item done"><b>今日结论</b>　1 笔动作：买宽基 5.0 万。4 档在确认期：微盘 17/20（3 个交易日后升至 10.5 万）、中证2000 增强 5/20（升至 10.0 万）、成长卫星 5/20（升至 5.0 万）、黄金 1/20（升至 5.2 万）。</div>
+        <div class="pg-item done"><b>顺带修</b>　建仓期一次只买一笔（原先一次列出七笔，违反「间隔 ≥5 个交易日」）；<code>history.jsonl</code> 同日重跑改为覆盖，不再追加重复行。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">318. 复核页要能回答「今天动不动手」，不是「今天目标多少」</div><div class="ld">目标金额是状态，动作清单才是决策。动作清单为空时也必须显式写「今天不动手」，否则用户分不清「没有动作」与「页面没更新」——这两种情况的处置完全不同。</div></div>
+      <div class="lesson-card"><div class="ln">319. 同日重跑写历史，要按日期覆盖，不能追加</div><div class="ld">调页面时一天跑了三次，<code>history.jsonl</code> 就有三行同样的 2026-12-11。「相比上一交易日」于是永远读到当天，变化列表恒为空。<b>快照表的键是日期</b>，重跑只能覆盖。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-12</div>
         <div class="pg-title">「现在该做什么」改成九张决策卡</div>
         <div class="pg-item done"><b>问题</b>　原表格一行一个品种，只给「代码 53%」和一句「极端高位，等回落」。既看不到基金名称与金额，也看不到这个结论背后的 PE/PB/股息率。</div>
         <div class="pg-item done"><b>条目</b>　表格改成 <code>.dec</code> 卡片，每张回答四件事：给多少（今日目标 / 满仓 / 系数 / 已投 / 首期）、凭什么（指标条 + 逐腿估值表 + 一句话结论）、买哪只（名称 + 代码 + 金额 + 占比 + 管理费/托管费/申购费）、下一步（再跌多少或估值回到哪一档，系数变成多少）。</div>
