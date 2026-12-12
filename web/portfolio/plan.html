@@ -1,158 +1,639 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>投资规划 · 100 万池</title>
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<title>100 万投资规划 · 2026-12-11</title>
 <style>
-  :root{color-scheme:dark}
-  *{box-sizing:border-box}
-  body{margin:0;background:#0d1117;color:#e6edf3;
-       font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
-  h1{font-size:24px;margin:0 0 6px}
-  h2{font-size:15.5px;margin:30px 0 10px;padding-left:9px;border-left:3px solid #3b82f6;font-weight:600}
-  .sub{color:#8b949e;font-size:12.5px;line-height:1.9}
-  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
-  .hc{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:12px 14px}
-  .hc span{display:block;color:#8b949e;font-size:11.5px;margin-bottom:4px}
-  .hc b{font-size:20px;letter-spacing:.3px}
-  table{width:100%;border-collapse:collapse;background:#161b22;border:1px solid #262c36;
-        border-radius:10px;overflow:hidden;font-size:13px}
-  th{background:#1c2430;text-align:left;padding:9px 10px;font-weight:600;color:#c9d1d9;
-     font-size:12.5px;border-bottom:1px solid #262c36;white-space:nowrap}
-  td{padding:10px;border-bottom:1px solid #21262d;vertical-align:top}
-  tr:last-child td{border-bottom:none}
-  .nm{width:150px;font-weight:600}
-  .sig{width:210px;font-size:12.5px}
-  .stg{width:230px;font-size:12px;color:#c9d1d9}
-  .now{width:92px;text-align:right}
-  .mut{color:#8b949e;font-size:11.5px}
-  .num{text-align:right;font-variant-numeric:tabular-nums}
-  .b{font-weight:700;color:#10b981}
-  .cut{color:#ef4444}
-  .box{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:14px 16px;margin-top:10px}
-  .box ul{margin:6px 0 0;padding-left:18px}
-  .box li{margin:4px 0;color:#c9d1d9;font-size:13px}
-  .warn{border-left:3px solid #d4a017}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:900px){.two{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}}
+:root{
+  --bg:#f7f4ee; --card:#fffefb; --ink:#1b1916; --ink2:#4a443c; --mute:#8a8175;
+  --line:#e4dccd; --line2:#efe8db;
+  --teal:#0f6656; --teal-bg:#e6f2ee; --amber:#a35f14; --amber-bg:#fbf0e0;
+  --red:#9e2b25; --red-bg:#fbeae8; --blue:#2f4d86; --blue-bg:#e9eef7;
+  --shadow:0 1px 2px rgba(27,25,22,.04),0 8px 24px rgba(27,25,22,.06);
+  --r:14px; --maxw:1120px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14120f;--card:#1c1916;--ink:#f2eee6;--ink2:#cfc7b9;--mute:#9a9184;
+        --line:#332e26;--line2:#272320;--teal:#63c3ae;--teal-bg:#16302b;--amber:#e0a05a;
+        --amber-bg:#33260f;--red:#e7827c;--red-bg:#331a18;--blue:#96b2e6;--blue-bg:#1a2438;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+a{color:var(--teal);text-decoration:none}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:var(--line2);padding:1px 5px;border-radius:5px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:var(--maxw);margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.brand span{font-size:12px;color:var(--mute);white-space:nowrap}
+.nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav a{font-size:12.5px;color:var(--ink2);padding:5px 9px;border-radius:8px}
+.nav a:hover{background:var(--line2);color:var(--ink)}
+.nav a.on{background:var(--teal-bg);color:var(--teal);font-weight:600}
+
+/* 首屏 */
+.hero{padding:44px 0 8px}
+.eyebrow{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;align-items:start}
+.hero h1{font-size:34px;line-height:1.22;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero .sub{margin-top:14px;font-size:15.5px;color:var(--ink2);max-width:34em}
+.hero-acts{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;
+  padding:9px 15px;border-radius:10px;border:1px solid var(--line);color:var(--ink);
+  background:var(--card);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:20px}
+.panel h3{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.dial-row{display:flex;align-items:center;gap:18px;margin-top:12px}
+.dial{--p:0;width:92px;height:92px;border-radius:50%;flex:none;position:relative;
+  background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line2) 0)}
+.dial::after{content:"";position:absolute;inset:9px;background:var(--card);border-radius:50%}
+.dial b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;z-index:1}
+.dial small{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--mute);z-index:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin-top:4px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mini{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* 区块 */
+section{padding:52px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-head h2{font-size:23px}
+.sec-head p{font-size:13.5px;color:var(--mute)}
+.lede{font-size:14.5px;color:var(--ink2);max-width:62em;margin:6px 0 22px}
+
+/* 阶段路线 */
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+  justify-content:space-between}
+.stage::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--line)}
+.stage.now::before{background:var(--teal)}
+.stage.done::before{background:var(--blue)}
+.stage-top{display:flex;align-items:center;gap:8px}
+.stage-no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+  font-weight:700;background:var(--line2);color:var(--ink2);flex:none}
+.stage.now .stage-no{background:var(--teal);color:#fff}
+.stage.done .stage-no{background:var(--blue);color:#fff}
+.stage h3{font-size:15.5px}
+.stage .wan{font-size:12.5px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+.stage dl{margin:0;display:grid;gap:8px}
+.stage dt{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.stage dd{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.stage .badge{align-self:flex-start}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+  padding:3px 9px;border-radius:999px;letter-spacing:.01em}
+.badge.now{background:var(--teal-bg);color:var(--teal)}
+.badge.done{background:var(--blue-bg);color:var(--blue)}
+.badge.mute{background:var(--line2);color:var(--mute)}
+.badge.warn{background:var(--amber-bg);color:var(--amber)}
+.badge.risk{background:var(--red-bg);color:var(--red)}
+
+/* 动作表 */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);
+  box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:600;
+  background:var(--line2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.next td{background:var(--teal-bg)}
+tr.next td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;
+  white-space:nowrap}
+td.why{font-size:12.5px;color:var(--mute)}
+.pill.buy{background:var(--teal-bg);color:var(--teal)}
+.pill.wait{background:var(--line2);color:var(--mute)}
+.pill.hold{background:var(--blue-bg);color:var(--blue)}
+.inst-hint{font-size:11.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* 三桶 */
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  box-shadow:var(--shadow)}
+.bk h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.a{background:var(--teal)} .dot.d{background:var(--blue)} .dot.c{background:var(--amber)}
+.bk .big{font-size:27px;font-weight:650;font-variant-numeric:tabular-nums;margin:10px 0 2px}
+.bk .big small{font-size:13px;color:var(--mute);font-weight:500;margin-left:4px}
+.bk .rng{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{position:relative;height:var(--h,10px);background:var(--line2);border-radius:999px;overflow:hidden}
+.bar span{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--mute);border-radius:999px}
+.bar.target span{background:var(--line);border:1px dashed var(--mute);width:var(--p)}
+.bar-wrap{position:relative;margin-top:12px}
+.bar-wrap .bar span{background:var(--teal)}
+.bk.d .bar-wrap .bar span{background:var(--blue)} .bk.c .bar-wrap .bar span{background:var(--amber)}
+.tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;
+  border-radius:2px;transform:translateX(-1px)}
+.bk-tag{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--mute);
+  background:var(--line2);padding:2px 8px;border-radius:999px}
+
+.stage-prog{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;
+  display:flex;justify-content:space-between;margin-top:2px}
+.stage-prog .bar{flex:1;margin:0 0 0 8px;align-self:center}
+
+.readguide{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.rg{border-top:2px solid var(--line);padding-top:12px;font-size:13px;color:var(--ink2)}
+.rg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--mute);margin-bottom:4px;font-weight:600}
+
+.rule3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.rc .step{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.rc h4{font-size:15px;margin:6px 0 6px}
+.rc p{font-size:13.5px;color:var(--ink2)}
+
+.callout{border-left:3px solid var(--amber);background:var(--amber-bg);border-radius:0 10px 10px 0;
+  padding:14px 16px;font-size:13.5px;color:var(--ink2);margin:16px 0}
+.callout b{color:var(--ink)}
+.callout.risk{border-color:var(--red);background:var(--red-bg)}
+
+/* 品种 */
+.sleeves{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+details.sv{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden}
+details.sv>summary{cursor:pointer;padding:15px 18px;display:flex;align-items:center;gap:12px;
+  list-style:none;font-size:14px}
+details.sv>summary::-webkit-details-marker{display:none}
+details.sv>summary::after{content:"＋";margin-left:auto;color:var(--mute);font-size:13px}
+details.sv[open]>summary::after{content:"－"}
+.sv .nm{font-weight:600}
+.sv .sv-wan{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sv-body{padding:0 18px 16px;font-size:13px;color:var(--ink2);display:grid;gap:8px}
+.sv-body .lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.inst{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed var(--line2)}
+.inst-meta{font-size:12px;color:var(--mute)}
+
+/* 规则手册 */
+.manual{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.manual .card.wide{grid-column:1/-1}
+.manual .card ul.cols2{columns:2;column-gap:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin-bottom:10px}
+.card ol,.card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2)}
+.card li{margin:5px 0}
+.card li b{color:var(--ink)}
+
+footer{margin-top:56px;padding:26px 0 46px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+footer p{margin:5px 0;max-width:74em}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:24px}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .buckets,.rule3,.manual{grid-template-columns:1fr}
+  .manual .card ul.cols2{columns:1}
+  .sleeves{grid-template-columns:1fr}
+  .hero h1{font-size:27px}
+  .nav{display:none}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .hero{padding:28px 0 4px}
+  .hero h1{font-size:24px}
+  .hero .sub{font-size:14.5px}
+  .stages{grid-template-columns:1fr}
+  .readguide{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;gap:2px}
+  .sec-head h2{font-size:20px}
+  th,td{padding:9px 11px}
+  table{font-size:13px}
+  .panel{padding:16px}
+
+  /* 表格改卡片：手机上一列读，不横向滚动 */
+  .tblwrap.acts-wrap{border:0;box-shadow:none;background:transparent;overflow:visible}
+  table.acts{display:block}
+  table.acts thead{display:none}
+  table.acts tbody{display:block}
+  table.acts tr{display:block;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;padding:6px 0}
+  table.acts tr.next{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+  table.acts td{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+    border:0;padding:6px 14px;text-align:right}
+  table.acts td::before{content:attr(data-label);color:var(--mute);font-size:12px;
+    flex:none;text-align:left}
+  table.acts td[data-label="品种"],table.acts td[data-label="依据"]{text-align:left}
+  table.acts td[data-label="品种"]::before,table.acts td[data-label="依据"]::before{display:none}
+  table.acts td[data-label="品种"]{display:block;font-size:15px;padding-top:10px}
+  table.acts td[data-label="依据"]{display:block;color:var(--mute);font-size:12.5px;
+    padding-bottom:10px;border-top:1px dashed var(--line2);margin-top:4px}
+  table.acts td[data-label="顺序"]{display:none}
+}
+@media print{
+  .top,.hero-acts,button{display:none}
+  body{background:#fff}
+  section{padding-top:26px;break-inside:avoid}
+  details.sv{break-inside:avoid}
+}
 </style></head>
-<body><div class="wrap">
-  <h1>投资规划 · 100 万池</h1>
-  <div class="sub">数据日 2026-12-11　生成于 2026-12-12 21:05　规则版本 2026-12-12　
-    <a href="advice.html" style="color:#3b82f6;text-decoration:none">每日评估建议 →</a>　
-    <a href="index.html" style="color:#3b82f6;text-decoration:none">盘后对照 →</a></div>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><b>100 万投资规划</b><span>数据 2026-12-11</span></div>
+  <nav class="nav"><a href="#now">现在</a><a href="#phases">路线</a><a href="#actions">清单</a><a href="#buckets">三桶再平衡</a><a href="#sleeves">品种</a><a href="#rules">手册</a></nav>
+</div></div>
 
-  <div class="hero">
-    <div class="hc"><span>池子总额</span><b>100 万</b></div>
-    <div class="hc"><span>首期风险资产上限</span><b>20 万</b></div>
-    <div class="hc"><span>当前信号应有仓位</span><b>63.8 万</b></div>
-    <div class="hc"><span>同涨同跌下的下界损失</span><b class="cut">39.76 万</b></div>
-  </div>
-
-  <h2>一、品种、信号、档位、标的</h2>
-  <table>
-    <thead><tr><th>品种</th><th>触发信号</th><th>档位（阈值→仓位系数）</th><th>标的与费率</th><th style="text-align:right">当前</th></tr></thead>
-    <tbody><tr>
-  <td class="nm">现金与货币基金<br><span class="mut">弹药与缓冲<br>满仓 15 万</span></td>
-  <td class="sig">固定，不择时</td>
-  <td class="stg">满仓</td>
-  <td class="inst"><b>511990</b> 华宝添益（场内货基）　50%<br><span class='mut'><b>0.44%</b>/年（管理 0.35% + 托管 0.09%）<br><span class='mut'>场内　规模 958.0 亿</span></span><br><span class='mut'>场内 T+0</span><br><b>000198</b> 天弘余额宝（场外）　50%<br><span class='mut'><b>0.37%</b>/年（管理 0.30% + 托管 0.07%）<br><span class='mut'>免申购费　规模 6451.4 亿</span></span><br><span class='mut'>销售服务费 0.25%</span></td>
-  <td class="now"><b style='color:#10b981'>100%</b><br><span class='mut'>15.0 万</span></td></tr><tr>
-  <td class="nm">短债<br><span class="mut">低波动打底<br>满仓 10 万</span></td>
-  <td class="sig">固定，不择时</td>
-  <td class="stg">满仓</td>
-  <td class="inst"><b>002301</b> 兴业短债A　100%<br><span class='mut'><b>0.30%</b>/年（管理 0.25% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 8.6 亿</span></span></td>
-  <td class="now"><b style='color:#10b981'>100%</b><br><span class='mut'>10.0 万</span></td></tr><tr>
-  <td class="nm">微盘（真微盘通道）<br><span class="mut">散户对手盘溢价<br>满仓 15 万</span></td>
-  <td class="sig">微盘400 近 250 日回撤 + 成交额约束<br><span class='mut'>破线需满 20 个交易日</span></td>
-  <td class="stg">-30%→100%　-25%→85%　-20%→70%　-12%→45%　0%→20%</td>
-  <td class="inst"><b>320016</b> 诺安多策略A（β400 0.81）　67%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 0.80%　规模 21.5 亿</span></span><br><b>165531</b> 中信保诚多策略A（β400 0.56）　33%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 1.20%　规模 7.6 亿</span></span></td>
-  <td class="now"><b style='color:#d4a017'>45%</b><br><span class='mut'>6.8 万</span></td></tr><tr>
-  <td class="nm">小盘增强<br><span class="mut">中证2000 增强与选股 α<br>满仓 10 万</span></td>
-  <td class="sig">932000 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
-  <td class="stg">-30%→100%　-25%→80%　-15%→60%　-8%→40%　0%→25%</td>
-  <td class="inst"><b>000006</b> 西部利得量化成长A（β2000 0.48）　60%<br><span class='mut'><b>1.30%</b>/年（管理 1.20% + 托管 0.10%）<br><span class='mut'>申购 1.20%　规模 15.3 亿</span></span><br><b>001917</b> 招商量化精选A（β2000 0.56）　40%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 1.20%　规模 29.5 亿</span></span></td>
-  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>8.0 万</span></td></tr><tr>
-  <td class="nm">成长卫星（创业板50 + 科创100）<br><span class="mut">高弹性，只在极端低估时买<br>满仓 5 万</span></td>
-  <td class="sig">399673 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
-  <td class="stg">-50%→100%　-40%→80%　-30%→60%　-20%→35%　0%→10%</td>
-  <td class="inst"><b>018482</b> 鹏华创业板50ETF联接A（399673）　60%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.40%　规模 1.9 亿</span></span><br><b>020291</b> 华夏科创100ETF联接A（000698）　40%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.50%　规模 4.3 亿</span></span></td>
-  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>4.0 万</span></td></tr><tr>
-  <td class="nm">红利与自由现金流<br><span class="mut">现金流<br>满仓 13 万</span></td>
-  <td class="sig">000922 PE-TTM 近 750 日分位</td>
-  <td class="stg">分位≤30%→100%　分位≤50%→80%　分位≤70%→60%　分位≤90%→35%　分位≤101%→20%</td>
-  <td class="inst"><b>009051</b> 易方达中证红利ETF联接A（000922）　53%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.50%　规模 55.4 亿</span></span><br><b>023917</b> 华夏国证自由现金流联接A（980092）　47%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 25.2 亿</span></span></td>
-  <td class="now"><b style='color:#d4a017'>20%</b><br><span class='mut'>2.6 万</span></td></tr><tr>
-  <td class="nm">宽基<br><span class="mut">市场 β<br>满仓 15 万</span></td>
-  <td class="sig">000510 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
-  <td class="stg">-25%→100%　-20%→80%　-12%→60%　-6%→40%　0%→30%</td>
-  <td class="inst"><b>022430</b> 华夏中证A500ETF联接A（000510）　53%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 31.4 亿</span></span><br><b>110020</b> 易方达沪深300ETF联接A（000300）　47%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 1.00%　规模 158.2 亿</span></span></td>
-  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>12.0 万</span></td></tr><tr>
-  <td class="nm">黄金<br><span class="mut">抗通胀与避险，左侧<br>满仓 7 万</span></td>
-  <td class="sig">伦敦金 近 1250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
-  <td class="stg">-35%→85%　-30%→75%　-25%→55%　-15%→35%　0%→15%</td>
-  <td class="inst"><b>518880</b> 华安黄金ETF（场内）　50%<br><span class='mut'><b>0.60%</b>/年（管理 0.50% + 托管 0.10%）<br><span class='mut'>场内　规模 1026.2 亿</span></span><br><span class='mut'>佣金约 0.01%，免印花税</span><br><b>000216</b> 华安黄金联接A（场外）　50%<br><span class='mut'><b>0.60%</b>/年（管理 0.50% + 托管 0.10%）<br><span class='mut'>申购 0.50%　规模 104.2 亿</span></span></td>
-  <td class="now"><b style='color:#10b981'>55%</b><br><span class='mut'>3.9 万</span></td></tr><tr>
-  <td class="nm">海外债<br><span class="mut">利率下行期权<br>满仓 10 万</span></td>
-  <td class="sig">美国 10Y 收益率档位</td>
-  <td class="stg">5.30%→100%　5.10%→70%　4.90%→30%　0.00%→15%</td>
-  <td class="inst"><b>511260</b> 十年国债ETF（人民币替代）　50%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>场内　规模 246.0 亿</span></span><br><span class='mut'>场内，不承担汇率</span><br><b>007360</b> 易方达中短期美元债A（QDII）　50%<br><span class='mut'><b>0.65%</b>/年（管理 0.50% + 托管 0.15%）<br><span class='mut'>申购 0.50%　规模 20.4 亿</span></span><br><span class='mut'>有汇率与信用下沉风险</span></td>
-  <td class="now"><b style='color:#d4a017'>15%</b><br><span class='mut'>1.5 万</span></td></tr></tbody>
-  </table>
-  <div class="sub" style="margin-top:8px">费率＝管理费＋托管费，按年计提，已含在净值里；申购费为一次性成本，多数第三方平台打 1 折。
-    规模为 2026-09-30 披露值，抓取日 2026-12-12。</div>
-
-  <h2>二、首期怎么投（上限 20 万）</h2>
-  <div class="two">
-    <table>
-      <thead><tr><th>品种</th><th style="text-align:right">目标额</th><th style="text-align:right">首期投入</th><th style="text-align:right">剩余额度</th></tr></thead>
-      <tbody><tr><td>宽基</td><td class='num'>12.0</td><td class='num b'>5.0</td><td class='num mut'>15.0</td></tr><tr><td>微盘（真微盘通道）</td><td class='num'>6.8</td><td class='num b'>3.0</td><td class='num mut'>12.0</td></tr><tr><td>小盘增强</td><td class='num'>8.0</td><td class='num b'>4.0</td><td class='num mut'>8.0</td></tr><tr><td>成长卫星（创业板50 + 科创100）</td><td class='num'>4.0</td><td class='num b'>3.0</td><td class='num mut'>5.0</td></tr><tr><td>黄金</td><td class='num'>3.9</td><td class='num b'>2.0</td><td class='num mut'>3.0</td></tr><tr><td>红利与自由现金流</td><td class='num'>2.6</td><td class='num b'>1.5</td><td class='num mut'>1.5</td></tr><tr><td>海外债</td><td class='num'>1.5</td><td class='num b'>1.5</td><td class='num mut'>0.0</td></tr></tbody>
-    </table>
-    <div class="box">
-      <b>为什么是这个顺序</b>
-      <ul>
-        <li><b>宽基与微盘先买</b>：中证A500 回撤 −24.6%，破 −20% 已满 20 个交易日，信号最确定；微盘先给 3 万试探，它跌得深但确认不足，满 20 日再加。</li>
-        <li><b>小盘增强第三</b>：中证2000 回撤 −30.8%，虽然破线的日子还短，但深度够，先建一半。</li>
-        <li><b>成长卫星第四</b>：创业板50 回撤 −51.7%，是本轮跌得最深的宽基，位置换空间。</li>
-        <li><b>黄金与红利押后</b>：黄金刚破 −30%，红利 PE 仍在 96% 分位，都只放小钱。</li>
-        <li>首期之外剩余 <b>0.0 万</b> 留在货基，等下一档信号。</li>
-      </ul>
+<section class="hero" id="now">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">100 万配置计划 · 数据 2026-12-11 · 版本 2026-12-12</div>
+        <h1>第 1 笔先买 <em>宽基</em> 5.0 万</h1>
+        <p class="sub">首期额度 20 万，已记录持仓 0.0 万，还剩 20.0 万。按既定顺序，这一笔是宽基；买完再进下一笔，单笔间隔不少于 5 个交易日。</p>
+        <div class="hero-acts">
+          <button class="btn primary" id="print">打印执行清单</button>
+          <a class="btn" href="#phases">四阶段路线</a>
+          <a class="btn" href="#buckets">股债再平衡</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>进度</h3>
+        <div class="dial-row">
+          <div class="dial" style="--p:0.0"><b>0%</b><small>首期</small></div>
+          <div style="flex:1">
+            <div class="num" style="font-size:20px;font-weight:650">0.0 <small style="font-size:13px;color:var(--mute)">/ 20 万</small></div>
+            <div class="bar " style="--p:0.0%;--h:8px"><span></span></div>
+            <div style="font-size:12px;color:var(--mute);margin-top:8px">
+              首期额度 20 万，完成后再看下一阶段信号
+            </div>
+          </div>
+        </div>
+        <dl style="margin-top:16px"><div class="kv"><dt>满仓总目标</dt><dd>100 万</dd></div><div class="kv"><dt>按信号的目标仓位</dt><dd>63.8 万</dd></div><div class="kv"><dt>已记录持仓</dt><dd>0.0 万</dd></div><div class="kv"><dt>当前阶段</dt><dd>建底仓</dd></div></dl>
+        <div class="mini">按信号结构：进攻 54% · 防守 22% · 现金 24%</div>
+      </div>
+    </div>
+    <div class="readguide">
+      <div class="rg"><b>这一页怎么读</b>先看上面的动作，再往下核对阶段与三桶。每次只看一屏，不需要通读。</div>
+      <div class="rg"><b>多久更新一次</b>每次买入后改 <code>holdings.yaml</code>，页面次日盘后自动重算；市场信号每天更新。</div>
+      <div class="rg"><b>季末才做的事</b>3 / 6 / 9 / 12 月最后一个交易日，看三桶是否越界。其余时间不动。</div>
     </div>
   </div>
+</section>
 
-  <h2>三、建仓与再平衡纪律</h2>
-  <div class="box">
-    <ul>
-      <li>差额 <b>&lt;5 万</b> 不动；<b>≥5 万</b> 分 3 批，每批间隔 <b>≥5 个交易日</b>，单日单品种不超过 5 万。</li>
-      <li>目标只回答「该到多少」，不回答「今天必须成交」。没到档位就不动。</li>
-      <li>每档「破线满 20 个交易日」才生效；未满按上一档执行，页面标「破线 N/20 日」。</li>
-      <li>单品种涨到目标额的 1.5 倍以上，或组合权重偏离目标 5 个百分点，做一次再平衡。</li>
-      <li>微盘触发熔断（回撤 &gt;35% 或成交额 20 日均 &lt;0.8 万亿）：该品种目标仓位减半。</li>
-    </ul>
+<section id="phases">
+  <div class="wrap">
+    <div class="sec-head"><h2>四阶段路线</h2><p>累计投入 0 → 100 万</p></div>
+    <p class="lede">阶段之间只由两件事驱动：<b>钱到位多少</b>，以及<b>市场给不给折价</b>。
+      没有折价就不加仓，有钱也不加——这是这套计划与「定期定额」最大的不同。</p>
+    <div class="stages">
+    <div class="stage now">
+      <div class="stage-top">
+        <span class="stage-no">1</span>
+        <h3>建底仓</h3>
+        <span class="wan">0–20 万</span>
+      </div>
+      <span class="badge now">进行中</span>
+      <dl>
+        <div><dt>启动条件</dt><dd>计划启动即开始，不看市场条件</dd></div>
+        <div><dt>这一阶段做什么</dt><dd>按顺序买满首期额度，单笔不超过 5 万，间隔 ≥5 个交易日</dd></div>
+      </dl>
+      <div class="stage-prog"><span>已投 0.0 / 20 万</span><div class="bar " style="--p:0.0%;--h:6px"><span></span></div></div>
+    </div>
+    <div class="stage ">
+      <div class="stage-top">
+        <span class="stage-no">2</span>
+        <h3>常规加仓</h3>
+        <span class="wan">20–60 万</span>
+      </div>
+      <span class="badge mute">未启动</span>
+      <dl>
+        <div><dt>启动条件</dt><dd>首期已满，且任一品种回撤进入下一档（宽基 ≥12%、微盘 ≥20%、中证2000 ≥15%）</dd></div>
+        <div><dt>这一阶段做什么</dt><dd>只补「当前档位目标额 − 已持有」，一次不超过 5 万；没折价就不加</dd></div>
+      </dl>
+      <div class="stage-prog"><span>已投 0.0 / 60 万</span><div class="bar " style="--p:0.0%;--h:6px"><span></span></div></div>
+    </div>
+    <div class="stage ">
+      <div class="stage-top">
+        <span class="stage-no">3</span>
+        <h3>深跌加仓</h3>
+        <span class="wan">60–85 万</span>
+      </div>
+      <span class="badge mute">未启动</span>
+      <dl>
+        <div><dt>启动条件</dt><dd>深度折价：宽基 ≥20%、微盘 ≥25%、成长 ≥30%、黄金 ≥30%</dd></div>
+        <div><dt>这一阶段做什么</dt><dd>每次投 1/3 存量弹药，间隔 ≥5 个交易日；减仓一次到位</dd></div>
+      </dl>
+      <div class="stage-prog"><span>已投 0.0 / 85 万</span><div class="bar " style="--p:0.0%;--h:6px"><span></span></div></div>
+    </div>
+    <div class="stage ">
+      <div class="stage-top">
+        <span class="stage-no">4</span>
+        <h3>满仓与再平衡</h3>
+        <span class="wan">85–100 万</span>
+      </div>
+      <span class="badge mute">未启动</span>
+      <dl>
+        <div><dt>启动条件</dt><dd>累计投入达到 85 万</dd></div>
+        <div><dt>这一阶段做什么</dt><dd>每年补至 100 万；此后每季末做一次三桶再平衡，平时不看</dd></div>
+      </dl>
+      <div class="stage-prog"><span>已投 0.0 / 100 万</span><div class="bar " style="--p:0.0%;--h:6px"><span></span></div></div>
+    </div></div>
   </div>
+</section>
 
-  <h2>四、风险预算（满仓 × 各自历史最大回撤）</h2>
-  <table>
-    <thead><tr><th>品种</th><th style="text-align:right">满仓（万）</th><th style="text-align:right">历史最大回撤</th><th style="text-align:right">对组合的损失（万）</th></tr></thead>
-    <tbody><tr><td>现金与货币基金</td><td class='num'>15</td><td class='num'>0.00%</td><td class='num cut'>0.00</td></tr><tr><td>短债</td><td class='num'>10</td><td class='num'>1.50%</td><td class='num cut'>0.15</td></tr><tr><td>微盘（真微盘通道）</td><td class='num'>15</td><td class='num'>48.65%</td><td class='num cut'>7.30</td></tr><tr><td>小盘增强</td><td class='num'>10</td><td class='num'>67.87%</td><td class='num cut'>6.79</td></tr><tr><td>成长卫星（创业板50 + 科创100）</td><td class='num'>5</td><td class='num'>53.88%</td><td class='num cut'>2.69</td></tr><tr><td>红利与自由现金流</td><td class='num'>13</td><td class='num'>63.60%</td><td class='num cut'>8.27</td></tr><tr><td>宽基</td><td class='num'>15</td><td class='num'>70.91%</td><td class='num cut'>10.64</td></tr><tr><td>黄金</td><td class='num'>7</td><td class='num'>44.65%</td><td class='num cut'>3.13</td></tr><tr><td>海外债</td><td class='num'>10</td><td class='num'>8.00%</td><td class='num cut'>0.80</td></tr><tr style="background:#1c2430">
-      <td><b>合计</b></td><td class="num"></td><td class="num"></td>
-      <td class="num cut"><b>39.76（占 39.8%）</b></td></tr></tbody>
-  </table>
-  <div class="sub" style="margin-top:8px">这是<b>上界估计</b>：假设所有品种同时跌到各自历史最深位置，且中途不加仓、不熔断。实际不会同时发生。
-    回撤按价格指数计算，不含分红；红利类指数若按全收益口径，回撤更浅。</div>
-
-  <h2>五、口径与数据来源</h2>
-  <div class="box warn">
-    <ul>
-      <li><b>回撤</b>：近 N 个交易日峰值到最新收盘，窗口：指数 250 日、伦敦金 1,250 日。</li>
-      <li><b>分位</b>：PE-TTM 在近 750 个交易日中的百分位，样本不足 750 按实际长度并标注。</li>
-      <li><b>成交额</b>：上证指数（000001）＋深证成指（399001）的成交额合计，20 日均，单位万亿。</li>
-      <li><b>成长卫星无估值序列</b>：创业板50（399673）自 2026-04-16 起理杏仁停止更新且无估值记录，改用价格回撤触发。</li>
-      <li><b>中证A500 历史长度</b>：发布日 2024-09，价格序列回溯到 2004-12-31，2024-09 之前属编制方回溯数据。</li>
-      <li><b>海外债</b>：美国 10Y 走 akshare，T+1；QDII 有汇率与信用下沉风险，「十年国债ETF」是人民币替代、不承担汇率。</li>
-      <li>生成器 <code>scripts/portfolio_daily_check.py</code>，配置 <code>config/portfolio/100w_2026q4.yaml</code>，每日盘后重算。</li>
-    </ul>
+<section id="actions">
+  <div class="wrap">
+    <div class="sec-head"><h2>现在该做什么</h2><p>首期 20 万 · 按顺序填</p></div>
+    <p class="lede">表里只有一个「现在买」，其余都是「排队等」。把这一笔买完、记账，
+      第二天打开这个页面，它会自动指到下一笔。</p>
+    <div class="tblwrap acts-wrap">
+      <table class="acts">
+        <thead><tr><th class="n">顺序</th><th>品种</th><th class="n">首期额度</th>
+          <th class="n">已投</th><th class="n">还差</th><th>动作</th><th>为什么给它这么多</th></tr></thead>
+        <tbody><tr class="next"><td class="n" data-label="顺序">1</td><td data-label="品种"><b>宽基</b><div class="inst-hint">022430 53% · 110020 47%</div></td><td class="n" data-label="首期额度">5.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">5.0</td><td data-label="动作"><span class="pill buy">现在买</span></td><td class="why" data-label="依据">回撤 20% 达标</td></tr><tr class=""><td class="n" data-label="顺序">2</td><td data-label="品种"><b>微盘（真微盘通道）</b><div class="inst-hint">320016 67% · 165531 33%</div></td><td class="n" data-label="首期额度">3.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">3.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤 20% 达标，建主仓（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">3</td><td data-label="品种"><b>小盘增强</b><div class="inst-hint">000006 60% · 001917 40%</div></td><td class="n" data-label="首期额度">4.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">4.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤超三成（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">4</td><td data-label="品种"><b>成长卫星（创业板50 + 科创100）</b><div class="inst-hint">018482 60% · 020291 40%</div></td><td class="n" data-label="首期额度">3.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">3.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤腰斩，极端低估区（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">5</td><td data-label="品种"><b>黄金</b><div class="inst-hint">518880 50% · 000216 50%</div></td><td class="n" data-label="首期额度">2.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">2.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">距高点跌三成（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">6</td><td data-label="品种"><b>红利与自由现金流</b><div class="inst-hint">009051 53% · 023917 47%</div></td><td class="n" data-label="首期额度">1.5</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">1.5</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">极端高位，等回落</td></tr><tr class=""><td class="n" data-label="顺序">7</td><td data-label="品种"><b>海外债</b><div class="inst-hint">511260 50% · 007360 50%</div></td><td class="n" data-label="首期额度">1.5</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">1.5</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">收益率回落，降息交易已走一段，不加</td></tr></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <b>执行细节。</b>单笔超过 5 万就拆成两批，间隔不少于 5 个交易日。
+      减仓一次到位，不等反弹。买入当天把金额写进 <code>config/portfolio/holdings.yaml</code>，
+      页面第二天自动更新进度。
+    </div>
   </div>
-  <div class="sub" style="margin-top:14px">本文为个人资产管理记录，不构成投资建议；历史回撤不代表未来，极限情况可能更深。</div>
-</div></body></html>
+</section>
+
+<section id="buckets">
+  <div class="wrap">
+    <div class="sec-head"><h2>股、债、现金三桶</h2><p>满仓后按偏离阈值再平衡</p></div>
+    <p class="lede">三桶的作用不是提高收益，是把「涨多了的」换成「没涨的」。
+      目标权重与阈值写死，十年不变；变的只有总资产规模。
+      <br><span style="color:var(--mute);font-size:13px">卡片里的占比按「当日目标仓位
+      63.8 万」计（不是按 100 万），因为还没建满仓——
+      所以现金占比 24% 高于满仓后的
+      15%。建满仓后按 10%–20% 管。</span></p>
+    <div class="buckets">
+      <div class="bk a">
+        <h3><span class="dot a"></span>进攻桶
+          <span class="bk-tag">目标 52%</span></h3>
+        <div class="big">34.7<small>万 · 按当前信号</small></div>
+        <div class="rng">已记录持仓 0.0 万 · 满仓目标 52.0 万</div>
+        <div class="bar-wrap">
+          <div class="bar " style="--p:54.4%;--h:9px"><span></span></div>
+          <span class="tick" style="left:52%"></span>
+        </div>
+        <div class="rng" style="margin-top:8px">按信号 54%
+          · 满仓后允许 47%–57%（47.0–57.0 万）</div>
+        <div class="rng" style="margin-top:4px;color:var(--mute)">股票与商品：微盘、小盘、成长、宽基、黄金</div>
+      </div>
+      <div class="bk d">
+        <h3><span class="dot d"></span>防守桶
+          <span class="bk-tag">目标 33%</span></h3>
+        <div class="big">14.1<small>万 · 按当前信号</small></div>
+        <div class="rng">已记录持仓 0.0 万 · 满仓目标 33.0 万</div>
+        <div class="bar-wrap">
+          <div class="bar " style="--p:22.1%;--h:9px"><span></span></div>
+          <span class="tick" style="left:33%"></span>
+        </div>
+        <div class="rng" style="margin-top:8px">按信号 22%
+          · 满仓后允许 28%–38%（28.0–38.0 万）</div>
+        <div class="rng" style="margin-top:4px;color:var(--mute)">债与红利：红利、短债、海外债</div>
+      </div>
+      <div class="bk c">
+        <h3><span class="dot c"></span>现金桶
+          <span class="bk-tag">目标 15%</span></h3>
+        <div class="big">15.0<small>万 · 按当前信号</small></div>
+        <div class="rng">已记录持仓 0.0 万 · 满仓目标 15.0 万</div>
+        <div class="bar-wrap">
+          <div class="bar " style="--p:23.5%;--h:9px"><span></span></div>
+          <span class="tick" style="left:15%"></span>
+        </div>
+        <div class="rng" style="margin-top:8px">按信号 24%
+          · 满仓后允许 10%–20%（10.0–20.0 万）</div>
+        <div class="rng" style="margin-top:4px;color:var(--mute)">货基与未动用的弹药</div>
+      </div></div>
+
+    <div class="rule3">
+      <div class="rc"><div class="step">第一步 · 什么时候看</div>
+        <h4>只在季末最后一个交易日看</h4>
+        <p>3 / 6 / 9 / 12 月的最后一个交易日，收盘后 15 分钟内完成。其余时间只看不动。</p></div>
+      <div class="rc"><div class="step">第二步 · 看什么</div>
+        <h4>进攻桶偏离目标超过 5 个百分点</h4>
+        <p>不看收益率、不看新闻、不看估值分位。只比较三个桶的实际占比与 52/33/15 的差。</p></div>
+      <div class="rc"><div class="step">第三步 · 做什么</div>
+        <h4>一次调回目标权重</h4>
+        <p>卖掉超配的、买入低配的，两侧同时做。不设「先卖一半观察」这种中间态。</p></div>
+    </div>
+
+    <div class="callout">
+      <b>双向都触发。</b>进攻桶<b>占比</b>涨到 57% 以上（偏离目标 5 个百分点，每 100 万约 5 万），
+      卖出超额部分直到回到 52%，钱进防守桶；
+      跌到 47% 以下，卖出 5 万防守桶买回进攻桶。
+      两个方向对称，没有「只减不加」。
+    </div>
+    <div class="callout risk">
+      <b>再平衡不早于阶段 ④。</b>累计投入不足 85 万时，仓位由价格档位决定，
+      不做股债切换——否则刚买的股票一涨就被换走，建仓永远建不完。
+      建仓期只设一条护栏：进攻桶不超过总资产的 60%。
+    </div>
+
+    <h3 style="margin:26px 0 6px;font-size:16px">这套阈值有回测支持</h3>
+    <p class="lede" style="margin-bottom:12px">2015-01-05 ~ 2026-12-10，2,901 个交易日；股腿 000300 沪深300 全收益，债腿 000012 上证国债指数（全价），目标 52/33/15，现金按 2%/年折算，单边成本 0.10%</p>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>规则</th><th class="n">年化</th><th class="n">最大回撤</th>
+          <th class="n">每年触发</th><th class="n">年换手</th></tr></thead>
+        <tbody><tr><td>不再平衡（买入后不动）</td><td class="n">3.28%</td><td class="n">-26.89%</td><td class="n">0.00</td><td class="n">0%</td></tr><tr><td>季末检查 · 偏离 3pp 触发</td><td class="n">3.80%</td><td class="n">-25.38%</td><td class="n">2.19</td><td class="n">8%</td></tr><tr><td>季末检查 · 偏离 4pp 触发</td><td class="n">3.91%</td><td class="n">-26.07%</td><td class="n">1.51</td><td class="n">8%</td></tr><tr class=next><td>季末检查 · 偏离 5pp 触发</td><td class="n">3.70%</td><td class="n">-26.89%</td><td class="n">1.01</td><td class="n">6%</td></tr><tr><td>季末检查 · 偏离 6pp 触发</td><td class="n">3.43%</td><td class="n">-26.89%</td><td class="n">0.34</td><td class="n">2%</td></tr><tr><td>季末检查 · 偏离 8pp 触发</td><td class="n">3.28%</td><td class="n">-26.89%</td><td class="n">0.00</td><td class="n">0%</td></tr><tr><td>月末检查 · 偏离 5pp 触发</td><td class="n">3.94%</td><td class="n">-25.14%</td><td class="n">2.02</td><td class="n">9%</td></tr><tr><td>半年检查 · 偏离 5pp 触发</td><td class="n">3.70%</td><td class="n">-26.89%</td><td class="n">1.01</td><td class="n">6%</td></tr><tr><td>年度再平衡（每年强制一次）</td><td class="n">3.75%</td><td class="n">-26.93%</td><td class="n">1.93</td><td class="n">7%</td></tr><tr><td>每日再平衡（理论上限）</td><td class="n">3.84%</td><td class="n">-25.11%</td><td class="n">59.38</td><td class="n">37%</td></tr></tbody>
+      </table>
+    </div>
+    <p style="font-size:12.5px;color:var(--mute);margin-top:10px">
+      结论：日度偏离超过 5pp 的交易日占 15.8%，中位数 2.40pp，最大 9.53pp。 阈值放宽到 8pp 以上，十一年里一次都不会触发——等于没有规则。
+      收紧到 3pp，每年要动两次以上、换手翻倍，多出来的收益不稳定。
+      季末 + 5pp 是「每年动一次、成本可忽略」的那一档。
+    </p>
+  </div>
+</section>
+
+<section id="sleeves">
+  <div class="wrap">
+    <div class="sec-head"><h2>九个品种</h2><p>点开看档位与标的</p></div>
+    <p class="lede">每个品种的满仓额固定，系数由当前价格档位决定。系数乘满仓额，就是今天的应有仓位。</p>
+    <div class="sleeves">
+    <details class="sv">
+      <summary><span class="nm">现金与货币基金</span>
+        <span class="sv-wan">目标 15.0 / 满仓 15 万 · 当前系数 100%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>分档加仓的弹药，不参与择时</div>
+        <div><span class="lab">触发档位</span><br>固定仓位</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>511990</code> 华宝添益（场内货基）<span class="inst-meta">50% · 持有 0.44%/年 · 场内 · 规模 958.0 亿</span></div><div class="inst"><code>000198</code> 天弘余额宝（场外）<span class="inst-meta">50% · 持有 0.37%/年 · 免申购费 · 规模 6451.4 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">短债</span>
+        <span class="sv-wan">目标 10.0 / 满仓 10 万 · 当前系数 100%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>替代存款，久期短，不赌利率</div>
+        <div><span class="lab">触发档位</span><br>固定仓位</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>002301</code> 兴业短债A<span class="inst-meta">100% · 持有 0.30%/年 · 申购 0.80% · 规模 8.6 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">微盘（真微盘通道）</span>
+        <span class="sv-wan">目标 6.8 / 满仓 15 万 · 当前系数 45%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>回撤 20% 达标，建主仓（待确认，暂按上一档）</div>
+        <div><span class="lab">触发档位</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 85%　回撤 -20% 以上 → 70%　回撤 -12% 以上 → 45%　回撤 0% 以上 → 20%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>320016</code> 诺安多策略A（β400 0.81）<span class="inst-meta">67% · 持有 1.40%/年 · 申购 0.80% · 规模 21.5 亿</span></div><div class="inst"><code>165531</code> 中信保诚多策略A（β400 0.56）<span class="inst-meta">33% · 持有 1.40%/年 · 申购 1.20% · 规模 7.6 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">小盘增强</span>
+        <span class="sv-wan">目标 8.0 / 满仓 10 万 · 当前系数 80%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>回撤超三成（待确认，暂按上一档）</div>
+        <div><span class="lab">触发档位</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 80%　回撤 -15% 以上 → 60%　回撤 -8% 以上 → 40%　回撤 0% 以上 → 25%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>000006</code> 西部利得量化成长A（β2000 0.48）<span class="inst-meta">60% · 持有 1.30%/年 · 申购 1.20% · 规模 15.3 亿</span></div><div class="inst"><code>001917</code> 招商量化精选A（β2000 0.56）<span class="inst-meta">40% · 持有 1.40%/年 · 申购 1.20% · 规模 29.5 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">成长卫星（创业板50 + 科创100）</span>
+        <span class="sv-wan">目标 4.0 / 满仓 5 万 · 当前系数 80%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>回撤腰斩，极端低估区（待确认，暂按上一档）</div>
+        <div><span class="lab">触发档位</span><br>回撤 -50% 以上 → 100%　回撤 -40% 以上 → 80%　回撤 -30% 以上 → 60%　回撤 -20% 以上 → 35%　回撤 0% 以上 → 10%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>018482</code> 鹏华创业板50ETF联接A（399673）<span class="inst-meta">60% · 持有 0.20%/年 · 申购 0.40% · 规模 1.9 亿</span></div><div class="inst"><code>020291</code> 华夏科创100ETF联接A（000698）<span class="inst-meta">40% · 持有 0.20%/年 · 申购 0.50% · 规模 4.3 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">红利与自由现金流</span>
+        <span class="sv-wan">目标 2.6 / 满仓 13 万 · 当前系数 20%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>极端高位，等回落</div>
+        <div><span class="lab">触发档位</span><br>分位 ≤30% → 100%　分位 ≤50% → 80%　分位 ≤70% → 60%　分位 ≤90% → 35%　分位 ≤101% → 20%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>009051</code> 易方达中证红利ETF联接A（000922）<span class="inst-meta">53% · 持有 0.20%/年 · 申购 0.50% · 规模 55.4 亿</span></div><div class="inst"><code>023917</code> 华夏国证自由现金流联接A（980092）<span class="inst-meta">47% · 持有 0.20%/年 · 申购 0.80% · 规模 25.2 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">宽基</span>
+        <span class="sv-wan">目标 12.0 / 满仓 15 万 · 当前系数 80%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>回撤 20% 达标</div>
+        <div><span class="lab">触发档位</span><br>回撤 -25% 以上 → 100%　回撤 -20% 以上 → 80%　回撤 -12% 以上 → 60%　回撤 -6% 以上 → 40%　回撤 0% 以上 → 30%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>022430</code> 华夏中证A500ETF联接A（000510）<span class="inst-meta">53% · 持有 0.20%/年 · 申购 0.80% · 规模 31.4 亿</span></div><div class="inst"><code>110020</code> 易方达沪深300ETF联接A（000300）<span class="inst-meta">47% · 持有 0.20%/年 · 申购 1.00% · 规模 158.2 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">黄金</span>
+        <span class="sv-wan">目标 3.9 / 满仓 7 万 · 当前系数 55%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>距高点跌三成（待确认，暂按上一档）</div>
+        <div><span class="lab">触发档位</span><br>回撤 -35% 以上 → 85%　回撤 -30% 以上 → 75%　回撤 -25% 以上 → 55%　回撤 -15% 以上 → 35%　回撤 0% 以上 → 15%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>518880</code> 华安黄金ETF（场内）<span class="inst-meta">50% · 持有 0.60%/年 · 场内 · 规模 1026.2 亿</span></div><div class="inst"><code>000216</code> 华安黄金联接A（场外）<span class="inst-meta">50% · 持有 0.60%/年 · 申购 0.50% · 规模 104.2 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details>
+    <details class="sv">
+      <summary><span class="nm">海外债</span>
+        <span class="sv-wan">目标 1.5 / 满仓 10 万 · 当前系数 15%</span>
+      </summary>
+      <div class="sv-body">
+        <div><span class="lab">这一档为什么</span><br>收益率回落，降息交易已走一段，不加</div>
+        <div><span class="lab">触发档位</span><br>10Y 5.3% 以上 → 100%　10Y 5.1% 以上 → 70%　10Y 4.9% 以上 → 30%　10Y 0.0% 以上 → 15%</div>
+        <div><span class="lab">买入标的</span><div class="inst"><code>511260</code> 十年国债ETF（人民币替代）<span class="inst-meta">50% · 持有 0.20%/年 · 场内 · 规模 246.0 亿</span></div><div class="inst"><code>007360</code> 易方达中短期美元债A（QDII）<span class="inst-meta">50% · 持有 0.65%/年 · 申购 0.50% · 规模 20.4 亿</span></div></div>
+        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+      </div>
+    </details></div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="sec-head"><h2>十年执行手册</h2><p>照做即可，不需要判断行情</p></div>
+    <div class="manual">
+      <div class="card"><h3>每个季末（15 分钟）</h3>
+        <ol>
+          <li>打开本页，看<b>三桶占比</b>与允许区间。</li>
+          <li>进攻桶越界 → 按页面给的金额调回目标。</li>
+          <li>没越界 → 什么也不做，关掉页面。</li>
+          <li>记账：把调仓后的持有额写进 <code>holdings.yaml</code>。</li>
+        </ol></div>
+      <div class="card"><h3>每年 1 月（30 分钟）</h3>
+        <ol>
+          <li>核对四个阶段的累计投入进度。</li>
+          <li>核对总资产是否接近 100 万；超出就按同一比例放大三桶。</li>
+          <li>检查标的是否还在、费率是否变化、规模是否缩水到 2 亿以下。</li>
+          <li>不改目标权重、不改阈值。</li>
+        </ol></div>
+      <div class="card"><h3>建仓期的三条硬约束</h3>
+        <ul>
+          <li>单笔不超过 5 万，间隔 ≥5 个交易日。</li>
+          <li>进攻桶不超过总资产的 60%。</li>
+          <li>减仓一次到位，不加「等等看」。</li>
+        </ul></div>
+      <div class="card"><h3>压力测试</h3>
+        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 8px">
+          九个品种同时回到各自历史最大回撤，满仓 100 万时合计约
+          <b style="color:var(--red);font-size:16px">−39.8 万</b>
+          （占总资产 40%）。</p>
+        <p style="font-size:12.5px;color:var(--mute);margin:0">
+          这是各项分别触底的加总，同一时间发生的概率很低；但它说明「满仓」不是无风险状态。
+          真到这一步，按阶段 ③ 的规则分批加，不加杠杆。</p></div>
+      <div class="card wide"><h3>不做清单</h3>
+        <ul class="cols2">
+          <li>不预测指数点位，不因为新闻改变档位。</li>
+          <li>不加杠杆，不用融资，不买期权。</li>
+          <li>不在非季末时点做股债切换。</li>
+          <li>不因为某个品种「涨得好」而提高它的满仓额。</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>口径。</b>数据日 2026-12-11，生成于 2026-12-12 22:44。
+      目标仓位 = 满仓额 × 信号系数；信号系数由各品种的规则现算（回撤档位、估值分位、利率档位）。
+      持仓以 <code>config/portfolio/holdings.yaml</code> 为准，未记录视为 0。
+      再平衡回测区间见上表注，股腿沪深300 全收益、债腿上证国债指数（全价，票息体现在价格里、无票息再投）。</p>
+    <p><b>免责。</b>本页是个人资金管理记录与规则说明，不构成投资建议、不承诺收益。
+      基金费率与规模来自天天基金公开页面，数据日期 2026-12-12；场内价格与折溢价会变化。
+      市场有风险，任何规则都可能失效。</p>
+    <p style="margin-top:10px"><a href="index.html">盘后对照表</a> · <a href="advice.html">每日评估建议</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function sync(){
+    var y=window.scrollY+120, best=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) best=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===best); });
+  }
+  window.addEventListener('scroll',sync,{passive:true}); sync();
+  var p=document.getElementById('print'); if(p) p.addEventListener('click',function(){window.print();});
+})();
+</script>
+</body></html>

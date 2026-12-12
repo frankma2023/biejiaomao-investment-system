@@ -958,6 +958,24 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">285. matplotlib 里 Figure 与画布布局是两套坐标，混用会把卡片画到图表里</div><div class="ld">小红书画卡片的写法是「全幅 axes 当版式层，再 fig.add_axes 叠图表」。第一版把两个都用同一个变量名 <code>ax</code>，后面 <code>card(ax, 0.075, 0.33, …)</code> 就把卡片画进了图表的<b>数据坐标系</b>（0.075 当 x、0.33 当 y 值），渲染结果是卡片消失、文字压在 x 轴刻度上。修法是版式层固定叫 <code>axl</code>、图表层叫 <code>axc</code>，卡片与文字一律画在 <code>axl</code>。同理，局部变量若叫 <code>fig</code> 会覆盖 kit 里的 <code>fig()</code> 函数，报 <code>TypeError: 'Figure' object is not callable</code>——生成器里不要用 <code>fig</code> 当变量名。</div></div>
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
+        <div class="pg-date">2026-12-12</div>
+        <div class="pg-title">投资规划页重做：四阶段路线 + 股债现金三桶 + 十年执行手册</div>
+        <div class="pg-item done"><b>起因</b>　用户认为旧 <code>web/portfolio/plan.html</code> 难读懂，要求忘掉旧页面、按 UI 设计技能重做，并明确四件事要看得见：整体规划、当前进度、下一阶段的启动条件与额度、股债与现金之间的双向再平衡。</div>
+        <div class="pg-item done"><b>拆模块</b>　页面渲染从 <code>portfolio_daily_check.py</code> 拆到新模块 <code>scripts/plan_page.py</code>（<code>build_ctx()</code> 只算展示口径、<code>render()</code> 出 HTML），日更脚本 949 → 754 行；<code>plan_page.py</code> 的 CSS 用普通字符串常量，不用 f-string（花括号会冲突）。</div>
+        <div class="pg-item done"><b>页面结构</b>　① 首屏：今日动作 + 进度环 + 四行关键数 + 三条读法；② 四阶段路线（状态徽标、启动条件、本阶段做什么、已投/阶段额度进度条）；③ 现在该做什么（九品种表，只标一行「现在买」）；④ 股、债、现金三桶（目标刻度、规则三步、双向越界 callout、不早于阶段④的警示、十年回测表）；⑤ 九个品种（折叠）；⑥ 十年执行手册（季末/每年 1 月/建仓三条/压力测试/不做清单）；⑦ 页脚口径与免责。</div>
+        <div class="pg-item done"><b>配置落到 YAML</b>　<code>config/portfolio/100w_2026q4.yaml</code> 新增 <code>buckets</code>（52/33/15，成员归类，进攻桶上限 60%、单笔 5 万、间隔 5 日）、<code>rebalance</code>（累计投入 85 万起、偏离 5pp、季末检查、单边成本 0.10%）、<code>phases</code>（0–20 / 20–60 / 60–85 / 85–100，各写启动条件与动作）。页面所有数字由这份配置与当日快照派生，不手写。</div>
+        <div class="pg-item done"><b>阈值有回测支撑</b>　新建 <code>scripts/portfolio_rebalance_backtest.py</code>（股腿 000300 沪深300 全收益、债腿 000012 上证国债指数、现金 2%/年、目标 52/33/15、单边成本 0.10%，2015-01-05 ~ 2026-12-10 共 2,901 个交易日）：不再平衡 3.28%/回撤 −26.89%；季末 3pp 3.80%/−25.38%/26 次；季末 5pp 3.70%/**12 次（1.01 次/年）**；季末 8pp **0 次**；月末 5pp 3.94%/24 次；每日 3.84%/706 次/换手 37%。结果存 <code>data/portfolio/rebalance_backtest.json</code>。</div>
+        <div class="pg-item done"><b>补债腿数据</b>　本地库无债券指数，<code>stock_index</code> 整表为空，<code>index_daily_kline</code> 也没有名称列。给 <code>scripts/fetch_index_kline_sina.py</code> 的 <code>DEFAULT_CODES</code> 加 <code>000012 → sh000012</code>，写入 5,813 条（2003-01-02 起）。</div>
+        <div class="pg-item warn"><b>修掉的实质 bug</b>　三桶「满仓目标」原先用「各品种满仓额 × 桶百分比」求和，显示 27.0/10.9/2.2 万；正确算法是「总资产 × 桶百分比」= 52.0/33.0/15.0 万。连带修 callout 金额与移动端表格断头问题。</div>
+        <div class="pg-item warn"><b>口径澄清</b>　桶占比按「当日目标仓位 63.8 万」计，所以现金显示 24%（高于满仓后 15%）。卡片标注改为「按信号 24% · 满仓后允许 10%–20%」，首屏加一句解释，避免读者以为是越界。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">311. 组合的「桶目标额」必须从总资产乘出来，不能从成分满仓额反算</div><div class="ld">三桶满仓额第一版写成 <code>Σ(品种满仓额 × 桶百分比)</code>，等于给每个桶的每个成分都乘了一遍百分比，得到 27.0/10.9/2.2 万，加起来只有 40 万——而总资产是 100 万。正确关系是「桶目标 = 总资产 × 桶百分比」与「成分满仓额之和 = 桶目标」两条同时成立，只能选定一条做定义，另一条作校验。本页把成分满仓额作为定义，桶目标由总资产算出，并在渲染时断言两者之和相等。</div></div>
+      <div class="lesson-card"><div class="ln">312. 再平衡阈值要用「历史最大偏离」定上限，否则会写出一条永不触发的规则</div><div class="ld">季末检查的偏离量在 11 年里最大只有 <b>7.01pp</b>，p99 是 8.17pp（按日口径）。所以「偏离 8pp 才调」在季末口径下等于没有规则，回测也确实 0 次触发。定阈值前先算分布：本页取 5pp（每年 1 次、换手 8%），并把 8pp 的 0 次写进页面，让读者看到「阈值不是越保守越好，太宽就是没有」。</div></div>
+      <div class="lesson-card"><div class="ln">313. 移动端只给需要卡片化的那张表去掉 overflow，别一刀切</div><div class="ld">把 <code>.tblwrap{overflow:visible}</code> 写在移动端媒体查询里，连带把回测表的横向滚动也去掉了，表头被挤成「最大回 撤」「每年触 发」。正确做法是给动作表单独加 <code>.acts-wrap</code> 类，只对这个类去掉边框与 overflow；其它表保持 <code>overflow-x:auto</code>，并给 <code>th</code> 加 <code>white-space:nowrap</code>，让它横向滚动而不是折行。</div></div>
+      <div class="lesson-card"><div class="ln">314. 压力测试要写清「不是同时发生」</div><div class="ld">把九个品种的历史最大回撤乘以各自满仓额再相加，得 −39.8 万（占总资产 40%）。这个数能回答「最坏能亏多少」，但它是「各项分别触底」的加总，同一时点发生的概率极低。页面必须同时写这两句，否则读者会把 40% 当成一次股灾的预期损失。同理，这类合计数不能与「单品种回撤」并列比较。</div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-10</div>
         <div class="pg-title">指汇盈观点漏文章：逐篇覆盖 + 渲染上限</div>
         <div class="pg-item done"><b>问题</b>　12-09 的《开始转向过剩！明年油价可能有暴跌的风险》（22:10:54）在总结「观点提取」里一条都没有，用户问是不是漏了。</div>

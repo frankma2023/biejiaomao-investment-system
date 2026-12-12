@@ -188,3 +188,63 @@ sleeves:
 circuit_breakers:
   - {id: microcap_reset, when: {sleeve: microcap, max_dd: -35}, action: "微盘 sleeve 目标仓位 ×0.5", why: "回撤超 35%，规则失效区"}
   - {id: turnover_collapse, when: {turnover20_below: 0.8}, action: "微盘 sleeve 目标仓位 ×0.5", why: "成交额降至 0.8 万亿以下"}
+
+# ── 股 / 债 / 现金三桶 ───────────────────────────────────────────────
+# 满仓结构：进攻 52（微盘15+小盘10+成长5+宽基15+黄金7）
+#          防守 33（红利13+短债10+海外债10）
+#          现金 15
+# 「脱手」的品种只有两类：涨多了的换成没涨的，跌多了的换回来。
+buckets:
+  target_pct: {attack: 52, defense: 33, cash: 15}
+  members:
+    attack: [microcap, small_enh, growth, broad, gold]
+    defense: [dividend, short_bond, overseas_bond]
+    cash: [cash]
+  guard:
+    attack_max_pct: 60      # 建仓期进攻桶上限，防止信号叠加把股票买过头
+    batch_split_wan: 5      # 单笔上限，超过拆批
+    gap_days: 5             # 相邻两笔最小间隔（交易日）
+
+# ── 再平衡 ─────────────────────────────────────────────────────────
+# 阈值来源：scripts/portfolio_rebalance_backtest.py
+#   11 年（2015-01 ~ 2026-12）52/33/15 三腿回测：
+#     不再平衡 CAGR 3.28% / 回撤 −26.89%
+#     季末 5pp    CAGR 3.70% / 回撤 −26.89% / 每年触发 1.01 次 / 年换手 6%
+#     季末 8pp    一次都不触发（最大偏离只有 7.0pp）→ 等于没有规则
+#     季末 3pp    每年触发 2.19 次、换手 8%，多出的 0.1pp 不稳定
+rebalance:
+  from_wan: 85              # 累计投入达到该额度后才启动三桶再平衡
+  band_pp: 5                # 偏离目标权重超过 5 个百分点触发
+  check: quarter            # 3/6/9/12 月最后一个交易日
+  action: 调回目标权重
+  cost_one_way_pct: 0.10
+  backtest: data/portfolio/rebalance_backtest.json
+  note: 只在季末快照判断；日度偏离 >5pp 的交易日占 15.8%，按日看会天天想动手
+
+# ── 四阶段路线 ─────────────────────────────────────────────────────
+phases:
+  - id: p1
+    name: 建底仓
+    from_wan: 0
+    to_wan: 20
+    when: 计划启动即开始，不看市场条件
+    todo: 按顺序买满首期额度，单笔不超过 5 万，间隔 ≥5 个交易日
+  - id: p2
+    name: 常规加仓
+    from_wan: 20
+    to_wan: 60
+    when: 首期已满，且任一品种回撤进入下一档（宽基 ≥12%、微盘 ≥20%、中证2000 ≥15%）
+    todo: 只补「当前档位目标额 − 已持有」，一次不超过 5 万；没折价就不加
+  - id: p3
+    name: 深跌加仓
+    from_wan: 60
+    to_wan: 85
+    when: 深度折价：宽基 ≥20%、微盘 ≥25%、成长 ≥30%、黄金 ≥30%
+    todo: 每次投 1/3 存量弹药，间隔 ≥5 个交易日；减仓一次到位
+  - id: p4
+    name: 满仓与再平衡
+    from_wan: 85
+    to_wan: 100
+    when: 累计投入达到 85 万
+    todo: 每年补至 100 万；此后每季末做一次三桶再平衡，平时不看
+
