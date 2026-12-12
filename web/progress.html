@@ -1058,6 +1058,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-12</div>
+        <div class="pg-title">全站页面补 favicon：改生成器，不手改产物</div>
+        <div class="pg-item done"><b>现状</b>　<code>web/favicon.svg</code> 早就存在，根目录与 <code>market-scan</code> 等老页面都引用了，但 12 月新做的三类页面漏了：<code>web/portfolio/</code> 三页、<code>web/market-logic/</code> 当日与 22 个归档页、<code>web/market-scan/red-dividend/</code>。</div>
+        <div class="pg-item done"><b>改法</b>　只改生成器：<code>portfolio_daily_check.py</code> 三个模板各加一行、<code>gen_daily_market_summary.py</code> 模板加一行。<b>路径按目录深度取</b>——<code>web/portfolio/</code> 用 <code>../images/favicon.svg</code>，<code>market-logic/&lt;DATE&gt;/</code> 有两种深度，改用站点根绝对路径 <code>/images/favicon.svg</code>，一个常量同时覆盖当日页与归档页。</div>
+        <div class="pg-item done"><b>归档页</b>　22 个已归档的 <code>market-logic/&lt;DATE&gt;/index.html</code> 不会再重新生成，用一次性脚本补了 21 个（另 1 个原本就有）。</div>
+        <div class="pg-item warn"><b>顺手修的崩溃</b>　<code>gen_daily_market_summary.py</code> 在不带 LLM 缓存渲染时抛 <code>UnboundLocalError: read_check</code>：<code>read_points / read_check / read_trade</code> 三个变量只在 <code>if llm:</code> 分支里赋值，模板却无条件引用。已在分支外先给占位段。</div>
+        <div class="pg-item done"><b>验证</b>　6 个页面 <code>rel="icon"</code> 全部命中，路径逐层回推后均指向 <code>web/images/favicon.svg</code>。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">309. 站点图标要写在模板里，不能靠记得</div><div class="ld">favicon 不报错、不影响功能，漏了只有用户看得见，所以它是最容易被连续漏掉的一类细节。<b>做法是把 <code>&lt;link rel="icon"&gt;</code> 当成 head 模板的固定部分</b>，新建页面时随 <code>&lt;title&gt;</code> 一起写；目录深度不固定时用站点根绝对路径，省掉逐页换算 <code>../</code> 的功夫。</div></div>
+      <div class="lesson-card"><div class="ln">310. 可选依赖的变量必须在分支外先有默认值</div><div class="ld"><code>if llm:</code> 里赋值、模板里无条件引用，等于「有缓存才不崩」。这类代码平时跑得通，一旦缓存缺失或首次运行就整页渲染失败。<b>凡是「有则覆盖」的段落，都要在分支外先给占位文本</b>，让缺数据时退化成一行说明，而不是堆栈。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-12</div>
         <div class="pg-title">投资规划页：加成长卫星、标的全码与费率核到源、首期只投 20 万</div>
         <div class="pg-item done"><b>新增品种</b>　成长卫星 5 万：创业板50（399673）回撤 −51.66%，科创100（000698）回撤 −41.27%，两只 PE 分位 2%（3 年，750 日样本）。仓位腾挪：红利 15→13、黄金 8→7，总额仍 100 万。</div>
         <div class="pg-item done"><b>宽基信号定稿</b>　按用户确认，固定用中证A500（000510）250 日回撤；持仓仍为 A500 联接 53% + 沪深300 联接 47%。</div>

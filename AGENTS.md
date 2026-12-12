@@ -158,6 +158,9 @@ SELECT MIN(date), MAX(date), COUNT(*) FROM index_daily_kline WHERE stock_code=? 
 ## 五、项目既有约定（沿用）
 
 - 回测数据体系化：策略回测结果写 YAML 到 `config/strategy/{策略 slug}.yaml`。
+- **每个 HTML 页面必须带 favicon**：`<link rel="icon" href="…/images/favicon.svg" type="image/svg+xml">`。
+  写在生成器模板的 `<title>` 旁边，不靠事后补。目录深度不固定时用站点根绝对路径
+  `/images/favicon.svg`。漏了不报错、只影响观感，因此最容易连续漏。
 - K 线配色：红涨绿跌，前端 JS 硬编码 `#ef4444`(涨) / `#10b981`(跌)。
 - 前端静态服务：`python scripts/serve_dev.py 8772 web`，禁止用 `http.server`。
 - `docs/` 在 `.gitignore` 内，不入库。

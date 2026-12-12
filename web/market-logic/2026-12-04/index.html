@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2026-12-04 大盘交易总结</title><style>/* ==========================================================================
+   投研报告统一样式 —— 唯一来源（single source of truth）
+   --------------------------------------------------------------------------
+   规则：任何生成报告的脚本都 **读取本文件并内联** 到 <style>，不得各自复制 CSS。
+        需要改配色/排版，只改这里，所有报告下次生成即生效。
+
+   用法（生成器内）：
+       SPEC = os.path.join(PROJECT, '.agents', 'skills', '_shared', 'report-style.css')
+       CSS = open(SPEC, encoding='utf-8').read()
+       # 再拼进报告的 <style> 标签里（标签写法见生成器，此处不写死）
+
+   注意（2026-11-06 踩过）：本文件会被整体内联进 style 元素，
+       注释里**绝不能出现** style 的闭合标签字面量，否则会提前闭合该元素，
+       后面的规则全部失效、页面完全裸样式（body 透明、h1 变 Times 32px）。
+       判断方法：浏览器里 body 背景色为 rgba(0,0,0,0) 即中招。
+
+   为什么必须有这个文件：
+       2026-11-05 曾因两个报告各自手抄配色，把「红涨绿跌」抄成了「绿涨红跌」。
+       复制即漂移，漂移无人发现。凡重复定义，必出此错。
+
+   红线：红涨绿跌。--up 是红，--down 是绿。
+        hanako-glass 的 --rise 是绿、--fall 是红（西式语义），与 A 股惯例相反。
+        用它的令牌必须交叉引用：.rise{color:var(--fall)}
+   ========================================================================== */
+
+:root {
+  /* 面 */
+  --bg:        #f7f7f9;
+  --card:      #ffffff;
+  --line:      #e4e4ea;
+  /* 字 */
+  --tx:        #1c1c22;
+  --mut:       #6b6b76;
+  /* 涨跌：红涨绿跌，不要反 */
+  --up:        #ef4444;
+  --down:      #10b981;
+  /* 强调 */
+  --accent:    #b45309;
+  --blue:      #2563eb;
+  --warnbg:    #fff8eb;
+  --warnbd:    #f0c36d;
+  --dangerbg:  #fdf0f0;
+  --dangerbd:  #eab5b5;
+}
+
+html[data-theme="dark"] {
+  --bg:        #0e0e12;
+  --card:      #16161d;
+  --line:      #2a2a33;
+  --tx:        #e9e9ec;
+  --mut:       #8f8f97;
+  --up:        #ef4444;
+  --down:      #10b981;
+  --accent:    #f59e0b;
+  --blue:      #539BF5;
+  --warnbg:    #241d10;
+  --warnbd:    #6b5320;
+  --dangerbg:  #241314;
+  --dangerbd:  #5c2b2b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-size: 15px;
+  line-height: 1.72;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.wrap { max-width: 1024px; margin: 0 auto; padding: 22px 20px 72px; }
+
+/* ── 标题：衬线 + 900 ───────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
+  font-weight: 900;
+  letter-spacing: .005em;
+}
+h1 { font-size: 27px; line-height: 1.3;  margin: 6px 0 8px; }
+h2 { font-size: 19px; margin: 32px 0 10px; padding-left: 11px;
+     border-left: 4px solid var(--accent); }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+p  { margin: 9px 0; }
+
+/* ── 顶栏 / 页脚 ───────────────────────────────────── */
+.top {
+  position: sticky; top: 0; z-index: 9;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  padding: 9px 0; font-size: 13px; color: var(--mut); margin-bottom: 4px;
+}
+.top b { color: var(--tx); }
+.thm {
+  float: right; cursor: pointer; border: 1px solid var(--line);
+  border-radius: 6px; padding: 1px 9px; font-size: 12px; color: var(--mut);
+}
+.ft {
+  margin-top: 40px; padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--mut); line-height: 1.8;
+}
+
+/* ── 结论 / 提示 ───────────────────────────────────── */
+.lead, .ess {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px; margin: 14px 0; font-size: 16px;
+}
+.warn {
+  background: var(--warnbg); border: 1px solid var(--warnbd);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px; padding: 11px 14px; margin: 12px 0; font-size: 14px;
+}
+.danger {
+  background: var(--dangerbg); border: 1px solid var(--dangerbd);
+  border-left: 4px solid var(--up);
+  border-radius: 8px; padding: 11px 14px; margin: 12px 0; font-size: 14px;
+}
+
+/* ── 数据卡 ───────────────────────────────────────── */
+.kpi {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin: 14px 0;
+}
+.kpi > div {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 13px;
+}
+.kpi .k { font-size: 12px; color: var(--mut); }
+.kpi .v {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 18px; font-weight: 700; margin-top: 2px;
+}
+.kpi .n { font-size: 11px; color: var(--mut); margin-top: 2px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px 18px; margin: 14px 0;
+}
+
+/* ── 表格三件套（硬性）───────────────────────────── */
+.tw { overflow-x: auto; margin: 10px 0; }
+table {
+  width: 100%; border-collapse: collapse;
+  background: var(--card); font-size: 13.5px;
+}
+th, td {
+  padding: 8px 10px; border-bottom: 1px solid var(--line);
+  vertical-align: top; text-align: left;
+}
+th {
+  background: rgba(0, 0, 0, .03);
+  font-size: 12.5px; color: var(--mut); font-weight: 600;
+}
+html[data-theme="dark"] th { background: rgba(255, 255, 255, .04); }
+td:first-child, th:first-child { text-align: left; padding-left: 14px; }   /* ① */
+td:last-child,  th:last-child  { padding-right: 14px; padding-left: 26px;
+                                 text-align: center; }                      /* ② */
+td.num:last-child, th.num:last-child { text-align: right; }
+table.wide td:last-child, table.wide th:last-child {
+  text-align: left !important; padding-left: 10px;                          /* ③ */
+}
+.num {
+  font-family: ui-monospace, Menlo, monospace;
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* ── 涨跌语义（红涨绿跌，不得反）────────────────── */
+.rise { color: var(--up); }
+.fall { color: var(--down); }
+
+/* ── 状态徽标 ─────────────────────────────────────── */
+.done {
+  display: inline-block; font-size: 11px; padding: 0 7px;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--mut);
+}
+.done.ok  { color: var(--down); border-color: var(--down); }
+.done.lag { color: var(--accent); border-color: var(--accent); }
+.done.no  { color: var(--up);   border-color: var(--up); }
+
+/* ── 图表（内联 SVG）─────────────────────────────── */
+.chart { width: 100%; height: auto; display: block; }
+.chart .gl  { stroke: var(--line); stroke-width: 1; }
+.chart .ax  { fill: var(--mut); font-size: 10px; }
+.chart .ay  { fill: var(--mut); font-size: 10px;
+              font-family: ui-monospace, monospace; }
+.chart .bv  { fill: var(--tx); font-size: 10px;
+              font-family: ui-monospace, monospace; }
+.chart .ln  { fill: none; stroke-width: 2; stroke-linejoin: round; }
+
+.lg { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 2px;
+      font-size: 12.5px; color: var(--mut); }
+.lg i { display: inline-block; width: 16px; height: 3px;
+        border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.ctl { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0; font-size: 13px; }
+.ctl label { display: flex; align-items: center; gap: 6px;
+             cursor: pointer; color: var(--mut); }
+.hide { display: none !important; }
+
+code {
+  font-family: ui-monospace, Menlo, monospace; font-size: .86em;
+  background: rgba(0, 0, 0, .05); padding: 1px 5px; border-radius: 4px;
+}
+html[data-theme="dark"] code { background: rgba(255, 255, 255, .08); }
+a { color: var(--blue); }
+ul { padding-left: 20px; }
+
+.tw table th,.tw table td{text-align:center}
+.tw table th{white-space:nowrap}
+.read{margin:12px 0 20px;padding:14px 18px;border-left:3px solid var(--accent);
+ background:rgba(127,127,127,.075);border-radius:0 8px 8px 0;
+ font-size:14px;line-height:1.9;color:var(--tx)}
+.read p{margin:0 0 8px}
+.read p:last-child{margin-bottom:0}
+.read .lb{color:var(--accent);font-weight:600}
+.pts{font-size:12.5px;color:var(--mut);margin:-6px 0 14px}
+</style></head><body><div class="wrap">
+<div class="top"><span class="thm" onclick="toggleTheme()">◐</span>
+<b>大盘交易总结 · 2026-12-04</b> ｜ 口径：EOD 收盘 ｜ 两融数据日 2026-12-03 ｜
+<a href="../market-scan/index.html">大盘扫描</a></div>
+<h1>2026-12-04 大盘交易总结</h1>
+<div class="lead">全市场467家上涨、5158家下跌，平均跌幅3.98%，成交额2.04万亿放量下跌，健康分62分C级、卖出信号5项触发强制清仓，仅红利低波逆势收红。</div>
+
+<h2>一、大盘健康分与卖出评分</h2>
+<div class="kpi">
+<div><div class="k">大盘健康分</div><div class="v">62</div>
+<div class="n">评级 C · 中性</div></div>
+<div><div class="k">卖出评分</div><div class="v">160</div>
+<div class="n">强制清仓</div></div>
+<div><div class="k">触发信号</div><div class="v">5 / 12</div>
+<div class="n">信号越多环境越差</div></div>
+<div><div class="k">涨跌家数</div><div class="v"><span class="rise">467</span> / <span class="fall">5,158</span></div>
+<div class="n">样本 5,655 只</div></div>
+</div>
+<h3>卖出评分信号明细</h3>
+<div class="tw"><table class="wide"><tr><th style="width:42%">信号</th><th>状态</th><th style="width:14%">得分</th></tr><tr><td>抛盘日（25 日内）</td><td style="color:var(--up)">触发 3 个</td><td class="num">0</td></tr><tr><td>追盘日失效</td><td style="color:var(--up)">触发</td><td class="num">30</td></tr><tr><td>龙头见顶</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>垃圾股补涨</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>指数背离</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>跌破 50 日线</td><td style="color:var(--up)">触发</td><td class="num">30</td></tr><tr><td>跌破 200 日线</td><td style="color:var(--up)">触发</td><td class="num">40</td></tr><tr><td>均线死亡交叉</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>AD 低位（5 日）</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>AD 骤降</td><td style="color:var(--up)">触发</td><td class="num">60</td></tr><tr><td>新高新低比走低</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr><tr><td>上涨无量</td><td style="color:var(--mut)">未触发</td><td class="num">0</td></tr></table></div>
+<div class="read"><p>健康分 <b>62</b> 分属于健康区间，量价配合正常。</p><p>卖出评分 <b>160</b> 分，动作是「强制清仓」，12 条信号触发 <b>5</b> 条。</p><p>触发的是 抛盘日（25 日内）（0 分）、追盘日失效（30 分）、跌破 50 日线（30 分）、跌破 200 日线（40 分）、AD 骤降（60 分）。其中跌破 50 日线与跌破 200 日线两条是趋势性质，说明指数已经回到中期均线下方，而不是单日情绪波动。</p><p>这组信号的共同含义是：抛压来自已持仓者的减仓，不是新增资金撤离。在没有放量收复 50 日线之前，评分不会快速回落，仓位也就不用急着加回来。</p></div>
+
+<h2>二、主要指数表现</h2>
+<div class="tw"><table><tr><th>指数</th><th>代码</th><th>涨跌</th></tr><tr><td>上证指数</td><td class="num" style="color:var(--mut)">000001</td><td class="num fall">-1.24%</td></tr><tr><td>深证成指</td><td class="num" style="color:var(--mut)">399001</td><td class="num fall">-3.03%</td></tr><tr><td>创业板指</td><td class="num" style="color:var(--mut)">399006</td><td class="num fall">-4.48%</td></tr><tr><td>科创50</td><td class="num" style="color:var(--mut)">000688</td><td class="num fall">-1.60%</td></tr><tr><td>沪深300</td><td class="num" style="color:var(--mut)">000300</td><td class="num fall">-1.33%</td></tr><tr><td>中证500</td><td class="num" style="color:var(--mut)">000905</td><td class="num fall">-2.72%</td></tr><tr><td>中证1000</td><td class="num" style="color:var(--mut)">000852</td><td class="num fall">-3.89%</td></tr><tr><td>中证全指</td><td class="num" style="color:var(--mut)">000985</td><td class="num fall">-2.53%</td></tr><tr><td>中证A500</td><td class="num" style="color:var(--mut)">000510</td><td class="num fall">-1.81%</td></tr><tr><td>中证红利</td><td class="num" style="color:var(--mut)">000922</td><td class="num fall">-0.46%</td></tr><tr><td>800红利低波</td><td class="num" style="color:var(--mut)">931848</td><td class="num rise">+0.56%</td></tr><tr><td>中证2000</td><td class="num" style="color:var(--mut)">932000</td><td class="num fall">-4.69%</td></tr></table></div>
+<div class="read"><p>小盘跑输大盘 <b>3.36</b> 个百分点（中证2000 -4.69% vs 沪深300 -1.33%），说明当日是资金撤出小市值、往权重里躲的结构。</p><p>成长与价值的分化：创业板指 -4.48%、中证红利 -0.46%，差值 <b>-4.02</b> 个百分点——跌的时候红利抗跌，说明卖出的是弹性品种。</p><p>上涨家数占比 <b>8.3%</b>（467 / 5,655），成交 20,401 亿元，相对近 5 日均值 19,568 亿元属量能持平。缩量下跌说明抛压没有扩大，但也没有承接。</p></div>
+
+<h2>三、辅助指标 · 参与健康评分</h2>
+<div class="tw"><table class="wide"><tr><th>指标</th><th>读数</th><th>得分</th><th>含义</th></tr><tr><td>50 日均线上方占比</td><td class="num">18.6%</td><td class="num">0</td><td style="color:var(--mut)">越高越健康</td></tr><tr><td>新高/新低比</td><td class="num">3.41倍</td><td class="num">15</td><td style="color:var(--mut)">>1 多头占优</td></tr><tr><td>涨跌家数比（AD）</td><td class="num">2.76倍</td><td class="num">15</td><td style="color:var(--mut)">>1 上涨家数多</td></tr><tr><td>放量突破数</td><td class="num">97.0只</td><td class="num">3</td><td style="color:var(--mut)">越多做多动能越强</td></tr><tr><td>融资余额 5 日变化</td><td class="num">5.1%</td><td class="num">15</td><td style="color:var(--mut)">转为下降是去杠杆信号</td></tr><tr><td>恐贪读数</td><td class="num">44.10分</td><td class="num">6</td><td style="color:var(--mut)">0 极恐 / 100 极贪</td></tr></table></div>
+<div class="read"><p>得分最低的三项是 50 日均线上方占比（18.6%，0 分）、放量突破数（97.0只，3 分）、恐贪读数（44.10分，6 分），这是当日盘面最直接的短板。</p><p>相对占优的是 新高/新低比（15 分）、涨跌家数比（AD）（15 分），说明并非所有维度都在恶化。</p><p>融资余额 5 日变化 +5.10%，杠杆资金基本按兵不动，没有跟着指数一起撤，说明被动持仓多、主动降杠杆少。</p></div>
+
+<h2>四、行业分组健康分</h2>
+<div class="tw"><table><tr><th>分组</th><th>健康分</th><th>评级</th><th>仓位建议</th><th>成分数</th></tr><tr><td>L2强势组</td><td class="num">80</td><td class="num">A</td><td class="num">70%</td><td class="num" style="color:var(--mut)">528</td></tr><tr><td>主题强势组</td><td class="num">77</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">1,073</td></tr><tr><td>策略强势组</td><td class="num">74</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">586</td></tr><tr><td>策略中性组</td><td class="num">71</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">1,417</td></tr><tr><td>L2中性组</td><td class="num">68</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">587</td></tr><tr><td>策略弱势组</td><td class="num">68</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">1,821</td></tr><tr><td>主题中性组</td><td class="num">68</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">2,888</td></tr><tr><td>主题弱势组</td><td class="num">65</td><td class="num">B</td><td class="num">50%</td><td class="num" style="color:var(--mut)">1,487</td></tr><tr><td>L2弱势组</td><td class="num">59</td><td class="num">C</td><td class="num">35%</td><td class="num" style="color:var(--mut)">666</td></tr></table></div>
+<div class="read"><p>最强 L2强势组（80 分）与最弱 L2弱势组（59 分）相差 <b>21</b> 分。没有分组给出低仓建议，弱势集中在少数板块。</p><p>分组分的用法是「找相对强」而不是「找绝对安全」：整体环境偏弱时，最强组的作用是回撤更小，不是逆势上涨。</p></div>
+
+<h2>五、资金活跃度 TOP 10</h2>
+<p style="font-size:13px;color:var(--mut)">评分 0–100；三字符依次是短线(10日)/中线(65日)/长线(250日)方向，
+<span class="rise">+</span> 净流入、<span class="fall">−</span> 净流出、0 中性。</p>
+<h3>短线（10 日）</h3>
+<div class="tw"><table><tr><th>#</th><th>指数</th><th>评分</th><th>方向</th></tr><tr><td class="num">1</td><td>消费50</td><td class="num" style="font-weight:600">98</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">2</td><td>家电龙头</td><td class="num" style="font-weight:600">95</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">3</td><td>中证白酒</td><td class="num" style="font-weight:600">93</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">4</td><td>消费80</td><td class="num" style="font-weight:600">89</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span></td></tr><tr><td class="num">5</td><td>软件指数</td><td class="num" style="font-weight:600">86</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">6</td><td>中证酒</td><td class="num" style="font-weight:600">84</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">7</td><td>信息安全</td><td class="num" style="font-weight:600">84</td><td class="num"><span style="color:var(--mut)">0</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">8</td><td>中证信创</td><td class="num" style="font-weight:600">84</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">9</td><td>互联金融</td><td class="num" style="font-weight:600">81</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">10</td><td>中证软件</td><td class="num" style="font-weight:600">81</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr></table></div>
+<h3>中线（65 日）</h3>
+<div class="tw"><table><tr><th>#</th><th>指数</th><th>评分</th><th>方向</th></tr><tr><td class="num">1</td><td>消费50</td><td class="num" style="font-weight:600">95</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">2</td><td>中证白酒</td><td class="num" style="font-weight:600">91</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">3</td><td>300消费</td><td class="num" style="font-weight:600">89</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span></td></tr><tr><td class="num">4</td><td>食品饮料</td><td class="num" style="font-weight:600">82</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span></td></tr><tr><td class="num">5</td><td>细分食品</td><td class="num" style="font-weight:600">82</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">6</td><td>中证酒</td><td class="num" style="font-weight:600">81</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">7</td><td>家电龙头</td><td class="num" style="font-weight:600">81</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">8</td><td>消费80</td><td class="num" style="font-weight:600">80</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--mut)">0</span></td></tr><tr><td class="num">9</td><td>CS食品饮</td><td class="num" style="font-weight:400">77</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">10</td><td>CS消费50</td><td class="num" style="font-weight:400">77</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span><span style="color:var(--up)">+</span></td></tr></table></div>
+<h3>长线（250 日）</h3>
+<div class="tw"><table><tr><th>#</th><th>指数</th><th>评分</th><th>方向</th></tr><tr><td class="num">1</td><td>科创材料</td><td class="num" style="font-weight:600">88</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">2</td><td>中证电信</td><td class="num" style="font-weight:600">80</td><td class="num"><span style="color:var(--up)">+</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">3</td><td>央企科技引领</td><td class="num" style="font-weight:400">77</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">4</td><td>科创半导体材料设备</td><td class="num" style="font-weight:400">77</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span></td></tr><tr><td class="num">5</td><td>300信息</td><td class="num" style="font-weight:400">76</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">6</td><td>工业4.0</td><td class="num" style="font-weight:400">76</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">7</td><td>CS智消费</td><td class="num" style="font-weight:400">76</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">8</td><td>智能制造</td><td class="num" style="font-weight:400">76</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">9</td><td>中证TMT</td><td class="num" style="font-weight:400">75</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--up)">+</span></td></tr><tr><td class="num">10</td><td>500信息</td><td class="num" style="font-weight:400">74</td><td class="num"><span style="color:var(--down)">-</span><span style="color:var(--down)">-</span><span style="color:var(--mut)">0</span></td></tr></table></div>
+<div class="read"><p>短线前十与长线前十只有 <b>0</b> 只重叠，说明资金是在换方向，不是在原来的主线上加仓；这种换方向的行情通常持续性差。</p><p>只在短线榜、不在长线榜的是 消费50、家电龙头、中证白酒、消费80、软件指数、中证酒，属于短期博弈品种。</p><p>只在长线榜、不在短线榜的是 科创材料、中证电信、央企科技引领、科创半导体材料设备、300信息、工业4.0，资金在撤但底子还在。</p><p>评分只反映资金活跃度，不区分流入流出方向；方向看三字符标签。当日三张表的评分普遍不高，说明是存量资金在少数板块里来回做，不是增量入场。</p></div>
+
+<h2>六、资金情绪</h2>
+<h3>6.1 融资与融券余额趋势（近 60 个交易日）</h3>
+
+<div class="kpi">
+<div><div class="k">融资余额</div><div class="v">20,748 亿</div>
+<div class="n">5 日 +5.1% · 20 日 -3.5%</div></div>
+<div><div class="k">融券余额</div><div class="v">230.2 亿</div>
+<div class="n">5 日 +4.2%</div></div>
+<div><div class="k">当日融资净买入</div><div class="v" style="color:var(--up)">53 亿</div>
+<div class="n">数据日 2026-12-03</div></div>
+</div>
+<div class="tw"><table><tr><th>融资余额走势</th></tr><tr><td><svg class="chart" viewBox="0 0 430 96" preserveAspectRatio="none"><polyline class="ln" style="stroke:var(--up)" points="8.0,8.0 14.9,8.7 21.8,11.4 28.7,9.5 35.6,9.4 42.5,10.1 49.4,10.7 56.3,12.8 63.2,13.4 70.1,13.3 77.0,12.3 83.9,11.8 90.8,11.7 97.7,9.5 104.6,9.1 111.5,9.5 118.4,11.7 125.3,16.0 132.2,17.0 139.1,21.9 146.0,21.7 152.9,23.8 159.8,24.6 166.7,26.0 173.6,27.6 180.5,32.5 187.4,34.6 194.3,35.7 201.2,36.0 208.1,36.2 215.0,39.9 221.9,43.6 228.8,44.2 235.7,46.7 242.6,46.5 249.5,50.4 256.4,56.6 263.3,58.2 270.2,62.9 277.1,62.9 284.0,61.8 290.9,64.9 297.8,63.1 304.7,63.2 311.6,62.2 318.5,62.2 325.4,64.4 332.3,68.0 339.2,70.9 346.1,72.4 353.0,75.0 359.9,81.2 366.8,82.8 373.7,82.5 380.6,85.7 387.5,88.0 394.4,86.8 401.3,78.5 408.2,76.0 415.1,73.8 422.0,73.0"/></svg><div class="pts" style="text-align:center;margin:6px 0 0">2026-09-02 25,100 → 2026-12-03 20,748 ｜ 区间 19,742 ~ 25,100</div></td></tr></table></div>
+<div class="tw"><table><tr><th>融券余额走势</th></tr><tr><td><svg class="chart" viewBox="0 0 430 96" preserveAspectRatio="none"><polyline class="ln" style="stroke:var(--accent)" points="8.0,72.9 14.9,78.7 21.8,88.0 28.7,83.2 35.6,77.5 42.5,69.7 49.4,69.0 56.3,72.4 63.2,67.5 70.1,67.2 77.0,65.4 83.9,64.4 90.8,58.9 97.7,52.5 104.6,51.0 111.5,54.5 118.4,59.4 125.3,64.1 132.2,57.2 139.1,55.1 146.0,47.4 152.9,43.2 159.8,38.3 166.7,39.9 173.6,38.1 180.5,44.6 187.4,40.9 194.3,35.7 201.2,37.8 208.1,45.6 215.0,46.4 221.9,39.4 228.8,36.4 235.7,39.3 242.6,33.2 249.5,54.4 256.4,57.6 263.3,52.3 270.2,48.8 277.1,42.1 284.0,42.5 290.9,48.1 297.8,41.5 304.7,39.1 311.6,38.0 318.5,39.2 325.4,33.4 332.3,30.4 339.2,24.2 346.1,23.3 353.0,21.3 359.9,32.1 366.8,27.4 373.7,23.6 380.6,32.2 387.5,31.9 394.4,16.8 401.3,11.1 408.2,11.2 415.1,8.0 422.0,8.2"/></svg><div class="pts" style="text-align:center;margin:6px 0 0">2026-09-02 205 → 2026-12-03 230 ｜ 区间 199 ~ 230</div></td></tr></table></div>
+<div class="read"><p>融资余额 20,748 亿元，5 日 +5.10%、20 日 -3.50%、60 日 -17.34%。单日波动仍在 0.5% 以上，杠杆资金还在调整仓位，没有进入平台期。</p><p>余额距 60 日高点 25,100 亿元（2026-09-02）回落 <b>17.34%</b>，已连续 60 个交易日没回到那个水平。回撤超过 1%，说明这一轮减仓是有规模的，不是零星调仓。</p><p>近 10 个交易日融资累计净买入 <b>132.2</b> 亿元，当日 <b>53</b> 亿元。累计为正，杠杆资金整体还在净流入，只是速度慢了。</p><p>融资余额的用法是看斜率不看绝对水平：余额走平意味着卖压释放接近尾声，但走平本身不构成买入信号，需要指数同步止跌。</p></div>
+
+<h3>6.2 个股融资净买入（当日流向，亿元）</h3>
+<div class="tw"><table><tr><th>净买入前十</th><th>代码</th><th>净买入</th></tr><tr><td>常山北明</td><td class="num" style="color:var(--mut)">000158</td><td class="num">+6.04</td></tr><tr><td>光迅科技</td><td class="num" style="color:var(--mut)">002281</td><td class="num">+4.03</td></tr><tr><td>神州数码</td><td class="num" style="color:var(--mut)">000034</td><td class="num">+3.79</td></tr><tr><td>利欧股份</td><td class="num" style="color:var(--mut)">002131</td><td class="num">+2.92</td></tr><tr><td>华工科技</td><td class="num" style="color:var(--mut)">000988</td><td class="num">+2.71</td></tr><tr><td>张江高科</td><td class="num" style="color:var(--mut)">600895</td><td class="num">+1.63</td></tr><tr><td>新易盛</td><td class="num" style="color:var(--mut)">300502</td><td class="num">+1.59</td></tr><tr><td>华特气体</td><td class="num" style="color:var(--mut)">688268</td><td class="num">+1.51</td></tr><tr><td>多氟多</td><td class="num" style="color:var(--mut)">002407</td><td class="num">+1.45</td></tr><tr><td>鼎龙股份</td><td class="num" style="color:var(--mut)">300054</td><td class="num">+1.39</td></tr></table></div>
+<div class="tw"><table><tr><th>净卖出前十</th><th>代码</th><th>净买入</th></tr><tr><td>网宿科技</td><td class="num" style="color:var(--mut)">300017</td><td class="num">-2.63</td></tr><tr><td>天孚通信</td><td class="num" style="color:var(--mut)">300394</td><td class="num">-2.00</td></tr><tr><td>宁德时代</td><td class="num" style="color:var(--mut)">300750</td><td class="num">-1.61</td></tr><tr><td>先导基电</td><td class="num" style="color:var(--mut)">600641</td><td class="num">-1.54</td></tr><tr><td>招商银行</td><td class="num" style="color:var(--mut)">600036</td><td class="num">-1.53</td></tr><tr><td>中国平安</td><td class="num" style="color:var(--mut)">601318</td><td class="num">-1.36</td></tr><tr><td>深南电路</td><td class="num" style="color:var(--mut)">002916</td><td class="num">-1.33</td></tr><tr><td>兆易创新</td><td class="num" style="color:var(--mut)">603986</td><td class="num">-1.33</td></tr><tr><td>华友钴业</td><td class="num" style="color:var(--mut)">603799</td><td class="num">-1.33</td></tr><tr><td>茂莱光学</td><td class="num" style="color:var(--mut)">688502</td><td class="num">-1.27</td></tr></table></div>
+<div class="read"><p>净买入前十合计 <b>27.1</b> 亿元，相当于全市场融资净买入的 <b>52%</b>。</p><p>行业归属：电信 3 只、其他 2 只、可选 1 只、信息 1 只。占比最高的是电信（3 只），其余分散在多个行业，属于分散式仓位回补，没有形成集中主线。</p><p>净卖出前十合计 15.9 亿元，看买卖两侧的行业是否对称：如果卖的是前期强势股、买的是低位品种，就是高低切换。</p></div>
+
+<h3>6.3 L1 行业融资余额分解（亿元）</h3>
+<div class="tw"><table class="wide"><tr><th>行业</th><th>融资余额</th><th>60 日</th><th>30 日</th><th>10 日</th><th>当日净买入</th><th>成分股</th></tr><tr><td>信息</td><td class="num">3,167</td><td class="num fall">-24.2%</td><td class="num fall">-13.2%</td><td class="num rise">+1.8%</td><td class="num rise">0.18</td><td class="num" style="color:var(--mut)">161</td></tr><tr><td>工业</td><td class="num">2,976</td><td class="num fall">-18.0%</td><td class="num fall">-10.4%</td><td class="num fall">-0.3%</td><td class="num fall">-0.78</td><td class="num" style="color:var(--mut)">355</td></tr><tr><td>金融</td><td class="num">2,511</td><td class="num fall">-9.2%</td><td class="num fall">-4.5%</td><td class="num rise">+1.2%</td><td class="num rise">0.97</td><td class="num" style="color:var(--mut)">137</td></tr><tr><td>材料</td><td class="num">1,828</td><td class="num fall">-17.7%</td><td class="num fall">-10.0%</td><td class="num fall">-0.4%</td><td class="num rise">9.03</td><td class="num" style="color:var(--mut)">174</td></tr><tr><td>电信</td><td class="num">1,128</td><td class="num fall">-28.1%</td><td class="num fall">-14.6%</td><td class="num rise">+5.9%</td><td class="num rise">5.79</td><td class="num" style="color:var(--mut)">65</td></tr><tr><td>可选</td><td class="num">911</td><td class="num fall">-15.3%</td><td class="num fall">-10.0%</td><td class="num fall">-1.0%</td><td class="num rise">3.53</td><td class="num" style="color:var(--mut)">126</td></tr><tr><td>医药</td><td class="num">779</td><td class="num fall">-15.7%</td><td class="num fall">-8.3%</td><td class="num fall">-1.7%</td><td class="num fall">-0.20</td><td class="num" style="color:var(--mut)">118</td></tr><tr><td>消费</td><td class="num">485</td><td class="num fall">-14.5%</td><td class="num fall">-9.0%</td><td class="num rise">+0.9%</td><td class="num fall">-1.11</td><td class="num" style="color:var(--mut)">50</td></tr></table></div>
+<div class="read"><p>60 日降幅最大的是 电信（-28.1%），30 日 -14.6%、10 日 +5.9%。</p><p>8 / 8 个行业的 10 日变化好于 30 日变化，即流出速度在放缓，这是止跌的前置条件之一。</p><p>口径：按各行业指数最新成分股（季度快照）汇总个股融资余额，与交易所按行业分类统计略有差异，看趋势不看绝对值。</p></div>
+
+<h3>6.4 龙虎榜</h3>
+<div class="tw"><table><tr><th>个股</th><th>上榜原因</th><th>净额</th><th>机构净额</th></tr><tr><td>常山北明</td><td>连续三个交易日内涨幅偏离值累计达20</td><td class="num" style="color:rise">+5.33</td><td class="num" style="color:fall">-0.15</td></tr><tr><td>东方海洋</td><td>涨幅偏离值达7%的证券</td><td class="num" style="color:rise">+2.75</td><td class="num" style="color:rise">+0.11</td></tr><tr><td>荣联科技</td><td>换手率达20%的证券</td><td class="num" style="color:rise">+2.64</td><td class="num" style="color:rise">+0.41</td></tr><tr><td>江南化工</td><td>连续三个交易日内涨幅偏离值累计达20</td><td class="num" style="color:rise">+2.56</td><td class="num" style="color:fall">-1.06</td></tr><tr><td>山东威达</td><td>连续三个交易日内涨幅偏离值累计达20</td><td class="num" style="color:rise">+2.10</td><td class="num" style="color:fall">-0.31</td></tr><tr><td>高新发展</td><td>涨幅偏离值达7%的证券</td><td class="num" style="color:rise">+2.09</td><td class="num" style="color:fall">-0.31</td></tr><tr><td>电科网安</td><td>连续三个交易日内涨幅偏离值累计达20</td><td class="num" style="color:rise">+1.94</td><td class="num" style="color:rise">+0.10</td></tr><tr><td>中国长城</td><td>涨幅偏离值达7%的证券</td><td class="num" style="color:rise">+1.80</td><td class="num" style="color:fall">-0.26</td></tr></table></div>
+<div class="read"><p>上榜 36 只，净买入为正 20 只、为负 16 只，合计净额 18.46 亿元，机构席位 -5.19 亿元（11 只机构净买）。</p><p>龙虎榜的样本只覆盖异动股，作用是看游资与机构的方向是否一致：机构与游资方向不一致时，以机构为准。</p></div>
+
+<h2>七、指汇盈观点：提取、验证与交易方向</h2>
+<h3>7.1 最新文章</h3>
+<div class="tw"><table class="wide"><tr><th>发布时间</th><th>标题</th><th>开篇要点</th><th>链接</th></tr><tr><td style="white-space:nowrap">2026-12-04 18:04:41</td><td>情绪日内反转！海外又有一些利空出现了</td><td style="color:var(--mut);text-align:left">10点前的A股，外围费城半导体指数上涨接近4%，韩国综合指数上涨接近3%，底部反弹已经已经超20%。这种情况后面要好一些，美…</td><td style="white-space:nowrap"><a href="https://www.sohu.com/a/1110434089_120994993" target="_blank" rel="noopener">原文</a></td></tr><tr><td style="white-space:nowrap">2026-12-04 18:02:44</td><td>全球科技大跌！今天行情跳水的原因是这个</td><td style="color:var(--mut);text-align:left">市场看到的，是OA两家AI巨头的ARR年化收入开始间歇性miss，担心未来半年如果没有新的超级应用诞生，AI增速会逐渐下降，…</td><td style="white-space:nowrap"><a href="https://www.sohu.com/a/1110433669_120994993" target="_blank" rel="noopener">原文</a></td></tr><tr><td style="white-space:nowrap">2026-12-04 09:58:37</td><td>情绪继续熄火！资金开始换有刺激方向进攻</td><td style="color:var(--mut);text-align:left">大资金连续两天增持后，今天并没有增持的情况。但当前情绪上还是偏向科技的，部分科技大权重表现不行，华为昇腾链大涨后也出现了震荡…</td><td style="white-space:nowrap"><a href="https://www.sohu.com/a/1110171429_120994993" target="_blank" rel="noopener">原文</a></td></tr><tr><td style="white-space:nowrap">2026-12-04 09:57:37</td><td>国债收益率新低！红利资产上涨空间打开了</td><td style="color:var(--mut);text-align:left">红利股股债收益差目前处于过去10年估值百分位的67.71%，虽然说不是最高，但也挺高的了，说明红利股相对债券的性价比还不错。…</td><td style="white-space:nowrap"><a href="https://www.sohu.com/a/1110170352_120994993" target="_blank" rel="noopener">原文</a></td></tr></table></div>
+<h3>7.2 文章说了什么（观点提取）</h3>
+<div class="read"><p>《情绪日内反转！海外又有一些利空出现了》：10点前的A股，外围费城半导体指数上涨接近4%，韩国综合指数上涨接近3%，底部反弹已经已经超20%。这种情况后面要好一些，美股要23小时交易了，他们周日晚上9点就开始实行，对应的时间段是夜盘，而我们这边是周一…</p><p>《全球科技大跌！今天行情跳水的原因是这个》：市场看到的，是OA两家AI巨头的ARR年化收入开始间歇性miss，担心未来半年如果没有新的超级应用诞生，AI增速会逐渐下降，美国经济存在增速放缓的风险。因为市场对AI增速放缓的担忧，会不断下调未来2年的业绩预…</p><p>《情绪继续熄火！资金开始换有刺激方向进攻》：大资金连续两天增持后，今天并没有增持的情况。但当前情绪上还是偏向科技的，部分科技大权重表现不行，华为昇腾链大涨后也出现了震荡，那么就炒作别的。一个是大军工板块，近期催化也比较多，前面有军工电子主要元器件公司1…</p><p>《国债收益率新低！红利资产上涨空间打开了》：红利股股债收益差目前处于过去10年估值百分位的67.71%，虽然说不是最高，但也挺高的了，说明红利股相对债券的性价比还不错。所以，如果红利指数还是横盘震荡不动，但国债收益率不断下跌（国债价格不断上涨），那么红…</p></div>
+<h3>7.3 逐条验证（当日盘面对照）</h3>
+<div class="tw"><table><tr><th>关键词</th><th>文中语气</th><th>对应指数</th><th>当日涨跌</th><th>判定</th></tr><tr><td>科技</td><td>偏多</td><td>金融科技</td><td class="num fall">-0.96%</td><td><span class="done no">相反</span></td></tr><tr><td>半导体</td><td>偏多</td><td>科创半导体材料设备</td><td class="num fall">-1.91%</td><td><span class="done no">相反</span></td></tr><tr><td>芯片</td><td>偏空</td><td>芯片产业</td><td class="num fall">-1.99%</td><td><span class="done ok">一致</span></td></tr><tr><td>算力</td><td>偏多</td><td>SHS人工智能50</td><td class="num fall">-3.10%</td><td><span class="done no">相反</span></td></tr><tr><td>AI</td><td>偏多</td><td>科创AI</td><td class="num fall">-2.82%</td><td><span class="done no">相反</span></td></tr><tr><td>军工</td><td>偏多</td><td>军工龙头</td><td class="num fall">-1.34%</td><td><span class="done no">相反</span></td></tr><tr><td>银行</td><td>偏多</td><td>中证银行</td><td class="num rise">+0.81%</td><td><span class="done ok">一致</span></td></tr><tr><td>煤炭</td><td>偏空</td><td>中证煤炭</td><td class="num fall">-1.99%</td><td><span class="done ok">一致</span></td></tr><tr><td>化工</td><td>中性</td><td>细分化工</td><td class="num fall">-3.95%</td><td><span class="done lag">无法判定</span></td></tr><tr><td>黄金</td><td>偏空</td><td>SSH黄金股票</td><td class="num fall">-3.36%</td><td><span class="done ok">一致</span></td></tr></table></div>
+<p class="pts">判定规则：取关键词前后 60 字，数「涨/反弹/新高」与「跌/回落/走弱」出现次数定语气；
+语气与对应指数当日涨跌同向记「一致」，反向记「相反」。这是粗筛，不替代人工阅读。</p>
+<div class="read"><p>科技与半导体偏多判断不成立：费城半导体隔夜涨4.0%，但当日金融科技跌0.96%、科创半导体材料设备跌1.91%、芯片产业跌1.99%，创业板指跌4.48%、科创50跌1.6%，海外催化未传导至A股，反而全线走弱。</p><p>AI与算力偏多判断不成立：SHS人工智能50当日跌3.1%、科创AI跌2.82%，中证2000跌4.69%、中证1000跌3.89%，小盘与AI方向跌幅居前，情绪由科技转向普跌。</p><p>军工偏多判断不成立：军工龙头当日跌1.34%，虽跌幅小于创业板指与中证2000，但未兑现上涨，仅体现相对抗跌，属部分成立偏弱。</p><p>银行偏多判断成立：中证银行当日涨0.81%，是关键词核对中唯一上涨的偏多方向，与全市场467家上涨、5158家下跌的普跌格局形成对照。</p></div>
+<h3>7.4 可见的交易方向与操作手段</h3>
+<div class="read"><p>方向一：红利与低波防御 → 依据：当日中证红利仅跌 0.46%、800红利低波逆势涨 0.56%，而中证2000跌 4.69%、创业板指跌 4.48%，红利相对全市场超额明显；同时文章提出国债收益率创新低后红利股相对债券性价比抬升，当日银行指数涨 0.81% 与「银行偏多」关键词验证一致 → 工具类型：红利类、红利低波类板块指数与对应 ETF 类别 → 触发条件：全市场涨跌家数比继续低于 1、且红利低波相对宽基保持正超额时维持该方向 → 失效条件：单日上涨家数回升至 3000 家以上、资金明显回流高弹性成长，或红利低波单日跌幅超过宽基。</p><p>方向二：科技成长暂缓加仓、以观察为主 → 依据：当日科创50跌 1.6%、创业板指跌 4.48%，金融科技、中证软件、半导体材料设备、芯片产业全线下跌，文章关键词核对中科技、半导体、算力、AI 四项「偏多」观点全部判为相反，仅「芯片偏空」一致；健康分 62 分、C 级，50 日均线上方占比仅 18.6%，抛盘信号触发 5 项并给出强制清仓 → 工具类型：宽基与科技类板块指数仅作观察标的，不新增敞口 → 触发条件：等出现放量突破数明显回升、涨跌家数比回到 1 以上再重新评估 → 失效条件：若次日科技类指数放量收复当日跌幅且上涨家数大幅扩张，则「暂缓」判断失效。</p><p>方向三：内需消费方向跟踪 → 依据：资金活跃度 10 日与 65 日榜首均被消费50、中证白酒、家电龙头、消费80 占据，短中期重叠 5 项全部集中在消费主题；文章亦提出可适当加入高股息消费仓位作为进可攻退可守的选择 → 工具类型：消费类、食品饮料类板块指数与对应 ETF 类别 → 触发条件：消费方向在资金活跃度榜单继续居前、且在两融口径下消费板块净额转正时提高关注 → 失效条件：消费主题跌出短中期活跃度前列，或两融消费板块净额持续为负、板块补跌。</p><p>反方风险：以上方向均建立在当日极端普跌、情绪指标偏弱的基础上。若海外 AI 利空被快速消化、外围科技反弹带动 A 股科技放量反攻，则红利与低波的相对优势会迅速收敛，防御方向反而跑输。若指数继续单边下行，红利板块也难以独善其身，只是跌幅更小。消费方向的资金活跃度是滞后统计，若资金已在高位兑现，榜单居前反而可能是反向信号。</p></div>
+
+<h2>八、口径与数据缺口</h2>
+<ul style="font-size:13.5px;color:var(--tx)">
+<li>交易日 2026-12-04；行情与指数为 EOD 收盘数据，两融与龙虎榜为
+2026-12-03 数据（两个源发布时间不同，页面分别标明）。</li>
+<li>健康分、卖出评分、行业分组分、资金活跃度均来自本地日更库；资金活跃度评分口径见
+<code>src/scanners/index_capital_flow.py</code>。</li>
+<li>指汇盈文章以搜狐号镜像为主（公众号原页需订阅号后台，见 progress 教训 202）；镜像不覆盖的图文，用微信原文链接单篇导入（scripts/import_gzh_url.py，source=wechat）。视频稿无正文段落，不入库。</li>
+<li>行业组成分快照日 2026-11-01，季度更新，非当日实时成分。</li>
+<li>指数 EOD 到位率：当日 <b>392</b> / 上一交易日 430 个代码有收盘价，比上一交易日少 <b>38</b> 个；缺少的指数在「主要指数表现」里显示为 —，行业分组与资金活跃度也按库内已有数据计算；
+指数估值（PE/PB/股息率）最新到 <b>2026-12-04</b>。</li>
+</ul>
+
+<h2>九、历史</h2>
+<div class="tw"><table class="wide"><tr><th>日期</th><th>一句话结论</th></tr><tr><td style="white-space:nowrap"><a href="2026-12-03/index.html">2026-12-03</a></td><td>早盘意外跳水！背后可能是哪些资金卖出？</td></tr><tr><td style="white-space:nowrap"><a href="2026-12-02/index.html">2026-12-02</a></td><td>尾盘继续买入！大资金还有多少子弹能护盘</td></tr><tr><td style="white-space:nowrap"><a href="2026-12-01/index.html">2026-12-01</a></td><td>午后大爆发！行情又要重现924牛市了？</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-30/index.html">2026-11-30</a></td><td>午后大爆发！行情又要重现924牛市了？</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-27/index.html">2026-11-27</a></td><td>午后大爆发！行情又要重现924牛市了？</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-26/index.html">2026-11-26</a></td><td>全球科技调整！市场要跌回924启动时了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-25/index.html">2026-11-25</a></td><td>全球科技调整！市场要跌回924启动时了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-24/index.html">2026-11-24</a></td><td>海外科技大跌！市场正在担心的一些问题</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-20/index.html">2026-11-20</a></td><td>流动性危机蔓延</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-19/index.html">2026-11-19</a></td><td>英伟达换人发酵！AI叙事逻辑可能被打破了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-18/index.html">2026-11-18</a></td><td>英伟达换人发酵！AI叙事逻辑可能被打破了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-17/index.html">2026-11-17</a></td><td>英伟达换人发酵！AI叙事逻辑可能被打破了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-16/index.html">2026-11-16</a></td><td>行情日内大跳水！科技内部主线可能要换了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-13/index.html">2026-11-13</a></td><td>行情日内大跳水！科技内部主线可能要换了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-12/index.html">2026-11-12</a></td><td>行情日内大跳水！科技内部主线可能要换了</td></tr><tr><td style="white-space:nowrap"><a href="2026-11-05/index.html">2026-11-05</a></td><td>交易「油价崩 + 港股科技 + 绿能」，并完成从预期到兑现的切换：油头化工彻底胜出、气头转跌，能源链全天被抛售，价值（红利）继续被抛弃。</td></tr></table></div>
+
+<div class="ft">生成器 <code>scripts/gen_daily_market_summary.py</code>（daily_update.py 末两步自动执行）
+｜ 数据源：本地 <code>lixinger.db</code> + <code>gzh.db</code> ｜
+本页为盘面事实的规则化汇总，不构成买卖建议、目标价或仓位建议。</div>
+</div><script>
+(function(){var K='ml-theme';
+try{var s=localStorage.getItem(K);if(s)document.documentElement.dataset.theme=s;}catch(e){}
+window.toggleTheme=function(){var c=document.documentElement.dataset.theme==='dark'?'light':'dark';
+document.documentElement.dataset.theme=c;try{localStorage.setItem(K,c);}catch(e){}};})();
+</script></body></html>

@@ -389,6 +389,7 @@ def build_html(doc, cfg):
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <title>100 万配置计划 · 盘后对照</title>
 <style>
   :root {{ color-scheme: dark; }}
@@ -546,6 +547,7 @@ def build_advice_html(doc, cfg):
 
     tpl = """<!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>每日评估建议 · 100 万配置</title>
 <script src="/shared/js/echarts.min.js"></script>
@@ -651,6 +653,7 @@ CHARTS.forEach(function(s){{
 
 __PLAN_TPL__ = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>投资规划 · 100 万池</title>
 <style>

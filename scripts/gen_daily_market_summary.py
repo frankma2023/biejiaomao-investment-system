@@ -1366,6 +1366,8 @@ def render(d):
 
     # ── LLM 生成的叙事（有则覆盖模板段落，只覆盖文字，不动表格与数字） ──
     llm = d.get('llm') or {}
+    # 无 LLM 缓存时这三段没有模板来源，必须先给占位，否则渲染报 UnboundLocalError
+    read_points = read_check = read_trade = rbox('本章依赖 LLM 观点提取，本次未生成。')
     if llm:
         def llm_box(key, default, cap=4):
             paras = [str(x).strip() for x in (llm.get(key) or [])
@@ -1401,6 +1403,7 @@ def render(d):
 <html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <title>{date} 大盘交易总结</title><style>{CSS}{CSS_EXTRA}</style></head><body><div class="wrap">
 <div class="top"><span class="thm" onclick="toggleTheme()">◐</span>
 <b>大盘交易总结 · {date}</b> ｜ 口径：EOD 收盘 ｜ 两融数据日 {esc((d['margin'] or {}).get('date', '—'))} ｜
