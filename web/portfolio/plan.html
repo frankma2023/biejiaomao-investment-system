@@ -127,6 +127,44 @@ td.why{font-size:12.5px;color:var(--mute)}
 .pill.hold{background:var(--blue-bg);color:var(--blue)}
 .inst-hint{font-size:11.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
 
+/* 决策卡 */
+.decs{display:flex;flex-direction:column;gap:14px}
+.dec{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px 18px;
+  box-shadow:var(--shadow)}
+.dec.now{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+.dec-h{display:flex;align-items:flex-start;gap:12px}
+.dec-no{flex:none;width:24px;height:24px;border-radius:8px;background:var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  color:var(--mute);margin-top:2px}
+.dec.now .dec-no{background:var(--teal);color:#fff}
+.dec-t h3{font-size:16.5px;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dec-t h3 em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.dec-sub{font-size:12px;color:var(--mute);margin-top:5px;font-variant-numeric:tabular-nums}
+.dec-h .pill{margin-left:auto;flex:none}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:13px}
+.met{background:var(--line2);border-radius:10px;padding:9px 12px}
+.met i{display:block;font-style:normal;font-size:11.5px;color:var(--mute)}
+.met b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.met s{display:block;text-decoration:none;font-size:11.5px;color:var(--mute);margin-top:1px}
+.dec-line{display:flex;gap:12px;margin-top:11px;font-size:13.5px;color:var(--ink2);line-height:1.65}
+.dec-line>i{flex:0 0 84px;font-style:normal;color:var(--mute);font-size:12px;line-height:1.75}
+.dec-line>span{flex:1}
+.funds-line{align-items:flex-start}
+.funds{list-style:none;margin:0;padding:0;flex:1}
+.funds li{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:5px 0;
+  border-bottom:1px dashed var(--line2);font-variant-numeric:tabular-nums}
+.funds li:last-child{border-bottom:0;padding-bottom:0}
+.funds li b{font-weight:650}
+.funds .nm{color:var(--ink2)}
+.funds em{font-style:normal;font-weight:650;margin-left:auto}
+.funds s{text-decoration:none;color:var(--mute);font-size:11.5px;flex-basis:100%}
+.legs-tbl{width:100%;border-collapse:collapse;margin-top:13px;font-size:13px}
+.legs-tbl th{font-size:11px;text-transform:none;letter-spacing:0;padding:6px 8px;
+  background:transparent;border-bottom:1px solid var(--line)}
+.legs-tbl td{padding:8px;border-bottom:1px solid var(--line2)}
+.legs-tbl td s{display:block;text-decoration:none;font-size:11px;color:var(--mute);font-weight:400}
+.legs-tbl tr:last-child td{border-bottom:0}
+
 /* 三桶 */
 .buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
 .bk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
@@ -220,24 +258,16 @@ footer p{margin:5px 0;max-width:74em}
   table{font-size:13px}
   .panel{padding:16px}
 
-  /* 表格改卡片：手机上一列读，不横向滚动 */
-  .tblwrap.acts-wrap{border:0;box-shadow:none;background:transparent;overflow:visible}
-  table.acts{display:block}
-  table.acts thead{display:none}
-  table.acts tbody{display:block}
-  table.acts tr{display:block;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;padding:6px 0}
-  table.acts tr.next{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
-  table.acts td{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
-    border:0;padding:6px 14px;text-align:right}
-  table.acts td::before{content:attr(data-label);color:var(--mute);font-size:12px;
-    flex:none;text-align:left}
-  table.acts td[data-label="品种"],table.acts td[data-label="依据"]{text-align:left}
-  table.acts td[data-label="品种"]::before,table.acts td[data-label="依据"]::before{display:none}
-  table.acts td[data-label="品种"]{display:block;font-size:15px;padding-top:10px}
-  table.acts td[data-label="依据"]{display:block;color:var(--mute);font-size:12.5px;
-    padding-bottom:10px;border-top:1px dashed var(--line2);margin-top:4px}
-  table.acts td[data-label="顺序"]{display:none}
+  /* 决策卡：手机上一列读 */
+  .dec{padding:14px}
+  .dec-h{flex-wrap:wrap}
+  .dec-h .pill{margin-left:auto}
+  .mets{grid-template-columns:1fr 1fr;gap:8px}
+  .met b{font-size:16px}
+  .dec-line{flex-direction:column;gap:3px}
+  .dec-line>i{flex:none}
+  .funds em{margin-left:0;flex-basis:100%}
+  .legs-tbl{display:block;overflow-x:auto}
 }
 @media print{
   .top,.hero-acts,button{display:none}
@@ -277,8 +307,8 @@ footer p{margin:5px 0;max-width:74em}
             </div>
           </div>
         </div>
-        <dl style="margin-top:16px"><div class="kv"><dt>满仓总目标</dt><dd>100 万</dd></div><div class="kv"><dt>按信号的目标仓位</dt><dd>63.8 万</dd></div><div class="kv"><dt>已记录持仓</dt><dd>0.0 万</dd></div><div class="kv"><dt>当前阶段</dt><dd>建底仓</dd></div></dl>
-        <div class="mini">按信号结构：进攻 54% · 防守 22% · 现金 24%</div>
+        <dl style="margin-top:16px"><div class="kv"><dt>满仓总目标</dt><dd>100 万</dd></div><div class="kv"><dt>按信号的目标仓位</dt><dd>68.7 万</dd></div><div class="kv"><dt>已记录持仓</dt><dd>0.0 万</dd></div><div class="kv"><dt>当前阶段</dt><dd>建底仓</dd></div></dl>
+        <div class="mini">按信号结构（分母为今日目标 68.7 万，未分配计入现金）：进攻 51% · 防守 28% · 现金 22%</div>
       </div>
     </div>
     <div class="readguide">
@@ -352,20 +382,114 @@ footer p{margin:5px 0;max-width:74em}
 
 <section id="actions">
   <div class="wrap">
-    <div class="sec-head"><h2>现在该做什么</h2><p>首期 20 万 · 按顺序填</p></div>
-    <p class="lede">表里只有一个「现在买」，其余都是「排队等」。把这一笔买完、记账，
-      第二天打开这个页面，它会自动指到下一笔。</p>
-    <div class="tblwrap acts-wrap">
-      <table class="acts">
-        <thead><tr><th class="n">顺序</th><th>品种</th><th class="n">首期额度</th>
-          <th class="n">已投</th><th class="n">还差</th><th>动作</th><th>为什么给它这么多</th></tr></thead>
-        <tbody><tr class="next"><td class="n" data-label="顺序">1</td><td data-label="品种"><b>宽基</b><div class="inst-hint">022430 53% · 110020 47%</div></td><td class="n" data-label="首期额度">5.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">5.0</td><td data-label="动作"><span class="pill buy">现在买</span></td><td class="why" data-label="依据">回撤 20% 达标</td></tr><tr class=""><td class="n" data-label="顺序">2</td><td data-label="品种"><b>微盘（真微盘通道）</b><div class="inst-hint">320016 67% · 165531 33%</div></td><td class="n" data-label="首期额度">3.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">3.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤 20% 达标，建主仓（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">3</td><td data-label="品种"><b>小盘增强</b><div class="inst-hint">000006 60% · 001917 40%</div></td><td class="n" data-label="首期额度">4.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">4.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤超三成（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">4</td><td data-label="品种"><b>成长卫星（创业板50 + 科创100）</b><div class="inst-hint">018482 60% · 020291 40%</div></td><td class="n" data-label="首期额度">3.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">3.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">回撤腰斩，极端低估区（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">5</td><td data-label="品种"><b>黄金</b><div class="inst-hint">518880 50% · 000216 50%</div></td><td class="n" data-label="首期额度">2.0</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">2.0</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">距高点跌三成（待确认，暂按上一档）</td></tr><tr class=""><td class="n" data-label="顺序">6</td><td data-label="品种"><b>红利与自由现金流</b><div class="inst-hint">009051 53% · 023917 47%</div></td><td class="n" data-label="首期额度">1.5</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">1.5</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">极端高位，等回落</td></tr><tr class=""><td class="n" data-label="顺序">7</td><td data-label="品种"><b>海外债</b><div class="inst-hint">511260 50% · 007360 50%</div></td><td class="n" data-label="首期额度">1.5</td><td class="n" data-label="已投">0.0</td><td class="n" data-label="还差">1.5</td><td data-label="动作"><span class="pill wait">排队等</span></td><td class="why" data-label="依据">收益率回落，降息交易已走一段，不加</td></tr></tbody>
-      </table>
-    </div>
+    <div class="sec-head"><h2>现在该做什么</h2><p>九个品种逐条拆开 · 数据 2026-12-11</p></div>
+    <p class="lede">每张卡回答四件事：<b>给多少</b>（今天的目标额与系数）、<b>凭什么</b>（回撤或估值，
+      带绝对值与 3 年分位）、<b>买哪只</b>（名称、代码、金额、费率）、<b>下一步</b>（再跌多少、或估值回到哪一档，系数怎么变）。
+      只有一张卡标「现在买」，其余是排队或已完成。</p>
+    <div class="decs">
+    <article class="dec now">
+      <div class="dec-h">
+        <span class="dec-no">1</span>
+        <div class="dec-t"><h3>宽基<em>市场 β</em></h3>
+          <div class="dec-sub">今天的目标 12.0 万（满仓 15 万 · 系数 0.80）
+            · 已投 0.0 万 · 首期额度 5.0 万</div></div>
+        <span class="pill buy">现在买 5.0 万</span>
+      </div>
+      <div class="mets"><div class="met"><i>中证A500 回撤</i><b>−24.6%</b><s>高点 2026-06-22</s></div><div class="met"><i>A500 PE</i><b>15.46</b><s>近 538 日 44% 分位</s></div><div class="met"><i>沪深300 PE</i><b>13.37</b><s>3 年 60% 分位</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤 20% 达标；系数 0.80 → 目标 12.0 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>022430</b><span class="nm">华夏中证A500ETF联接A（000510）</span><em>6.4 万 · 53%</em><s>管理 0.15% · 托管 0.05% · 申购 0.80%</s></li><li><b>110020</b><span class="nm">易方达沪深300ETF联接A（000300）</span><em>5.6 万 · 47%</em><s>管理 0.15% · 托管 0.05% · 申购 1.00%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>回撤再深到 -25% → 系数 1.00（目标 15.0 万）；PE 3 年 >90% → 上限系数 0.40</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">2</span>
+        <div class="dec-t"><h3>微盘（真微盘通道）<em>散户对手盘溢价</em></h3>
+          <div class="dec-sub">今天的目标 6.8 万（满仓 15 万 · 系数 0.45）
+            · 已投 0.0 万 · 首期额度 3.0 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      <div class="mets"><div class="met"><i>微盘400 回撤</i><b>−20.9%</b><s>高点 2026-05-11（8,689）</s></div><div class="met"><i>两市 20 日均成交</i><b>1.63 万亿</b><s>散户活跃度，低于 1 万亿减配</s></div><div class="met"><i>确认天数</i><b>17/20</b><s>跌破当日不算数</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤 20% 达标，建主仓；这次按上一档 0.45 给（确认中 17/20 个交易日），确认后升档 → 目标 6.8 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>320016</b><span class="nm">诺安多策略A（β400 0.81）</span><em>4.6 万 · 67%</em><s>管理 1.20% · 托管 0.20% · 申购 0.80%</s></li><li><b>165531</b><span class="nm">中信保诚多策略A（β400 0.56）</span><em>2.2 万 · 33%</em><s>管理 1.20% · 托管 0.20% · 申购 1.20%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>回撤再深到 -25% → 系数 0.85（目标 12.8 万）；两市 20 日均成交 <1 万亿 → 上限 0.30；两市 20 日均成交 <0.8 万亿 → 上限 0.15</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">3</span>
+        <div class="dec-t"><h3>小盘增强<em>中证2000 增强与选股 α</em></h3>
+          <div class="dec-sub">今天的目标 8.0 万（满仓 10 万 · 系数 0.80）
+            · 已投 0.0 万 · 首期额度 4.0 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      <div class="mets"><div class="met"><i>中证2000 回撤</i><b>−30.8%</b><s>高点 2026-05-13</s></div><div class="met"><i>中证2000 PE</i><b>118.81</b><s>3 年 56% 分位（亏损面大，仅参考）</s></div><div class="met"><i>确认天数</i><b>5/20</b><s>跌破当日不算数</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤超三成；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 8.0 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>000006</b><span class="nm">西部利得量化成长A（β2000 0.48）</span><em>4.8 万 · 60%</em><s>管理 1.20% · 托管 0.10% · 申购 1.20%</s></li><li><b>001917</b><span class="nm">招商量化精选A（β2000 0.56）</span><em>3.2 万 · 40%</em><s>管理 1.20% · 托管 0.20% · 申购 1.20%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>已在最深一档，再跌也不加；PE 3 年 >85% → 上限系数 0.50</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">4</span>
+        <div class="dec-t"><h3>成长卫星（创业板50 + 科创100）<em>高弹性，只在极端低估时买</em></h3>
+          <div class="dec-sub">今天的目标 4.0 万（满仓 5 万 · 系数 0.80）
+            · 已投 0.0 万 · 首期额度 3.0 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      <div class="mets"><div class="met"><i>创业板50 回撤</i><b>−51.7%</b><s>高点 2026-06-25</s></div><div class="met"><i>创业板50 PE</i><b>20.92</b><s>3 年 2% 分位</s></div><div class="met"><i>科创100 PE</i><b>60.05</b><s>3 年 2% 分位</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>回撤腰斩，极端低估区；这次按上一档 0.80 给（确认中 5/20 个交易日），确认后升档 → 目标 4.0 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>018482</b><span class="nm">鹏华创业板50ETF联接A（399673）</span><em>2.4 万 · 60%</em><s>管理 0.15% · 托管 0.05% · 申购 0.40%</s></li><li><b>020291</b><span class="nm">华夏科创100ETF联接A（000698）</span><em>1.6 万 · 40%</em><s>管理 0.15% · 托管 0.05% · 申购 0.50%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>已在最深一档，再跌也不加</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">5</span>
+        <div class="dec-t"><h3>黄金<em>抗通胀与避险，左侧</em></h3>
+          <div class="dec-sub">今天的目标 3.9 万（满仓 7 万 · 系数 0.55）
+            · 已投 0.0 万 · 首期额度 2.0 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      <div class="mets"><div class="met"><i>伦敦金</i><b>3,733</b><s>2026-12-11</s></div><div class="met"><i>距高点</i><b>−31.1%</b><s>高点 2026-01-28（5,415）</s></div><div class="met"><i>确认天数</i><b>1/20</b><s>跌破当日不算数</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>距高点跌三成；这次按上一档 0.55 给（确认中 1/20 个交易日），确认后升档 → 目标 3.9 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>518880</b><span class="nm">华安黄金ETF（场内）</span><em>1.9 万 · 50%</em><s>管理 0.50% · 托管 0.10%</s></li><li><b>000216</b><span class="nm">华安黄金联接A（场外）</span><em>1.9 万 · 50%</em><s>管理 0.50% · 托管 0.10% · 申购 0.50%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>回撤再深到 -35% → 系数 0.85（目标 6.0 万）</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">6</span>
+        <div class="dec-t"><h3>红利与自由现金流<em>现金流</em></h3>
+          <div class="dec-sub">今天的目标 7.5 万（满仓 13 万 · 系数 0.58）
+            · 已投 0.0 万 · 首期额度 1.5 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      
+      <table class="legs-tbl"><thead><tr><th>腿</th><th class="n">PE</th><th class="n">PB</th><th class="n">股息率</th><th class="n">系数</th><th class="n">这笔目标</th></tr></thead><tbody><tr><td><b>中证红利</b> <code>000922</code></td><td class="n">9.09<s>3 年 96%</s></td><td class="n">0.88<s>3 年 95%</s></td><td class="n">4.01%<s>3 年 4%</s></td><td class="n">0.20</td><td class="n"><b>1.4 万</b></td></tr><tr><td><b>国证自由现金流</b> <code>980092</code></td><td class="n">12.27<s>近 541 日 19%</s></td><td class="n">1.33<s>近 541 日 4%</s></td><td class="n">4.10%<s>近 541 日 97%</s></td><td class="n">1.00</td><td class="n"><b>6.1 万</b></td></tr></tbody></table>
+      <div class="dec-line"><i>为什么是这个数</i><span>中证红利 96% 分位 → 系数 0.20（极端高位，等回落）；国证自由现金流 19% 分位 → 系数 1.00（估值低位，满仓）。按份额加权后总系数 0.58，目标 7.5 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>009051</b><span class="nm">易方达中证红利ETF联接A（000922）</span><em>4.0 万 · 53%</em><s>管理 0.15% · 托管 0.05% · 申购 0.50%</s></li><li><b>023917</b><span class="nm">华夏国证自由现金流联接A（980092）</span><em>3.5 万 · 47%</em><s>管理 0.15% · 托管 0.05% · 申购 0.80%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>中证红利 PE 回到 101% 分位以下 → 系数 0.20；国证自由现金流 PE 回到 30% 分位以下 → 系数 1.00</span></div>
+    </article>
+    <article class="dec ">
+      <div class="dec-h">
+        <span class="dec-no">7</span>
+        <div class="dec-t"><h3>海外债<em>利率下行期权</em></h3>
+          <div class="dec-sub">今天的目标 1.5 万（满仓 10 万 · 系数 0.15）
+            · 已投 0.0 万 · 首期额度 1.5 万</div></div>
+        <span class="pill wait">排队等</span>
+      </div>
+      <div class="mets"><div class="met"><i>美国 10Y</i><b>4.88%</b><s>2026-12-11</s></div><div class="met"><i>近 2 年位置</i><b>88% 分位</b><s>越高越接近「再加息」假设</s></div><div class="met"><i>触发线</i><b>5.30%</b><s>站上才满配；当前每低 0.1pp 减一档</s></div></div>
+      
+      <div class="dec-line"><i>为什么是这个数</i><span>收益率回落，降息交易已走一段，不加；系数 0.15 → 目标 1.5 万。</span></div>
+      <div class="dec-line funds-line"><i>买什么</i><ul class="funds"><li><b>511260</b><span class="nm">十年国债ETF（人民币替代）</span><em>0.8 万 · 50%</em><s>管理 0.15% · 托管 0.05%</s></li><li><b>007360</b><span class="nm">易方达中短期美元债A（QDII）</span><em>0.8 万 · 50%</em><s>管理 0.50% · 托管 0.15% · 申购 0.50%</s></li></ul></div>
+      <div class="dec-line"><i>下一步</i><span>10Y 升到 5.10% → 系数 0.70；升到 5.30% → 系数 1.00；回落则维持观察仓</span></div>
+    </article></div>
     <div class="callout">
       <b>执行细节。</b>单笔超过 5 万就拆成两批，间隔不少于 5 个交易日。
       减仓一次到位，不等反弹。买入当天把金额写进 <code>config/portfolio/holdings.yaml</code>，
-      页面第二天自动更新进度。
+      页面第二天自动更新进度。分位口径：滚动 3 年（750 个交易日）内「不高于当日值」的样本占比；
+      股息率分位越低越贵。
     </div>
   </div>
 </section>
@@ -376,8 +500,8 @@ footer p{margin:5px 0;max-width:74em}
     <p class="lede">三桶的作用不是提高收益，是把「涨多了的」换成「没涨的」。
       目标权重与阈值写死，十年不变；变的只有总资产规模。
       <br><span style="color:var(--mute);font-size:13px">卡片里的占比按「当日目标仓位
-      63.8 万」计（不是按 100 万），因为还没建满仓——
-      所以现金占比 24% 高于满仓后的
+      68.7 万」计（不是按 100 万），因为还没建满仓——
+      所以现金占比 22% 高于满仓后的
       15%。建满仓后按 10%–20% 管。</span></p>
     <div class="buckets">
       <div class="bk a">
@@ -386,23 +510,23 @@ footer p{margin:5px 0;max-width:74em}
         <div class="big">34.7<small>万 · 按当前信号</small></div>
         <div class="rng">已记录持仓 0.0 万 · 满仓目标 52.0 万</div>
         <div class="bar-wrap">
-          <div class="bar " style="--p:54.4%;--h:9px"><span></span></div>
+          <div class="bar " style="--p:50.5%;--h:9px"><span></span></div>
           <span class="tick" style="left:52%"></span>
         </div>
-        <div class="rng" style="margin-top:8px">按信号 54%
+        <div class="rng" style="margin-top:8px">按信号 51%
           · 满仓后允许 47%–57%（47.0–57.0 万）</div>
         <div class="rng" style="margin-top:4px;color:var(--mute)">股票与商品：微盘、小盘、成长、宽基、黄金</div>
       </div>
       <div class="bk d">
         <h3><span class="dot d"></span>防守桶
           <span class="bk-tag">目标 33%</span></h3>
-        <div class="big">14.1<small>万 · 按当前信号</small></div>
+        <div class="big">19.0<small>万 · 按当前信号</small></div>
         <div class="rng">已记录持仓 0.0 万 · 满仓目标 33.0 万</div>
         <div class="bar-wrap">
-          <div class="bar " style="--p:22.1%;--h:9px"><span></span></div>
+          <div class="bar " style="--p:27.7%;--h:9px"><span></span></div>
           <span class="tick" style="left:33%"></span>
         </div>
-        <div class="rng" style="margin-top:8px">按信号 22%
+        <div class="rng" style="margin-top:8px">按信号 28%
           · 满仓后允许 28%–38%（28.0–38.0 万）</div>
         <div class="rng" style="margin-top:4px;color:var(--mute)">债与红利：红利、短债、海外债</div>
       </div>
@@ -412,10 +536,10 @@ footer p{margin:5px 0;max-width:74em}
         <div class="big">15.0<small>万 · 按当前信号</small></div>
         <div class="rng">已记录持仓 0.0 万 · 满仓目标 15.0 万</div>
         <div class="bar-wrap">
-          <div class="bar " style="--p:23.5%;--h:9px"><span></span></div>
+          <div class="bar " style="--p:21.8%;--h:9px"><span></span></div>
           <span class="tick" style="left:15%"></span>
         </div>
-        <div class="rng" style="margin-top:8px">按信号 24%
+        <div class="rng" style="margin-top:8px">按信号 22%
           · 满仓后允许 10%–20%（10.0–20.0 万）</div>
         <div class="rng" style="margin-top:4px;color:var(--mute)">货基与未动用的弹药</div>
       </div></div>
@@ -463,18 +587,16 @@ footer p{margin:5px 0;max-width:74em}
 
 <section id="sleeves">
   <div class="wrap">
-    <div class="sec-head"><h2>九个品种</h2><p>点开看档位与标的</p></div>
-    <p class="lede">每个品种的满仓额固定，系数由当前价格档位决定。系数乘满仓额，就是今天的应有仓位。</p>
+    <div class="sec-head"><h2>九个品种的档位阶梯</h2><p>跌破哪一档，就取哪一档的系数</p></div>
+    <p class="lede">每个品种的满仓额固定，系数由当前价格档位决定。系数乘满仓额，就是今天的应有仓位。这里只列阶梯与持仓，买入标的与逐项指标见上一节。</p>
     <div class="sleeves">
     <details class="sv">
       <summary><span class="nm">现金与货币基金</span>
         <span class="sv-wan">目标 15.0 / 满仓 15 万 · 当前系数 100%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>分档加仓的弹药，不参与择时</div>
-        <div><span class="lab">触发档位</span><br>固定仓位</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>511990</code> 华宝添益（场内货基）<span class="inst-meta">50% · 持有 0.44%/年 · 场内 · 规模 958.0 亿</span></div><div class="inst"><code>000198</code> 天弘余额宝（场外）<span class="inst-meta">50% · 持有 0.37%/年 · 免申购费 · 规模 6451.4 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>固定仓位</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 15.0 万</div>
       </div>
     </details>
     <details class="sv">
@@ -482,10 +604,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 10.0 / 满仓 10 万 · 当前系数 100%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>替代存款，久期短，不赌利率</div>
-        <div><span class="lab">触发档位</span><br>固定仓位</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>002301</code> 兴业短债A<span class="inst-meta">100% · 持有 0.30%/年 · 申购 0.80% · 规模 8.6 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>固定仓位</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 10.0 万</div>
       </div>
     </details>
     <details class="sv">
@@ -493,10 +613,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 6.8 / 满仓 15 万 · 当前系数 45%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>回撤 20% 达标，建主仓（待确认，暂按上一档）</div>
-        <div><span class="lab">触发档位</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 85%　回撤 -20% 以上 → 70%　回撤 -12% 以上 → 45%　回撤 0% 以上 → 20%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>320016</code> 诺安多策略A（β400 0.81）<span class="inst-meta">67% · 持有 1.40%/年 · 申购 0.80% · 规模 21.5 亿</span></div><div class="inst"><code>165531</code> 中信保诚多策略A（β400 0.56）<span class="inst-meta">33% · 持有 1.40%/年 · 申购 1.20% · 规模 7.6 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 85%　回撤 -20% 以上 → 70%　回撤 -12% 以上 → 45%　回撤 0% 以上 → 20%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 6.8 万</div>
       </div>
     </details>
     <details class="sv">
@@ -504,10 +622,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 8.0 / 满仓 10 万 · 当前系数 80%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>回撤超三成（待确认，暂按上一档）</div>
-        <div><span class="lab">触发档位</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 80%　回撤 -15% 以上 → 60%　回撤 -8% 以上 → 40%　回撤 0% 以上 → 25%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>000006</code> 西部利得量化成长A（β2000 0.48）<span class="inst-meta">60% · 持有 1.30%/年 · 申购 1.20% · 规模 15.3 亿</span></div><div class="inst"><code>001917</code> 招商量化精选A（β2000 0.56）<span class="inst-meta">40% · 持有 1.40%/年 · 申购 1.20% · 规模 29.5 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>回撤 -30% 以上 → 100%　回撤 -25% 以上 → 80%　回撤 -15% 以上 → 60%　回撤 -8% 以上 → 40%　回撤 0% 以上 → 25%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 8.0 万</div>
       </div>
     </details>
     <details class="sv">
@@ -515,21 +631,17 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 4.0 / 满仓 5 万 · 当前系数 80%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>回撤腰斩，极端低估区（待确认，暂按上一档）</div>
-        <div><span class="lab">触发档位</span><br>回撤 -50% 以上 → 100%　回撤 -40% 以上 → 80%　回撤 -30% 以上 → 60%　回撤 -20% 以上 → 35%　回撤 0% 以上 → 10%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>018482</code> 鹏华创业板50ETF联接A（399673）<span class="inst-meta">60% · 持有 0.20%/年 · 申购 0.40% · 规模 1.9 亿</span></div><div class="inst"><code>020291</code> 华夏科创100ETF联接A（000698）<span class="inst-meta">40% · 持有 0.20%/年 · 申购 0.50% · 规模 4.3 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>回撤 -50% 以上 → 100%　回撤 -40% 以上 → 80%　回撤 -30% 以上 → 60%　回撤 -20% 以上 → 35%　回撤 0% 以上 → 10%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 4.0 万</div>
       </div>
     </details>
     <details class="sv">
       <summary><span class="nm">红利与自由现金流</span>
-        <span class="sv-wan">目标 2.6 / 满仓 13 万 · 当前系数 20%</span>
+        <span class="sv-wan">目标 7.5 / 满仓 13 万 · 当前系数 58%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>极端高位，等回落</div>
-        <div><span class="lab">触发档位</span><br>分位 ≤30% → 100%　分位 ≤50% → 80%　分位 ≤70% → 60%　分位 ≤90% → 35%　分位 ≤101% → 20%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>009051</code> 易方达中证红利ETF联接A（000922）<span class="inst-meta">53% · 持有 0.20%/年 · 申购 0.50% · 规模 55.4 亿</span></div><div class="inst"><code>023917</code> 华夏国证自由现金流联接A（980092）<span class="inst-meta">47% · 持有 0.20%/年 · 申购 0.80% · 规模 25.2 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>固定仓位</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 7.5 万</div>
       </div>
     </details>
     <details class="sv">
@@ -537,10 +649,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 12.0 / 满仓 15 万 · 当前系数 80%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>回撤 20% 达标</div>
-        <div><span class="lab">触发档位</span><br>回撤 -25% 以上 → 100%　回撤 -20% 以上 → 80%　回撤 -12% 以上 → 60%　回撤 -6% 以上 → 40%　回撤 0% 以上 → 30%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>022430</code> 华夏中证A500ETF联接A（000510）<span class="inst-meta">53% · 持有 0.20%/年 · 申购 0.80% · 规模 31.4 亿</span></div><div class="inst"><code>110020</code> 易方达沪深300ETF联接A（000300）<span class="inst-meta">47% · 持有 0.20%/年 · 申购 1.00% · 规模 158.2 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>回撤 -25% 以上 → 100%　回撤 -20% 以上 → 80%　回撤 -12% 以上 → 60%　回撤 -6% 以上 → 40%　回撤 0% 以上 → 30%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 12.0 万</div>
       </div>
     </details>
     <details class="sv">
@@ -548,10 +658,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 3.9 / 满仓 7 万 · 当前系数 55%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>距高点跌三成（待确认，暂按上一档）</div>
-        <div><span class="lab">触发档位</span><br>回撤 -35% 以上 → 85%　回撤 -30% 以上 → 75%　回撤 -25% 以上 → 55%　回撤 -15% 以上 → 35%　回撤 0% 以上 → 15%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>518880</code> 华安黄金ETF（场内）<span class="inst-meta">50% · 持有 0.60%/年 · 场内 · 规模 1026.2 亿</span></div><div class="inst"><code>000216</code> 华安黄金联接A（场外）<span class="inst-meta">50% · 持有 0.60%/年 · 申购 0.50% · 规模 104.2 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>回撤 -35% 以上 → 85%　回撤 -30% 以上 → 75%　回撤 -25% 以上 → 55%　回撤 -15% 以上 → 35%　回撤 0% 以上 → 15%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 3.9 万</div>
       </div>
     </details>
     <details class="sv">
@@ -559,10 +667,8 @@ footer p{margin:5px 0;max-width:74em}
         <span class="sv-wan">目标 1.5 / 满仓 10 万 · 当前系数 15%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>收益率回落，降息交易已走一段，不加</div>
-        <div><span class="lab">触发档位</span><br>10Y 5.3% 以上 → 100%　10Y 5.1% 以上 → 70%　10Y 4.9% 以上 → 30%　10Y 0.0% 以上 → 15%</div>
-        <div><span class="lab">买入标的</span><div class="inst"><code>511260</code> 十年国债ETF（人民币替代）<span class="inst-meta">50% · 持有 0.20%/年 · 场内 · 规模 246.0 亿</span></div><div class="inst"><code>007360</code> 易方达中短期美元债A（QDII）<span class="inst-meta">50% · 持有 0.65%/年 · 申购 0.50% · 规模 20.4 亿</span></div></div>
-        <div><span class="lab">已记录持仓</span> 0.0 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>10Y 5.3% 以上 → 100%　10Y 5.1% 以上 → 70%　10Y 4.9% 以上 → 30%　10Y 0.0% 以上 → 15%</div>
+        <div><span class="lab">已记录持仓</span> 0.0 万 · 今日目标 1.5 万</div>
       </div>
     </details></div>
   </div>
@@ -613,7 +719,7 @@ footer p{margin:5px 0;max-width:74em}
 
 <footer>
   <div class="wrap">
-    <p><b>口径。</b>数据日 2026-12-11，生成于 2026-12-12 22:44。
+    <p><b>口径。</b>数据日 2026-12-11，生成于 2026-12-12 23:11。
       目标仓位 = 满仓额 × 信号系数；信号系数由各品种的规则现算（回撤档位、估值分位、利率档位）。
       持仓以 <code>config/portfolio/holdings.yaml</code> 为准，未记录视为 0。
       再平衡回测区间见上表注，股腿沪深300 全收益、债腿上证国债指数（全价，票息体现在价格里、无票息再投）。</p>

@@ -28,7 +28,7 @@ sleeves:
     name: 短债
     cap_wan: 10
     role: 低波动打底
-    rule: {kind: fixed, weight: 1.0, why: "替代存款，久期短，不赌利率"}
+    rule: {kind: fixed, weight: 1.0, why: "替代存款，久期短，不赌利率", metrics: ["cn_yield"]}
     hist_max_dd: 1.5
     instruments:
       - {code: "002301", name: "兴业短债A", share: 1.0, mgmt: 0.25, cust: 0.05, buy: 0.80, size: 8.6}
@@ -67,6 +67,7 @@ sleeves:
     rule:
       kind: drawdown
       code: "932000"
+      val_codes: ["932000"]
       peak_days: 250
       confirm_days: 20
       stages:
@@ -89,7 +90,8 @@ sleeves:
     hist_max_dd: 53.88
     rule:
       kind: drawdown
-      code: "399673"            # 创业板50；该指数无估值序列（理杏仁 2026-04-16 停更），改用价格回撤触发
+      code: "399673"            # 创业板50：信号用价格回撤（估值序列自 2026-12-10 恢复，仅作参考）
+      val_codes: ["399673", "000698"]
       peak_days: 250
       confirm_days: 20
       stages:
@@ -108,17 +110,37 @@ sleeves:
     first_wan: 1.5
     role: 现金流
     hist_max_dd: 63.6
-    rule:
-      kind: valuation
-      code: "000922"
-      field: pe_ttm
-      window_days: 750
-      stages:
-        - {max_pct: 30, weight: 1.00, why: "估值低位，满仓"}
-        - {max_pct: 50, weight: 0.80, why: "中位以下"}
-        - {max_pct: 70, weight: 0.60, why: "中位以上，减配"}
-        - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
-        - {max_pct: 101, weight: 0.20, why: "极端高位，等回落"}
+    # 两条腿的估值差得远：中证红利 PE 已在 3 年 96% 分位，国证自由现金流只有 27% 分位。
+    # 合成一个信号会把两者抹平，所以按腿分别打分，再按腿的份额加权。
+    legs:
+      - id: csi_div
+        name: 中证红利
+        code: "000922"
+        share: 0.53
+        rule:
+          kind: valuation
+          field: pe_ttm
+          window_days: 750
+          stages:
+            - {max_pct: 30, weight: 1.00, why: "估值低位，满仓"}
+            - {max_pct: 50, weight: 0.80, why: "中位以下"}
+            - {max_pct: 70, weight: 0.60, why: "中位以上，减配"}
+            - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
+            - {max_pct: 101, weight: 0.20, why: "极端高位，等回落"}
+      - id: fcf
+        name: 国证自由现金流
+        code: "980092"
+        share: 0.47
+        rule:
+          kind: valuation
+          field: pe_ttm
+          window_days: 750
+          stages:
+            - {max_pct: 30, weight: 1.00, why: "估值低位，满仓"}
+            - {max_pct: 50, weight: 0.80, why: "中位以下"}
+            - {max_pct: 70, weight: 0.60, why: "中位以上，减配"}
+            - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
+            - {max_pct: 101, weight: 0.20, why: "极端高位，等回落"}
     instruments:
       - {code: "009051", name: "易方达中证红利ETF联接A（000922）", share: 0.53, mgmt: 0.15, cust: 0.05, buy: 0.50, size: 55.4}
       - {code: "023917", name: "华夏国证自由现金流联接A（980092）", share: 0.47, mgmt: 0.15, cust: 0.05, buy: 0.80, size: 25.2}
@@ -132,6 +154,7 @@ sleeves:
     rule:
       kind: drawdown
       code: "000510"            # 信号固定用中证A500（用户 2026-12-12 确认）
+      val_codes: ["000510", "000300"]
       peak_days: 250
       confirm_days: 20
       stages:

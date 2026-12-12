@@ -90,6 +90,64 @@ def pe_series(conn, code, end_date, limit=800):
     return [(d, float(v)) for d, v in rows]
 
 
+def metric_series(conn, code, col, end_date, limit):
+    """取某个估值列的历史序列。PE/PB 只保留正值（负值来自整体亏损，不可比）。"""
+    sql = (f"SELECT date, {col} FROM index_fundamental_daily WHERE stock_code=? "
+           f"AND date<=? AND {col} IS NOT NULL")
+    if col in ('pe_ttm', 'pb'):
+        sql += f" AND {col}>0"
+    sql += " ORDER BY date DESC LIMIT ?"
+    rows = conn.execute(sql, (code, end_date, limit)).fetchall()
+    rows.reverse()
+    return [(d, float(v)) for d, v in rows]
+
+
+def val_block(conn, code, end_date, window_days=750):
+    """一只指数的估值读数：绝对值 + 3 年分位 + 全历史分位。
+
+    分位口径：窗口内「不高于当日值」的样本占比。PE/PB 越高越贵，分位越高越贵；
+    股息率相反——分位越低表示越贵（收益率被价格压低）。
+    """
+    out = {'code': code, 'window_days': window_days}
+    for col, key in (('pe_ttm', 'pe'), ('pb', 'pb'), ('dyr', 'dyr')):
+        ser = metric_series(conn, code, col, end_date, 3400)
+        if len(ser) < 60:
+            out[key] = None
+            continue
+        cur = ser[-1][1]
+        p3 = pctile(ser, window_days)
+        allv = [v for _, v in ser]
+        fpct = sum(1 for v in allv if v <= cur) / len(allv) * 100
+        scale = 100.0 if key == 'dyr' else 1.0     # 股息率存的是小数，展示用百分数
+        out[key] = {'value': cur * scale,
+                    'pct3': round(p3['pct'], 1) if p3 else None,
+                    'med3': p3['med'] * scale if p3 else None,
+                    'n_win': p3['n'] if p3 else None,
+                    'start_win': p3['start'] if p3 else None,
+                    'pct_all': round(fpct, 1), 'n_all': len(allv),
+                    'start_all': ser[0][0], 'date': ser[-1][0]}
+    return out
+
+
+def cn_yield_block(conn, end_date):
+    """中国国债收益率（%）：1 年与 10 年，附 3 年分位。"""
+    rows = conn.execute(
+        "SELECT date, y2, y10 FROM bond_yield_daily WHERE date<=? ORDER BY date DESC LIMIT 800",
+        (end_date,)).fetchall()
+    if not rows:
+        return None
+    rows.reverse()
+    s10 = [(r[0], float(r[2])) for r in rows if r[2] is not None]
+    s2 = [(r[0], float(r[1])) for r in rows if r[1] is not None]
+    p10 = pctile(s10, 750) if len(s10) >= 60 else None
+    p2 = pctile(s2, 750) if len(s2) >= 60 else None
+    return {'date': rows[-1][0],
+            'y10': s10[-1][1] if s10 else None,
+            'y10_pct3': round(p10['pct'], 1) if p10 else None,
+            'y2': s2[-1][1] if s2 else None,
+            'y2_pct3': round(p2['pct'], 1) if p2 else None}
+
+
 def us10y_latest(conn, end_date):
     """美国 10 年期国债收益率（%）。akshare 为主，缓存兜底。"""
     cached = None
@@ -190,7 +248,6 @@ def apply_dd_stages(rule, ser):
                        'label': f'跌破 {thr:g}% 仅 {since} 个交易日，需满 {confirm} 日'}
             nxt = hit + 1 if hit + 1 < len(stages) else hit
             weight = float(stages[nxt]['weight'])
-            why = f"{why}（待确认，暂按上一档）"
 
     d.update({'cur': cur, 'stage_thr': thr, 'pending': pending, 'path': path})
     return weight, why, d
@@ -219,13 +276,47 @@ def pick_stage(stages, key, value, mode):
     return stages[-1]
 
 
+def eval_legs(conn, s, end_date):
+    """按腿分别打分：每条腿有自己的估值规则与份额，权重按份额加权。"""
+    legs, tw = [], 0.0
+    for leg in s['legs']:
+        rule = leg['rule']
+        code = leg.get('code') or rule.get('code')
+        p = pctile(pe_series(conn, code, end_date, rule['window_days'] + 10),
+                   rule['window_days'])
+        if not p:
+            return None
+        st = pick_stage(rule['stages'], 'max_pct', p['pct'], 'le')
+        w = float(st['weight'])
+        tw += float(leg['share']) * w
+        vb = val_block(conn, code, end_date, rule['window_days'])
+        legs.append({'id': leg['id'], 'name': leg['name'], 'code': code,
+                     'share': float(leg['share']), 'weight': round(w, 3),
+                     'target_wan': round(s['cap_wan'] * float(leg['share']) * w, 1),
+                     'why': st['why'], 'pe_pct': round(p['pct'], 1), 'n': p['n'],
+                     'start': p['start'], 'med': p['med'], 'val': vb})
+    weight = tw
+    why = '；'.join(f"{l['name']} {l['pe_pct']:.0f}% 分位（配 {l['weight']:.2f}）" for l in legs)
+    target = round(s['cap_wan'] * weight, 1)
+    return {'id': s['id'], 'name': s['name'], 'role': s['role'], 'cap_wan': s['cap_wan'],
+            'weight': round(weight, 3), 'target_wan': target, 'why': why,
+            'evidence': {'date': end_date, 'legs': legs}, 'legs': legs,
+            'instruments': s['instruments']}
+
+
 def eval_sleeve(conn, s, end_date):
+    if s.get('legs'):
+        return eval_legs(conn, s, end_date)
     rule = s['rule']
     kind = rule['kind']
     ev, weight, why = {}, 1.0, ''
 
     if kind == 'fixed':
         weight, why = float(rule['weight']), rule['why']
+        if 'cn_yield' in (rule.get('metrics') or []):
+            cn = cn_yield_block(conn, end_date)
+            if cn:
+                ev['cn_yield'] = cn
 
     elif kind == 'microcap':
         ser = microcap_closes(conn, str(rule['index_type']), end_date)
@@ -237,7 +328,7 @@ def eval_sleeve(conn, s, end_date):
         turn20 = sum(v for _, v in t[-20:]) / max(1, len(t[-20:]))
         ev = {'date': ser[-1][0], 'point': d['last'], 'peak': d['peak'],
               'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
-              'pending': d['pending'], 'path': d['path'],
+              'pending': d['pending'], 'path': d['path'], 'stage_thr': d.get('stage_thr'),
               'turnover': last_turn, 'turnover20': turn20}
         for cap in rule.get('caps', []):
             cond = cap['when']
@@ -253,7 +344,7 @@ def eval_sleeve(conn, s, end_date):
         weight, why, d = apply_dd_stages(rule, ser)
         ev = {'date': ser[-1][0], 'close': d['last'], 'peak': d['peak'],
               'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
-              'pending': d['pending'], 'path': d['path']}
+              'pending': d['pending'], 'path': d['path'], 'stage_thr': d.get('stage_thr')}
         for cap in rule.get('caps', []):
             if 'pe_pct_3y_above' in cap['when']:
                 p = pctile(pe_series(conn, rule['code'], end_date, 760), 750)
@@ -278,7 +369,7 @@ def eval_sleeve(conn, s, end_date):
         weight, why, d = apply_dd_stages(rule, ser)
         ev = {'date': ser[-1][0], 'price': d['last'], 'peak': d['peak'],
               'peak_date': d['peak_date'], 'dd': d['dd'], 'cur': d['cur'],
-              'pending': d['pending'], 'path': d['path']}
+              'pending': d['pending'], 'path': d['path'], 'stage_thr': d.get('stage_thr')}
 
     elif kind == 'rate':
         u = us10y_latest(conn, end_date)
@@ -291,8 +382,11 @@ def eval_sleeve(conn, s, end_date):
     else:
         raise ValueError(f'未知规则 {kind}')
 
-    for cap in rule.get('caps', []):
-        pass
+    # 附加估值读数（只展示，不参与打分，除非 caps 用到）
+    if rule.get('val_codes'):
+        ev['vals'] = {code: val_block(conn, code, end_date, rule.get('window_days', 750))
+                      for code in rule['val_codes']}
+
     target = round(s['cap_wan'] * weight, 1)
     return {'id': s['id'], 'name': s['name'], 'role': s['role'], 'cap_wan': s['cap_wan'],
             'weight': round(weight, 3), 'target_wan': target, 'why': why, 'evidence': ev,
@@ -368,9 +462,15 @@ def build_html(doc, cfg):
 
     rule_rows = []
     for s in cfg['sleeves']:
-        k = s['rule']['kind']
+        if s.get('legs'):
+            k = 'legs'
+        else:
+            k = s['rule']['kind']
         if k == 'fixed':
             desc = '固定，不择时'
+        elif k == 'legs':
+            desc = '按腿分别看 PE 3 年分位：' + '、'.join(
+                f'{l["name"]}（{l["share"]*100:.0f}%）' for l in s['legs'])
         elif k == 'microcap':
             desc = '微盘400 距 250 日峰值回撤分档；成交额 20 日均低于 1 万亿降权'
         elif k == 'drawdown':
@@ -500,8 +600,17 @@ def build_advice_html(doc, cfg):
             lines.append(f"美国 10Y <b>{e['value']:.3f}%</b>（{e['date']}，{e['source']}）")
 
         spec = None
-        rule = next(x for x in cfg['sleeves'] if x['id'] == r['id'])['rule']
+        cfg_s = next(x for x in cfg['sleeves'] if x['id'] == r['id'])
+        rule = cfg_s.get('rule') or (cfg_s['legs'][0]['rule'] if cfg_s.get('legs') else {})
         kind = rule.get('kind')
+        if cfg_s.get('legs') and e.get('legs'):
+            for l in e['legs']:
+                v = l.get('val') or {}
+                pe = v.get('pe') or {}
+                if pe.get('value'):
+                    lines.append(f"{l['name']} PE <b>{pe['value']:.2f}</b>　3 年 {pe['pct3']:.0f}% 分位　"
+                                 f"PB {((v.get('pb') or {}).get('value') or 0):.2f}　"
+                                 f"股息率 {((v.get('dyr') or {}).get('value') or 0):.2f}%")
         if r['id'] == 'overseas_bond' and e.get('path'):
             stage_cfg = [{'y': 5.30, 'label': '5.30% 满仓'},
                          {'y': 5.10, 'label': '5.10% 七成'},

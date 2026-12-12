@@ -64,7 +64,8 @@ def build_ctx(doc, cfg):
         plan.append({'id': sid, 'name': r['name'], 'target': r['target_wan'],
                      'first': round(take, 1), 'hold': hold,
                      'gap': round(max(0.0, take - hold), 1),
-                     'why': r.get('why', ''), 'instruments': r.get('instruments') or []})
+                     'why': r.get('why', ''), 'instruments': r.get('instruments') or [],
+                     'sleeve': r})
         left = round(left - take, 1)
 
     # 当前阶段
@@ -276,6 +277,44 @@ td.why{font-size:12.5px;color:var(--mute)}
 .pill.hold{background:var(--blue-bg);color:var(--blue)}
 .inst-hint{font-size:11.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
 
+/* 决策卡 */
+.decs{display:flex;flex-direction:column;gap:14px}
+.dec{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px 18px;
+  box-shadow:var(--shadow)}
+.dec.now{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+.dec-h{display:flex;align-items:flex-start;gap:12px}
+.dec-no{flex:none;width:24px;height:24px;border-radius:8px;background:var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  color:var(--mute);margin-top:2px}
+.dec.now .dec-no{background:var(--teal);color:#fff}
+.dec-t h3{font-size:16.5px;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dec-t h3 em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.dec-sub{font-size:12px;color:var(--mute);margin-top:5px;font-variant-numeric:tabular-nums}
+.dec-h .pill{margin-left:auto;flex:none}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:13px}
+.met{background:var(--line2);border-radius:10px;padding:9px 12px}
+.met i{display:block;font-style:normal;font-size:11.5px;color:var(--mute)}
+.met b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.met s{display:block;text-decoration:none;font-size:11.5px;color:var(--mute);margin-top:1px}
+.dec-line{display:flex;gap:12px;margin-top:11px;font-size:13.5px;color:var(--ink2);line-height:1.65}
+.dec-line>i{flex:0 0 84px;font-style:normal;color:var(--mute);font-size:12px;line-height:1.75}
+.dec-line>span{flex:1}
+.funds-line{align-items:flex-start}
+.funds{list-style:none;margin:0;padding:0;flex:1}
+.funds li{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:5px 0;
+  border-bottom:1px dashed var(--line2);font-variant-numeric:tabular-nums}
+.funds li:last-child{border-bottom:0;padding-bottom:0}
+.funds li b{font-weight:650}
+.funds .nm{color:var(--ink2)}
+.funds em{font-style:normal;font-weight:650;margin-left:auto}
+.funds s{text-decoration:none;color:var(--mute);font-size:11.5px;flex-basis:100%}
+.legs-tbl{width:100%;border-collapse:collapse;margin-top:13px;font-size:13px}
+.legs-tbl th{font-size:11px;text-transform:none;letter-spacing:0;padding:6px 8px;
+  background:transparent;border-bottom:1px solid var(--line)}
+.legs-tbl td{padding:8px;border-bottom:1px solid var(--line2)}
+.legs-tbl td s{display:block;text-decoration:none;font-size:11px;color:var(--mute);font-weight:400}
+.legs-tbl tr:last-child td{border-bottom:0}
+
 /* 三桶 */
 .buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
 .bk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
@@ -369,24 +408,16 @@ footer p{margin:5px 0;max-width:74em}
   table{font-size:13px}
   .panel{padding:16px}
 
-  /* 表格改卡片：手机上一列读，不横向滚动 */
-  .tblwrap.acts-wrap{border:0;box-shadow:none;background:transparent;overflow:visible}
-  table.acts{display:block}
-  table.acts thead{display:none}
-  table.acts tbody{display:block}
-  table.acts tr{display:block;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;padding:6px 0}
-  table.acts tr.next{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
-  table.acts td{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
-    border:0;padding:6px 14px;text-align:right}
-  table.acts td::before{content:attr(data-label);color:var(--mute);font-size:12px;
-    flex:none;text-align:left}
-  table.acts td[data-label="品种"],table.acts td[data-label="依据"]{text-align:left}
-  table.acts td[data-label="品种"]::before,table.acts td[data-label="依据"]::before{display:none}
-  table.acts td[data-label="品种"]{display:block;font-size:15px;padding-top:10px}
-  table.acts td[data-label="依据"]{display:block;color:var(--mute);font-size:12.5px;
-    padding-bottom:10px;border-top:1px dashed var(--line2);margin-top:4px}
-  table.acts td[data-label="顺序"]{display:none}
+  /* 决策卡：手机上一列读 */
+  .dec{padding:14px}
+  .dec-h{flex-wrap:wrap}
+  .dec-h .pill{margin-left:auto}
+  .mets{grid-template-columns:1fr 1fr;gap:8px}
+  .met b{font-size:16px}
+  .dec-line{flex-direction:column;gap:3px}
+  .dec-line>i{flex:none}
+  .funds em{margin-left:0;flex-basis:100%}
+  .legs-tbl{display:block;overflow-x:auto}
 }
 @media print{
   .top,.hero-acts,button{display:none}
@@ -435,9 +466,10 @@ def hero(c):
     a, d = c['buckets'].get('attack'), c['buckets'].get('defense')
     mini = ''
     if a and d:
-        mini = (f'<div class="mini">按信号结构：进攻 {a["sig_wan"]/c["tot_target"]*100:.0f}% · '
+        mini = (f'<div class="mini">按信号结构（分母为今日目标 {_f(c["tot_target"])} 万，未分配计入现金）：'
+                f'进攻 {a["sig_wan"]/c["tot_target"]*100:.0f}% · '
                 f'防守 {d["sig_wan"]/c["tot_target"]*100:.0f}% · '
-                f'现金 {a and c["buckets"]["cash"]["sig_wan"]/c["tot_target"]*100:.0f}%</div>')
+                f'现金 {c["buckets"]["cash"]["sig_wan"]/c["tot_target"]*100:.0f}%</div>')
 
     return f"""
 <section class="hero" id="now">
@@ -516,47 +548,260 @@ def phases(c):
 </section>"""
 
 
+def _met(label, value, sub=''):
+    return (f'<div class="met"><i>{label}</i><b>{value}</b>'
+            + (f'<s>{sub}</s>' if sub else '') + '</div>')
+
+
+def _pct1(v):
+    return f'{v:.1f}%'.replace('-', '−')
+
+
+def _num(v, nd=2):
+    return f'{v:,.{nd}f}'
+
+
+def _valb(x, code):
+    return (x.get('vals') or {}).get(code) or {}
+
+
+def _win(blk):
+    """分位窗口标签：满 750 交易日写「3 年」，不足则写「近 N 日」。"""
+    n = blk.get('n_win')
+    if not n or blk.get('pct3') is None:
+        return '—'
+    return f'3 年 {blk["pct3"]:.0f}%' if n >= 700 else f'近 {n} 日 {blk["pct3"]:.0f}%'
+
+
+def _fund_rows(x, target):
+    """买入明细：名称、代码、金额、占比、费率。"""
+    out = []
+    for inst in x['instruments']:
+        amt = target * float(inst.get('share') or 0)
+        fee = []
+        if inst.get('mgmt') is not None:
+            fee.append(f'管理 {inst["mgmt"]:.2f}%')
+        if inst.get('cust') is not None:
+            fee.append(f'托管 {inst["cust"]:.2f}%')
+        if inst.get('buy') is not None:
+            fee.append(f'申购 {inst["buy"]:.2f}%')
+        out.append(
+            f'<li><b>{inst["code"]}</b><span class="nm">{inst["name"]}</span>'
+            f'<em>{_f(amt)} 万 · {float(inst.get("share") or 0)*100:.0f}%</em>'
+            f'<s>{" · ".join(fee) or "场内"}</s></li>')
+    return '<ul class="funds">' + ''.join(out) + '</ul>'
+
+
+def _drawdown_next(rule, ev):
+    """下一个更深的档位：回撤再跌多少、系数变多少。"""
+    st = rule.get('stages') or []
+    cur_thr = ev.get('stage_thr')
+    if cur_thr is None:
+        return ''
+    idx = next((i for i, s in enumerate(st) if s.get('max_dd') == cur_thr), None)
+    if idx is None or idx == 0:
+        return '已在最深一档，再跌也不加'
+    nxt = st[idx - 1]
+    return (f'回撤再深到 {nxt["max_dd"]:g}% → 系数 {nxt["weight"]:.2f}'
+            f'（目标 {rule.get("_cap", 0)*nxt["weight"]:.1f} 万）')
+
+
+def _cap_note(rule):
+    out = []
+    for cap in rule.get('caps') or []:
+        w = cap['when']
+        if 'pe_pct_3y_above' in w:
+            out.append(f'PE 3 年 >{w["pe_pct_3y_above"]:g}% → 上限系数 {cap["max_weight"]:.2f}')
+        if 'turnover20_below' in w:
+            out.append(f'两市 20 日均成交 <{w["turnover20_below"]:g} 万亿 → 上限 {cap["max_weight"]:.2f}')
+    return '；'.join(out)
+
+
+def _legs_tbl(legs):
+    rows = []
+    for l in legs:
+        v = l.get('val') or {}
+        pe, pb, dy = v.get('pe') or {}, v.get('pb') or {}, v.get('dyr') or {}
+        rows.append(
+            f'<tr><td><b>{l["name"]}</b> <code>{l["code"]}</code></td>'
+            f'<td class="n">{_num(pe.get("value"))}<s>{_win(pe)}</s></td>'
+            f'<td class="n">{_num(pb.get("value"))}<s>{_win(pb)}</s></td>'
+            f'<td class="n">{_num(dy.get("value"))}%<s>{_win(dy)}</s></td>'
+            f'<td class="n">{l["weight"]:.2f}</td>'
+            f'<td class="n"><b>{_f(l["target_wan"])} 万</b></td></tr>')
+    return ('<table class="legs-tbl"><thead><tr><th>腿</th><th class="n">PE</th>'
+            '<th class="n">PB</th><th class="n">股息率</th><th class="n">系数</th>'
+            '<th class="n">这笔目标</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table>')
+
+
+def _metrics(x, s, ev, rule):
+    """指标条：每项都是「绝对值 + 分位/位置」，不只给一句形容词。"""
+    sid = x['id']
+    m = []
+    if sid == 'cash':
+        return _met('用途', '随时可用', '不参与择时，只在三桶再平衡时动用')
+    if sid == 'short_bond':
+        cn = ev.get('cn_yield') or {}
+        if cn.get('y10'):
+            m.append(_met('中国 10Y 国债', f'{cn["y10"]:.2f}%', f'3 年 {cn["y10_pct3"]:.0f}% 分位'))
+        if cn.get('y2'):
+            m.append(_met('2Y 国债', f'{cn["y2"]:.2f}%', f'3 年 {cn["y2_pct3"]:.0f}% 分位'))
+        m.append(_met('久期定位', '短', '不赌利率方向，只替代存款'))
+        return ''.join(m)
+    if sid == 'microcap':
+        if ev.get('cur') is not None:
+            m.append(_met('微盘400 回撤', _pct1(ev['cur']), f'高点 {ev.get("peak_date")}（{_num(ev.get("peak"), 0)}）'))
+        if ev.get('turnover20'):
+            m.append(_met('两市 20 日均成交', f'{ev["turnover20"]/10000:.2f} 万亿', '散户活跃度，低于 1 万亿减配'))
+        if ev.get('pending'):
+            m.append(_met('确认天数', f'{ev["pending"]["days"]}/{ev["pending"]["need"]}',
+                          '跌破当日不算数'))
+        return ''.join(m)
+    if sid == 'small_enh':
+        if ev.get('cur') is not None:
+            m.append(_met('中证2000 回撤', _pct1(ev['cur']), f'高点 {ev.get("peak_date")}'))
+        pe = _valb(ev, '932000').get('pe') or {}
+        if pe:
+            m.append(_met('中证2000 PE', _num(pe.get('value')), f'{_win(pe)} 分位（亏损面大，仅参考）'))
+        if ev.get('pending'):
+            m.append(_met('确认天数', f'{ev["pending"]["days"]}/{ev["pending"]["need"]}', '跌破当日不算数'))
+        return ''.join(m)
+    if sid == 'growth':
+        if ev.get('cur') is not None:
+            m.append(_met('创业板50 回撤', _pct1(ev['cur']), f'高点 {ev.get("peak_date")}'))
+        for code, nm in (('399673', '创业板50 PE'), ('000698', '科创100 PE')):
+            pe = _valb(ev, code).get('pe') or {}
+            if pe:
+                m.append(_met(nm, _num(pe.get('value')), f'{_win(pe)} 分位'))
+        return ''.join(m)
+    if sid == 'dividend':
+        return ''      # 单独用表渲染
+    if sid == 'broad':
+        if ev.get('cur') is not None:
+            m.append(_met('中证A500 回撤', _pct1(ev['cur']), f'高点 {ev.get("peak_date")}'))
+        for code, nm in (('000510', 'A500 PE'), ('000300', '沪深300 PE')):
+            pe = _valb(ev, code).get('pe') or {}
+            if pe:
+                m.append(_met(nm, _num(pe.get('value')), f'{_win(pe)} 分位'))
+        return ''.join(m)
+    if sid == 'gold':
+        if ev.get('price'):
+            m.append(_met('伦敦金', _num(ev['price'], 0), ev.get('date', '')))
+        if ev.get('cur') is not None:
+            m.append(_met('距高点', _pct1(ev['cur']), f'高点 {ev.get("peak_date")}（{_num(ev.get("peak"), 0)}）'))
+        if ev.get('pending'):
+            m.append(_met('确认天数', f'{ev["pending"]["days"]}/{ev["pending"]["need"]}', '跌破当日不算数'))
+        return ''.join(m)
+    if sid == 'overseas_bond':
+        if ev.get('value'):
+            m.append(_met('美国 10Y', f'{ev["value"]:.2f}%', ev.get('date', '')))
+            path = [v for _, v in (ev.get('path') or [])]
+            if path:
+                cur = ev['value']
+                pct = sum(1 for v in path if v <= cur) / len(path) * 100
+                m.append(_met('近 2 年位置', f'{pct:.0f}% 分位', '越高越接近「再加息」假设'))
+        m.append(_met('触发线', '5.30%', '站上才满配；当前每低 0.1pp 减一档'))
+        return ''.join(m)
+    return ''.join(m)
+
+
+def _why_line(x, s, ev, rule, weight, target):
+    sid = x['id']
+    if sid == 'dividend':
+        legs = ev.get('legs') or []
+        parts = [f'{l["name"]} {l["pe_pct"]:.0f}% 分位 → 系数 {l["weight"]:.2f}（{l["why"]}）'
+                 for l in legs]
+        return '；'.join(parts) + f'。按份额加权后总系数 {weight:.2f}，目标 {_f(target)} 万。'
+    if rule.get('kind') == 'valuation':
+        return ev.get('why') or x['why']
+    base = x['why'] or ev.get('stage') or ''
+    if ev.get('pending'):
+        p = ev['pending']
+        tail = (f'这次按上一档 {weight:.2f} 给'
+                f'（确认中 {p.get("days")}/{p.get("need")} 个交易日），确认后升档 → 目标 {_f(target)} 万')
+    else:
+        tail = f'系数 {weight:.2f} → 目标 {_f(target)} 万'
+    return f'{base}；{tail}。'
+
+
+def _next_line(x, s, ev, rule):
+    sid = x['id']
+    if rule.get('kind') == 'fixed':
+        return '固定额度，不随行情调整'
+    if sid == 'dividend':
+        legs = ev.get('legs') or []
+        out = []
+        for leg in legs:
+            st = (s.get('legs') or [{}])
+            rule_leg = next((l['rule'] for l in (s.get('legs') or []) if l['id'] == leg['id']), {})
+            stages = rule_leg.get('stages') or []
+            nxt = next((z for z in stages if z['max_pct'] > leg['pe_pct']), None)
+            if nxt:
+                out.append(f'{leg["name"]} PE 回到 {nxt["max_pct"]:g}% 分位以下 → 系数 {nxt["weight"]:.2f}')
+        return '；'.join(out)
+    if rule.get('kind') in ('drawdown', 'microcap', 'gold_drawdown'):
+        parts = [_drawdown_next(dict(rule, _cap=s['cap_wan']), ev)]
+        if _cap_note(rule):
+            parts.append(_cap_note(rule))
+        return '；'.join([p for p in parts if p])
+    if rule.get('kind') == 'rate':
+        return '10Y 升到 5.10% → 系数 0.70；升到 5.30% → 系数 1.00；回落则维持观察仓'
+    if rule.get('kind') == 'valuation':
+        return 'PE 分位下行到下一档时自动加配'
+    return ''
+
+
 def actions(c):
-    rows, n = [], 0
-    for x in c['plan']:
-        n += 1
+    cards = []
+    for n, x in enumerate(c['plan'], 1):
+        s = c['by_id'].get(x['id']) or {}
+        rule = s.get('rule') or {}
+        ev = x['sleeve'].get('evidence') or {}
         is_next = c['next_row'] and x['id'] == c['next_row']['id']
         if is_next:
-            act, cls = '现在买', 'buy'
+            act, cls = f'现在买 {_f(x["gap"])} 万', 'buy'
         elif x['gap'] <= 0.05:
-            act, cls = '已完成', 'hold'
+            act, cls = '这笔已完成', 'hold'
         else:
             act, cls = '排队等', 'wait'
-        rows.append(
-            f'<tr class="{"next" if is_next else ""}">'
-            f'<td class="n" data-label="顺序">{n}</td>'
-            f'<td data-label="品种"><b>{x["name"]}</b>{inst_hint(x["instruments"])}</td>'
-            f'<td class="n" data-label="首期额度">{_f(x["first"])}</td>'
-            f'<td class="n" data-label="已投">{_f(x["hold"])}</td>'
-            f'<td class="n" data-label="还差">{_f(x["gap"])}</td>'
-            f'<td data-label="动作"><span class="pill {cls}">{act}</span></td>'
-            f'<td class="why" data-label="依据">{x["why"]}</td></tr>')
+        weight = float(x['sleeve'].get('weight') or 0)
+        mets = _metrics(x, s, ev, rule)
+        legs = ev.get('legs') or []
+        legs_html = _legs_tbl(legs) if legs else ''
+        if legs:
+            mets = ''      # 两腿的估值在表里给全
+        cards.append(f"""
+    <article class="dec {'now' if is_next else ''}">
+      <div class="dec-h">
+        <span class="dec-no">{n}</span>
+        <div class="dec-t"><h3>{x['name']}<em>{x['sleeve'].get('role') or ''}</em></h3>
+          <div class="dec-sub">今天的目标 {_f(x['target'])} 万（满仓 {_f(x['sleeve'].get('cap_wan'), 0)} 万 · 系数 {weight:.2f}）
+            · 已投 {_f(x['hold'])} 万 · 首期额度 {_f(x['first'])} 万</div></div>
+        <span class="pill {cls}">{act}</span>
+      </div>
+      {f'<div class="mets">{mets}</div>' if mets else ''}
+      {legs_html}
+      <div class="dec-line"><i>为什么是这个数</i><span>{_why_line(x, s, ev, rule, weight, x['target'])}</span></div>
+      <div class="dec-line funds-line"><i>买什么</i>{_fund_rows(x, x['target'])}</div>
+      <div class="dec-line"><i>下一步</i><span>{_next_line(x, s, ev, rule) or '—'}</span></div>
+    </article>""")
 
-    ex = c['by_id'] and c['guard']
     batch = (c['guard'].get('batch_split_wan') or 5)
     gap = c['guard'].get('gap_days') or 5
     return f"""
 <section id="actions">
   <div class="wrap">
-    <div class="sec-head"><h2>现在该做什么</h2><p>首期 {_f(c['budget'],0)} 万 · 按顺序填</p></div>
-    <p class="lede">表里只有一个「现在买」，其余都是「排队等」。把这一笔买完、记账，
-      第二天打开这个页面，它会自动指到下一笔。</p>
-    <div class="tblwrap acts-wrap">
-      <table class="acts">
-        <thead><tr><th class="n">顺序</th><th>品种</th><th class="n">首期额度</th>
-          <th class="n">已投</th><th class="n">还差</th><th>动作</th><th>为什么给它这么多</th></tr></thead>
-        <tbody>{''.join(rows)}</tbody>
-      </table>
-    </div>
+    <div class="sec-head"><h2>现在该做什么</h2><p>九个品种逐条拆开 · 数据 {c['asof']}</p></div>
+    <p class="lede">每张卡回答四件事：<b>给多少</b>（今天的目标额与系数）、<b>凭什么</b>（回撤或估值，
+      带绝对值与 3 年分位）、<b>买哪只</b>（名称、代码、金额、费率）、<b>下一步</b>（再跌多少、或估值回到哪一档，系数怎么变）。
+      只有一张卡标「现在买」，其余是排队或已完成。</p>
+    <div class="decs">{''.join(cards)}</div>
     <div class="callout">
-      <b>执行细节。</b>单笔超过 {_f(batch,0)} 万就拆成两批，间隔不少于 {gap} 个交易日。
+      <b>执行细节。</b>单笔超过 {_f(batch, 0)} 万就拆成两批，间隔不少于 {gap} 个交易日。
       减仓一次到位，不等反弹。买入当天把金额写进 <code>config/portfolio/holdings.yaml</code>，
-      页面第二天自动更新进度。
+      页面第二天自动更新进度。分位口径：滚动 3 年（750 个交易日）内「不高于当日值」的样本占比；
+      股息率分位越低越贵。
     </div>
   </div>
 </section>"""
@@ -682,17 +927,15 @@ def sleeves(c):
         <span class="sv-wan">目标 {_f(r['target_wan'])} / 满仓 {_f(r['cap_wan'],0)} 万 · 当前系数 {r['weight']*100:.0f}%</span>
       </summary>
       <div class="sv-body">
-        <div><span class="lab">这一档为什么</span><br>{r.get('why') or '—'}</div>
-        <div><span class="lab">触发档位</span><br>{stages_text(s)}</div>
-        <div><span class="lab">买入标的</span>{instrument_lines(r.get('instruments') or [])}</div>
-        <div><span class="lab">已记录持仓</span> {_f(hold)} 万</div>
+        <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>{stages_text(s)}</div>
+        <div><span class="lab">已记录持仓</span> {_f(hold)} 万 · 今日目标 {_f(r['target_wan'])} 万</div>
       </div>
     </details>""")
     return f"""
 <section id="sleeves">
   <div class="wrap">
-    <div class="sec-head"><h2>九个品种</h2><p>点开看档位与标的</p></div>
-    <p class="lede">每个品种的满仓额固定，系数由当前价格档位决定。系数乘满仓额，就是今天的应有仓位。</p>
+    <div class="sec-head"><h2>九个品种的档位阶梯</h2><p>跌破哪一档，就取哪一档的系数</p></div>
+    <p class="lede">每个品种的满仓额固定，系数由当前价格档位决定。系数乘满仓额，就是今天的应有仓位。这里只列阶梯与持仓，买入标的与逐项指标见上一节。</p>
     <div class="sleeves">{''.join(out)}</div>
   </div>
 </section>"""

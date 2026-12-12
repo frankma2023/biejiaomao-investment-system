@@ -959,6 +959,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
   <div class="pg-section">
         <div class="pg-date">2026-12-12</div>
+        <div class="pg-title">「现在该做什么」改成九张决策卡</div>
+        <div class="pg-item done"><b>问题</b>　原表格一行一个品种，只给「代码 53%」和一句「极端高位，等回落」。既看不到基金名称与金额，也看不到这个结论背后的 PE/PB/股息率。</div>
+        <div class="pg-item done"><b>条目</b>　表格改成 <code>.dec</code> 卡片，每张回答四件事：给多少（今日目标 / 满仓 / 系数 / 已投 / 首期）、凭什么（指标条 + 逐腿估值表 + 一句话结论）、买哪只（名称 + 代码 + 金额 + 占比 + 管理费/托管费/申购费）、下一步（再跌多少或估值回到哪一档，系数变成多少）。</div>
+        <div class="pg-item done"><b>数据</b>　<code>portfolio_daily_check.py</code> 新增 <code>metric_series</code> / <code>val_block</code> / <code>cn_yield_block</code> / <code>eval_legs</code>：每个估值读数都带「绝对值 + 分位 + 中位 + 窗口长度 + 窗口起点」。</div>
+        <div class="pg-item done"><b>红利拆腿</b>　中证红利 PE 9.09（3 年 96% 分位）与国证自由现金流 PE 12.27（近 541 日 19% 分位）方向相反。合成一个信号会抹平，改为逐腿打分再按份额加权：0.53×0.20 + 0.47×1.00 = 0.58，目标 7.5 万（红利 1.4 + 自由现金流 6.1）。九个品种今日目标合计由 63.8 升至 68.7 万。</div>
+        <div class="pg-item warn"><b>口径提醒</b>　000510 只有 538 个交易日、980092 只有 541 个，标签一律写「近 N 日」，满 750 日才写「3 年」。399673 的估值序列其实存在（2,658 行，到 2026-12-10），配置里「无估值序列」的旧注释已改。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">315. 关键表格的每一行，都要能独立回答问题</div><div class="ld">「代码 + 百分比 + 一句形容词」不是给决策用的，是给汇总看的。一行要能被单独执行，就得回答四件事：给多少、凭什么、买哪只、下一步。加列只能堆信息，加卡片才能堆决策——<b>表格的宽度受屏幕限制，卡片的高度不受限制</b>。</div></div>
+      <div class="lesson-card"><div class="ln">316. 写「3 年分位」之前，先数窗口里有几个交易日</div><div class="ld">分位是相对量，脱离窗口长度就没有意义。不足 750 个交易日的序列只能写「近 N 日分位」。本次两只指数分别只有 538 与 541 个交易日，照抄「3 年」会让读者以为跨了三个完整年度。</div></div>
+      <div class="lesson-card"><div class="ln">317. 一个品种里两条腿估值方向相反，不能合成一个信号</div><div class="ld">中证红利在 96% 分位（贵）、国证自由现金流在 19% 分位（便宜）。用加权 PE 合成一个分位，两者互相抵消，结论会变成「中性」——既不加也不减，等于放弃判断。<b>先分腿打分，再按份额加权</b>，得到 0.58，才是「一半贵、一半便宜」的真实仓位。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-12</div>
         <div class="pg-title">投资规划页重做：四阶段路线 + 股债现金三桶 + 十年执行手册</div>
         <div class="pg-item done"><b>起因</b>　用户认为旧 <code>web/portfolio/plan.html</code> 难读懂，要求忘掉旧页面、按 UI 设计技能重做，并明确四件事要看得见：整体规划、当前进度、下一阶段的启动条件与额度、股债与现金之间的双向再平衡。</div>
         <div class="pg-item done"><b>拆模块</b>　页面渲染从 <code>portfolio_daily_check.py</code> 拆到新模块 <code>scripts/plan_page.py</code>（<code>build_ctx()</code> 只算展示口径、<code>render()</code> 出 HTML），日更脚本 949 → 754 行；<code>plan_page.py</code> 的 CSS 用普通字符串常量，不用 f-string（花括号会冲突）。</div>
