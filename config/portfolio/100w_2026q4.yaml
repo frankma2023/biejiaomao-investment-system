@@ -10,8 +10,8 @@ meta:
   initial_max_wan: 20        # 首期风险资产投入上限（用户要求：不超过 20%）
   build_style: 左侧分批，按价格档位不用日历
   cash_floor_wan: 5
-  funding_order: [broad, small_enh, growth, gold, dividend, overseas_bond, microcap]
-  funding_note: 首期按此顺序填满 20 万；微盘排最后，等破线满 20 个交易日再进
+  funding_order: [broad, microcap, small_enh, growth, gold, dividend, overseas_bond]
+  funding_note: 首期按此顺序填满 20 万；微盘先给 3 万试探，等破线满 20 个交易日再加
 
 sleeves:
   - id: cash
@@ -36,7 +36,7 @@ sleeves:
   - id: microcap
     name: 微盘（真微盘通道）
     cap_wan: 15
-    first_wan: 0.0
+    first_wan: 3.0
     role: 散户对手盘溢价
     hist_max_dd: 48.65
     rule:
@@ -126,7 +126,7 @@ sleeves:
   - id: broad
     name: 宽基
     cap_wan: 15
-    first_wan: 8.0
+    first_wan: 5.0
     role: 市场 β
     hist_max_dd: 70.91
     rule:
