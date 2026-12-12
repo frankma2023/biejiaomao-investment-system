@@ -1,14 +1,17 @@
-# 100 万配置计划（2026-12-11 版）
-# 规则全部机械可算：脚本 scripts/portfolio_daily_check.py 每日盘后评估。
+# 100 万配置计划（2026-12-12 版）
+# 规则全部机械可算：scripts/portfolio_daily_check.py 每日盘后评估。
 # 仓位单位：万元。weight 是该品种「满仓额」的折扣系数，0~1。
-# confirm_days：档位「持续时间确认」。刚跌破某档的前 N 个交易日只按上一档给仓位，
-#   避免「第一天破线就满仓」。回撤越大越要确认，因为深档的样本本来就少。
+# confirm_days：档位「持续时间确认」。刚跌破某档的前 N 个交易日只按上一档给仓位。
+# 费率数据：天天基金 f10「基金概况 / 基金费率」页，抓取日 2026-12-12，规模截至 2026-09-30。
 meta:
   name: 100万配置计划
-  version: "2026-12-11"
+  version: "2026-12-12"
   total_wan: 100
+  initial_max_wan: 20        # 首期风险资产投入上限（用户要求：不超过 20%）
   build_style: 左侧分批，按价格档位不用日历
-  cash_floor_wan: 5          # 货基之外的机动现金下限
+  cash_floor_wan: 5
+  funding_order: [broad, small_enh, growth, gold, dividend, overseas_bond, microcap]
+  funding_note: 首期按此顺序填满 20 万；微盘排最后，等破线满 20 个交易日再进
 
 sleeves:
   - id: cash
@@ -16,29 +19,33 @@ sleeves:
     cap_wan: 15
     role: 弹药与缓冲
     rule: {kind: fixed, weight: 1.0, why: "分档加仓的弹药，不参与择时"}
+    hist_max_dd: 0.0
     instruments:
-      - {code: "511990", name: "华宝添益（场内货基）", share: 0.5}
-      - {code: "000198", name: "天弘余额宝（场外）", share: 0.5}
+      - {code: "511990", name: "华宝添益（场内货基）", share: 0.5, mgmt: 0.35, cust: 0.09, buy: null, size: 958.0, note: "场内 T+0"}
+      - {code: "000198", name: "天弘余额宝（场外）", share: 0.5, mgmt: 0.30, cust: 0.07, buy: 0.0, size: 6451.4, note: "销售服务费 0.25%"}
 
   - id: short_bond
     name: 短债
     cap_wan: 10
     role: 低波动打底
     rule: {kind: fixed, weight: 1.0, why: "替代存款，久期短，不赌利率"}
+    hist_max_dd: 1.5
     instruments:
-      - {code: "002301", name: "兴业短债A", share: 1.0}
+      - {code: "002301", name: "兴业短债A", share: 1.0, mgmt: 0.25, cust: 0.05, buy: 0.80, size: 8.6}
 
   - id: microcap
     name: 微盘（真微盘通道）
     cap_wan: 15
+    first_wan: 0.0
     role: 散户对手盘溢价
+    hist_max_dd: 48.65
     rule:
       kind: microcap
       index_type: "400"
       peak_days: 250
       confirm_days: 20
       turnover_index: ["000001", "399001"]
-      stages:                     # dd 为微盘400 距近 250 日峰值的回撤（百分数，负数）
+      stages:
         - {max_dd: -30, weight: 1.00, why: "回撤超三成，样本内最深的加仓区"}
         - {max_dd: -25, weight: 0.85, why: "回撤 25% 以上"}
         - {max_dd: -20, weight: 0.70, why: "回撤 20% 达标，建主仓"}
@@ -48,13 +55,15 @@ sleeves:
         - {when: {turnover20_below: 1.0}, max_weight: 0.3, why: "两市成交额 20 日均值低于 1 万亿，散户离场"}
         - {when: {turnover20_below: 0.8}, max_weight: 0.15, why: "成交额枯竭，只留底仓"}
     instruments:
-      - {code: "320016", name: "诺安多策略A（β400 0.81）", share: 0.67}
-      - {code: "165531", name: "中信保诚多策略A（β400 0.56）", share: 0.33}
+      - {code: "320016", name: "诺安多策略A（β400 0.81）", share: 0.67, mgmt: 1.20, cust: 0.20, buy: 0.80, size: 21.5}
+      - {code: "165531", name: "中信保诚多策略A（β400 0.56）", share: 0.33, mgmt: 1.20, cust: 0.20, buy: 1.20, size: 7.6}
 
   - id: small_enh
     name: 小盘增强
     cap_wan: 10
+    first_wan: 4.0
     role: 中证2000 增强与选股 α
+    hist_max_dd: 67.87
     rule:
       kind: drawdown
       code: "932000"
@@ -69,35 +78,60 @@ sleeves:
       caps:
         - {when: {pe_pct_3y_above: 85}, max_weight: 0.5, why: "中证2000 估值处 3 年 85% 分位以上"}
     instruments:
-      - {code: "000006", name: "西部利得量化成长A（β2000 0.48）", share: 0.6}
-      - {code: "001917", name: "招商量化精选A（β2000 0.56）", share: 0.4}
+      - {code: "000006", name: "西部利得量化成长A（β2000 0.48）", share: 0.6, mgmt: 1.20, cust: 0.10, buy: 1.20, size: 15.3}
+      - {code: "001917", name: "招商量化精选A（β2000 0.56）", share: 0.4, mgmt: 1.20, cust: 0.20, buy: 1.20, size: 29.5}
+
+  - id: growth
+    name: 成长卫星（创业板50 + 科创100）
+    cap_wan: 5
+    first_wan: 3.0
+    role: 高弹性，只在极端低估时买
+    hist_max_dd: 53.88
+    rule:
+      kind: drawdown
+      code: "399673"            # 创业板50；该指数无估值序列（理杏仁 2026-04-16 停更），改用价格回撤触发
+      peak_days: 250
+      confirm_days: 20
+      stages:
+        - {max_dd: -50, weight: 1.00, why: "回撤腰斩，极端低估区"}
+        - {max_dd: -40, weight: 0.80, why: "回撤四成"}
+        - {max_dd: -30, weight: 0.60, why: "回撤三成"}
+        - {max_dd: -20, weight: 0.35, why: "回撤两成，试探"}
+        - {max_dd: 0,   weight: 0.10, why: "无折价，只留哨兵仓"}
+    instruments:
+      - {code: "018482", name: "鹏华创业板50ETF联接A（399673）", share: 0.6, mgmt: 0.15, cust: 0.05, buy: 0.40, size: 1.9}
+      - {code: "020291", name: "华夏科创100ETF联接A（000698）", share: 0.4, mgmt: 0.15, cust: 0.05, buy: 0.50, size: 4.3}
 
   - id: dividend
     name: 红利与自由现金流
-    cap_wan: 15
+    cap_wan: 13
+    first_wan: 1.5
     role: 现金流
+    hist_max_dd: 63.6
     rule:
       kind: valuation
       code: "000922"
       field: pe_ttm
       window_days: 750
-      stages:                     # pct 为该指标在近 750 交易日中的分位
+      stages:
         - {max_pct: 30, weight: 1.00, why: "估值低位，满仓"}
         - {max_pct: 50, weight: 0.80, why: "中位以下"}
         - {max_pct: 70, weight: 0.60, why: "中位以上，减配"}
         - {max_pct: 90, weight: 0.35, why: "高位，只留底仓"}
         - {max_pct: 101, weight: 0.20, why: "极端高位，等回落"}
     instruments:
-      - {code: "009051", name: "易方达中证红利ETF联接A（000922）", share: 0.53}
-      - {code: "023917", name: "华夏国证自由现金流联接A（980092）", share: 0.47}
+      - {code: "009051", name: "易方达中证红利ETF联接A（000922）", share: 0.53, mgmt: 0.15, cust: 0.05, buy: 0.50, size: 55.4}
+      - {code: "023917", name: "华夏国证自由现金流联接A（980092）", share: 0.47, mgmt: 0.15, cust: 0.05, buy: 0.80, size: 25.2}
 
   - id: broad
     name: 宽基
     cap_wan: 15
+    first_wan: 8.0
     role: 市场 β
+    hist_max_dd: 70.91
     rule:
       kind: drawdown
-      code: "000510"
+      code: "000510"            # 信号固定用中证A500（用户 2026-12-12 确认）
       peak_days: 250
       confirm_days: 20
       stages:
@@ -109,13 +143,15 @@ sleeves:
       caps:
         - {when: {pe_pct_3y_above: 90}, max_weight: 0.4, why: "中证A500 估值 3 年 90% 分位以上"}
     instruments:
-      - {code: "022430", name: "华夏中证A500联接A（000510）", share: 0.53}
-      - {code: "110020", name: "易方达沪深300联接A（000300）", share: 0.47}
+      - {code: "022430", name: "华夏中证A500ETF联接A（000510）", share: 0.53, mgmt: 0.15, cust: 0.05, buy: 0.80, size: 31.4}
+      - {code: "110020", name: "易方达沪深300ETF联接A（000300）", share: 0.47, mgmt: 0.15, cust: 0.05, buy: 1.00, size: 158.2}
 
   - id: gold
     name: 黄金
-    cap_wan: 8
+    cap_wan: 7
+    first_wan: 2.0
     role: 抗通胀与避险，左侧
+    hist_max_dd: 44.65
     rule:
       kind: gold_drawdown
       source: xau
@@ -123,31 +159,32 @@ sleeves:
       confirm_days: 20
       stages:
         - {max_dd: -35, weight: 0.85, why: "距高点跌超三成半"}
-        - {max_dd: -30, weight: 0.75, why: "距高点跌三成，加至上限 6 万"}
+        - {max_dd: -30, weight: 0.75, why: "距高点跌三成"}
         - {max_dd: -25, weight: 0.55, why: "跌超两成半"}
         - {max_dd: -15, weight: 0.35, why: "温和回调"}
         - {max_dd: 0,   weight: 0.15, why: "接近高点，只留哨兵仓"}
     instruments:
-      - {code: "518880", name: "华安黄金ETF（场内）", share: 0.5}
-      - {code: "000216", name: "华安黄金联接A（场外）", share: 0.5}
+      - {code: "518880", name: "华安黄金ETF（场内）", share: 0.5, mgmt: 0.50, cust: 0.10, buy: null, size: 1026.2, note: "佣金约 0.01%，免印花税"}
+      - {code: "000216", name: "华安黄金联接A（场外）", share: 0.5, mgmt: 0.50, cust: 0.10, buy: 0.50, size: 104.2}
 
   - id: overseas_bond
     name: 海外债
     cap_wan: 10
+    first_wan: 1.5
     role: 利率下行期权
+    hist_max_dd: 8.0
     rule:
       kind: rate
       series: us10y
-      stages:                     # 收益率越高越买，单位 %
+      stages:
         - {min_value: 5.30, weight: 1.00, why: "10Y 站上 5.3%，赔率最好"}
         - {min_value: 5.10, weight: 0.70, why: "10Y 5.1~5.3%"}
         - {min_value: 4.90, weight: 0.30, why: "10Y 4.9~5.1%，只建观察仓"}
         - {min_value: 0.0,  weight: 0.15, why: "收益率回落，降息交易已走一段，不加"}
     instruments:
-      - {code: "511260", name: "十年国债ETF（人民币替代）", share: 0.5}
-      - {code: "007360", name: "易方达中短期美元债A（QDII，注意信用下沉）", share: 0.5}
+      - {code: "511260", name: "十年国债ETF（人民币替代）", share: 0.5, mgmt: 0.15, cust: 0.05, buy: null, size: 246.0, note: "场内，不承担汇率"}
+      - {code: "007360", name: "易方达中短期美元债A（QDII）", share: 0.5, mgmt: 0.50, cust: 0.15, buy: 0.50, size: 20.4, note: "有汇率与信用下沉风险"}
 
-# 组合层面的减仓熔断：命中则整体降仓
 circuit_breakers:
   - {id: microcap_reset, when: {sleeve: microcap, max_dd: -35}, action: "微盘 sleeve 目标仓位 ×0.5", why: "回撤超 35%，规则失效区"}
   - {id: turnover_collapse, when: {turnover20_below: 0.8}, action: "微盘 sleeve 目标仓位 ×0.5", why: "成交额降至 0.8 万亿以下"}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投资规划 · 100 万池</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0d1117;color:#e6edf3;
+       font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 6px}
+  h2{font-size:15.5px;margin:30px 0 10px;padding-left:9px;border-left:3px solid #3b82f6;font-weight:600}
+  .sub{color:#8b949e;font-size:12.5px;line-height:1.9}
+  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
+  .hc{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:12px 14px}
+  .hc span{display:block;color:#8b949e;font-size:11.5px;margin-bottom:4px}
+  .hc b{font-size:20px;letter-spacing:.3px}
+  table{width:100%;border-collapse:collapse;background:#161b22;border:1px solid #262c36;
+        border-radius:10px;overflow:hidden;font-size:13px}
+  th{background:#1c2430;text-align:left;padding:9px 10px;font-weight:600;color:#c9d1d9;
+     font-size:12.5px;border-bottom:1px solid #262c36;white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid #21262d;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .nm{width:150px;font-weight:600}
+  .sig{width:210px;font-size:12.5px}
+  .stg{width:230px;font-size:12px;color:#c9d1d9}
+  .now{width:92px;text-align:right}
+  .mut{color:#8b949e;font-size:11.5px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .b{font-weight:700;color:#10b981}
+  .cut{color:#ef4444}
+  .box{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:14px 16px;margin-top:10px}
+  .box ul{margin:6px 0 0;padding-left:18px}
+  .box li{margin:4px 0;color:#c9d1d9;font-size:13px}
+  .warn{border-left:3px solid #d4a017}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.two{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><div class="wrap">
+  <h1>投资规划 · 100 万池</h1>
+  <div class="sub">数据日 2026-12-11　生成于 2026-12-12 19:36　规则版本 2026-12-12　
+    <a href="advice.html" style="color:#3b82f6;text-decoration:none">每日评估建议 →</a>　
+    <a href="index.html" style="color:#3b82f6;text-decoration:none">盘后对照 →</a></div>
+
+  <div class="hero">
+    <div class="hc"><span>池子总额</span><b>100 万</b></div>
+    <div class="hc"><span>首期风险资产上限</span><b>20 万</b></div>
+    <div class="hc"><span>当前信号应有仓位</span><b>63.8 万</b></div>
+    <div class="hc"><span>同涨同跌下的下界损失</span><b class="cut">39.76 万</b></div>
+  </div>
+
+  <h2>一、品种、信号、档位、标的</h2>
+  <table>
+    <thead><tr><th>品种</th><th>触发信号</th><th>档位（阈值→仓位系数）</th><th>标的与费率</th><th style="text-align:right">当前</th></tr></thead>
+    <tbody><tr>
+  <td class="nm">现金与货币基金<br><span class="mut">弹药与缓冲<br>满仓 15 万</span></td>
+  <td class="sig">固定，不择时</td>
+  <td class="stg">满仓</td>
+  <td class="inst"><b>511990</b> 华宝添益（场内货基）　50%<br><span class='mut'><b>0.44%</b>/年（管理 0.35% + 托管 0.09%）<br><span class='mut'>场内　规模 958.0 亿</span></span><br><span class='mut'>场内 T+0</span><br><b>000198</b> 天弘余额宝（场外）　50%<br><span class='mut'><b>0.37%</b>/年（管理 0.30% + 托管 0.07%）<br><span class='mut'>免申购费　规模 6451.4 亿</span></span><br><span class='mut'>销售服务费 0.25%</span></td>
+  <td class="now"><b style='color:#10b981'>100%</b><br><span class='mut'>15.0 万</span></td></tr><tr>
+  <td class="nm">短债<br><span class="mut">低波动打底<br>满仓 10 万</span></td>
+  <td class="sig">固定，不择时</td>
+  <td class="stg">满仓</td>
+  <td class="inst"><b>002301</b> 兴业短债A　100%<br><span class='mut'><b>0.30%</b>/年（管理 0.25% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 8.6 亿</span></span></td>
+  <td class="now"><b style='color:#10b981'>100%</b><br><span class='mut'>10.0 万</span></td></tr><tr>
+  <td class="nm">微盘（真微盘通道）<br><span class="mut">散户对手盘溢价<br>满仓 15 万</span></td>
+  <td class="sig">微盘400 近 250 日回撤 + 成交额约束<br><span class='mut'>破线需满 20 个交易日</span></td>
+  <td class="stg">-30%→100%　-25%→85%　-20%→70%　-12%→45%　0%→20%</td>
+  <td class="inst"><b>320016</b> 诺安多策略A（β400 0.81）　67%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 0.80%　规模 21.5 亿</span></span><br><b>165531</b> 中信保诚多策略A（β400 0.56）　33%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 1.20%　规模 7.6 亿</span></span></td>
+  <td class="now"><b style='color:#d4a017'>45%</b><br><span class='mut'>6.8 万</span></td></tr><tr>
+  <td class="nm">小盘增强<br><span class="mut">中证2000 增强与选股 α<br>满仓 10 万</span></td>
+  <td class="sig">932000 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
+  <td class="stg">-30%→100%　-25%→80%　-15%→60%　-8%→40%　0%→25%</td>
+  <td class="inst"><b>000006</b> 西部利得量化成长A（β2000 0.48）　60%<br><span class='mut'><b>1.30%</b>/年（管理 1.20% + 托管 0.10%）<br><span class='mut'>申购 1.20%　规模 15.3 亿</span></span><br><b>001917</b> 招商量化精选A（β2000 0.56）　40%<br><span class='mut'><b>1.40%</b>/年（管理 1.20% + 托管 0.20%）<br><span class='mut'>申购 1.20%　规模 29.5 亿</span></span></td>
+  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>8.0 万</span></td></tr><tr>
+  <td class="nm">成长卫星（创业板50 + 科创100）<br><span class="mut">高弹性，只在极端低估时买<br>满仓 5 万</span></td>
+  <td class="sig">399673 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
+  <td class="stg">-50%→100%　-40%→80%　-30%→60%　-20%→35%　0%→10%</td>
+  <td class="inst"><b>018482</b> 鹏华创业板50ETF联接A（399673）　60%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.40%　规模 1.9 亿</span></span><br><b>020291</b> 华夏科创100ETF联接A（000698）　40%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.50%　规模 4.3 亿</span></span></td>
+  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>4.0 万</span></td></tr><tr>
+  <td class="nm">红利与自由现金流<br><span class="mut">现金流<br>满仓 13 万</span></td>
+  <td class="sig">000922 PE-TTM 近 750 日分位</td>
+  <td class="stg">分位≤30%→100%　分位≤50%→80%　分位≤70%→60%　分位≤90%→35%　分位≤101%→20%</td>
+  <td class="inst"><b>009051</b> 易方达中证红利ETF联接A（000922）　53%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.50%　规模 55.4 亿</span></span><br><b>023917</b> 华夏国证自由现金流联接A（980092）　47%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 25.2 亿</span></span></td>
+  <td class="now"><b style='color:#d4a017'>20%</b><br><span class='mut'>2.6 万</span></td></tr><tr>
+  <td class="nm">宽基<br><span class="mut">市场 β<br>满仓 15 万</span></td>
+  <td class="sig">000510 近 250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
+  <td class="stg">-25%→100%　-20%→80%　-12%→60%　-6%→40%　0%→30%</td>
+  <td class="inst"><b>022430</b> 华夏中证A500ETF联接A（000510）　53%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 0.80%　规模 31.4 亿</span></span><br><b>110020</b> 易方达沪深300ETF联接A（000300）　47%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>申购 1.00%　规模 158.2 亿</span></span></td>
+  <td class="now"><b style='color:#10b981'>80%</b><br><span class='mut'>12.0 万</span></td></tr><tr>
+  <td class="nm">黄金<br><span class="mut">抗通胀与避险，左侧<br>满仓 7 万</span></td>
+  <td class="sig">伦敦金 近 1250 日回撤<br><span class='mut'>破线需满 20 个交易日</span></td>
+  <td class="stg">-35%→85%　-30%→75%　-25%→55%　-15%→35%　0%→15%</td>
+  <td class="inst"><b>518880</b> 华安黄金ETF（场内）　50%<br><span class='mut'><b>0.60%</b>/年（管理 0.50% + 托管 0.10%）<br><span class='mut'>场内　规模 1026.2 亿</span></span><br><span class='mut'>佣金约 0.01%，免印花税</span><br><b>000216</b> 华安黄金联接A（场外）　50%<br><span class='mut'><b>0.60%</b>/年（管理 0.50% + 托管 0.10%）<br><span class='mut'>申购 0.50%　规模 104.2 亿</span></span></td>
+  <td class="now"><b style='color:#10b981'>55%</b><br><span class='mut'>3.9 万</span></td></tr><tr>
+  <td class="nm">海外债<br><span class="mut">利率下行期权<br>满仓 10 万</span></td>
+  <td class="sig">美国 10Y 收益率档位</td>
+  <td class="stg">5.30%→100%　5.10%→70%　4.90%→30%　0.00%→15%</td>
+  <td class="inst"><b>511260</b> 十年国债ETF（人民币替代）　50%<br><span class='mut'><b>0.20%</b>/年（管理 0.15% + 托管 0.05%）<br><span class='mut'>场内　规模 246.0 亿</span></span><br><span class='mut'>场内，不承担汇率</span><br><b>007360</b> 易方达中短期美元债A（QDII）　50%<br><span class='mut'><b>0.65%</b>/年（管理 0.50% + 托管 0.15%）<br><span class='mut'>申购 0.50%　规模 20.4 亿</span></span><br><span class='mut'>有汇率与信用下沉风险</span></td>
+  <td class="now"><b style='color:#d4a017'>15%</b><br><span class='mut'>1.5 万</span></td></tr></tbody>
+  </table>
+  <div class="sub" style="margin-top:8px">费率＝管理费＋托管费，按年计提，已含在净值里；申购费为一次性成本，多数第三方平台打 1 折。
+    规模为 2026-09-30 披露值，抓取日 2026-12-12。</div>
+
+  <h2>二、首期怎么投（上限 20 万）</h2>
+  <div class="two">
+    <table>
+      <thead><tr><th>品种</th><th style="text-align:right">目标额</th><th style="text-align:right">首期投入</th><th style="text-align:right">剩余额度</th></tr></thead>
+      <tbody><tr><td>宽基</td><td class='num'>12.0</td><td class='num b'>8.0</td><td class='num mut'>12.0</td></tr><tr><td>小盘增强</td><td class='num'>8.0</td><td class='num b'>4.0</td><td class='num mut'>8.0</td></tr><tr><td>成长卫星（创业板50 + 科创100）</td><td class='num'>4.0</td><td class='num b'>3.0</td><td class='num mut'>5.0</td></tr><tr><td>黄金</td><td class='num'>3.9</td><td class='num b'>2.0</td><td class='num mut'>3.0</td></tr><tr><td>红利与自由现金流</td><td class='num'>2.6</td><td class='num b'>1.5</td><td class='num mut'>1.5</td></tr><tr><td>海外债</td><td class='num'>1.5</td><td class='num b'>1.5</td><td class='num mut'>0.0</td></tr><tr><td>微盘（真微盘通道）</td><td class='num'>6.8</td><td class='num b'>0.0</td><td class='num mut'>0.0</td></tr></tbody>
+    </table>
+    <div class="box">
+      <b>为什么是这个顺序</b>
+      <ul>
+        <li><b>宽基先买</b>：中证A500 回撤 −24.6%，破 −20% 已满 20 个交易日，信号最确定。</li>
+        <li><b>小盘增强第二</b>：中证2000 回撤 −30.8%，虽然破线的日子还短，但深度够，先建一半。</li>
+        <li><b>成长卫星第三</b>：创业板50 回撤 −51.7%，是本轮跌得最深的宽基，位置换空间。</li>
+        <li><b>黄金与红利押后</b>：黄金刚破 −30%，红利 PE 仍在 96% 分位，都只放小钱。</li>
+        <li><b>微盘排最后</b>：破 −20% 才 17 个交易日，等满 20 日再进；它跌得深但确认不足。</li>
+        <li>首期之外剩余 <b>0.0 万</b> 留在货基，等下一档信号。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>三、建仓与再平衡纪律</h2>
+  <div class="box">
+    <ul>
+      <li>差额 <b>&lt;5 万</b> 不动；<b>≥5 万</b> 分 3 批，每批间隔 <b>≥5 个交易日</b>，单日单品种不超过 5 万。</li>
+      <li>目标只回答「该到多少」，不回答「今天必须成交」。没到档位就不动。</li>
+      <li>每档「破线满 20 个交易日」才生效；未满按上一档执行，页面标「破线 N/20 日」。</li>
+      <li>单品种涨到目标额的 1.5 倍以上，或组合权重偏离目标 5 个百分点，做一次再平衡。</li>
+      <li>微盘触发熔断（回撤 &gt;35% 或成交额 20 日均 &lt;0.8 万亿）：该品种目标仓位减半。</li>
+    </ul>
+  </div>
+
+  <h2>四、风险预算（满仓 × 各自历史最大回撤）</h2>
+  <table>
+    <thead><tr><th>品种</th><th style="text-align:right">满仓（万）</th><th style="text-align:right">历史最大回撤</th><th style="text-align:right">对组合的损失（万）</th></tr></thead>
+    <tbody><tr><td>现金与货币基金</td><td class='num'>15</td><td class='num'>0.00%</td><td class='num cut'>0.00</td></tr><tr><td>短债</td><td class='num'>10</td><td class='num'>1.50%</td><td class='num cut'>0.15</td></tr><tr><td>微盘（真微盘通道）</td><td class='num'>15</td><td class='num'>48.65%</td><td class='num cut'>7.30</td></tr><tr><td>小盘增强</td><td class='num'>10</td><td class='num'>67.87%</td><td class='num cut'>6.79</td></tr><tr><td>成长卫星（创业板50 + 科创100）</td><td class='num'>5</td><td class='num'>53.88%</td><td class='num cut'>2.69</td></tr><tr><td>红利与自由现金流</td><td class='num'>13</td><td class='num'>63.60%</td><td class='num cut'>8.27</td></tr><tr><td>宽基</td><td class='num'>15</td><td class='num'>70.91%</td><td class='num cut'>10.64</td></tr><tr><td>黄金</td><td class='num'>7</td><td class='num'>44.65%</td><td class='num cut'>3.13</td></tr><tr><td>海外债</td><td class='num'>10</td><td class='num'>8.00%</td><td class='num cut'>0.80</td></tr><tr style="background:#1c2430">
+      <td><b>合计</b></td><td class="num"></td><td class="num"></td>
+      <td class="num cut"><b>39.76（占 39.8%）</b></td></tr></tbody>
+  </table>
+  <div class="sub" style="margin-top:8px">这是<b>上界估计</b>：假设所有品种同时跌到各自历史最深位置，且中途不加仓、不熔断。实际不会同时发生。
+    回撤按价格指数计算，不含分红；红利类指数若按全收益口径，回撤更浅。</div>
+
+  <h2>五、口径与数据来源</h2>
+  <div class="box warn">
+    <ul>
+      <li><b>回撤</b>：近 N 个交易日峰值到最新收盘，窗口：指数 250 日、伦敦金 1,250 日。</li>
+      <li><b>分位</b>：PE-TTM 在近 750 个交易日中的百分位，样本不足 750 按实际长度并标注。</li>
+      <li><b>成交额</b>：上证指数（000001）＋深证成指（399001）的成交额合计，20 日均，单位万亿。</li>
+      <li><b>成长卫星无估值序列</b>：创业板50（399673）自 2026-04-16 起理杏仁停止更新且无估值记录，改用价格回撤触发。</li>
+      <li><b>中证A500 历史长度</b>：发布日 2024-09，价格序列回溯到 2004-12-31，2024-09 之前属编制方回溯数据。</li>
+      <li><b>海外债</b>：美国 10Y 走 akshare，T+1；QDII 有汇率与信用下沉风险，「十年国债ETF」是人民币替代、不承担汇率。</li>
+      <li>生成器 <code>scripts/portfolio_daily_check.py</code>，配置 <code>config/portfolio/100w_2026q4.yaml</code>，每日盘后重算。</li>
+    </ul>
+  </div>
+  <div class="sub" style="margin-top:14px">本文为个人资产管理记录，不构成投资建议；历史回撤不代表未来，极限情况可能更深。</div>
+</div></body></html>
