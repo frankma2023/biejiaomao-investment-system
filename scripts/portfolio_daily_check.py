@@ -25,7 +25,7 @@ import yaml
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(PROJECT_DIR, 'data', 'lixinger.db')
-CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', '100w_2026q4.yaml')
+CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', '200w_2026q4.yaml')
 HOLD_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'holdings.yaml')
 OUT_JSON = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'latest.json')
 OUT_HTML = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'index.html')
@@ -279,26 +279,50 @@ def pick_stage(stages, key, value, mode):
 
 
 def eval_legs(conn, s, end_date):
-    """按腿分别打分：每条腿有自己的估值规则与份额，权重按份额加权。"""
+    """按腿分别打分：每条腿有自己的估值规则与份额，权重按份额加权。
+
+    两条腿的规则可以不同口径：
+      kind=valuation  按 PE 分位（越低越便宜）
+      kind=yield_abs  按绝对股息率（越高越便宜），用于「盯股息率不看分位」的场景
+    """
     legs, tw = [], 0.0
     for leg in s['legs']:
         rule = leg['rule']
         code = leg.get('code') or rule.get('code')
-        p = pctile(pe_series(conn, code, end_date, rule['window_days'] + 10),
-                   rule['window_days'])
-        if not p:
-            return None
-        st = pick_stage(rule['stages'], 'max_pct', p['pct'], 'le')
+        kind = rule.get('kind', 'valuation')
+        if kind == 'yield_abs':
+            ser = metric_series(conn, code, 'dyr', end_date, 3400)
+            if len(ser) < 60:
+                return None
+            vals = [v for _, v in ser]
+            p = {'value': vals[-1], 'pct': None, 'n': len(vals), 'start': ser[0][0],
+                 'med': sorted(vals)[len(vals) // 2]}
+            st = pick_stage(rule['stages'], 'min_yield', p['value'], 'ge')
+            metric = 'dyr'
+        else:
+            p = pctile(pe_series(conn, code, end_date, rule['window_days'] + 10),
+                       rule['window_days'])
+            if not p:
+                return None
+            st = pick_stage(rule['stages'], 'max_pct', p['pct'], 'le')
+            metric = 'pe'
         w = float(st['weight'])
         tw += float(leg['share']) * w
-        vb = val_block(conn, code, end_date, rule['window_days'])
+        vb = val_block(conn, code, end_date, rule.get('window_days', 750))
+        if metric == 'dyr':
+            why_txt = '股息率 %.2f%%（配 %.2f）' % (p['value'] * 100, w)
+        else:
+            why_txt = 'PE %.0f%% 分位（配 %.2f）' % (p['pct'], w)
         legs.append({'id': leg['id'], 'name': leg['name'], 'code': code,
                      'share': float(leg['share']), 'weight': round(w, 3),
                      'target_wan': round(s['cap_wan'] * float(leg['share']) * w, 1),
-                     'why': st['why'], 'pe_pct': round(p['pct'], 1), 'n': p['n'],
-                     'start': p['start'], 'med': p['med'], 'val': vb})
+                     'why': st['why'], 'metric': metric,
+                     'mval': round(p['value'], 6), 'mpct': None if p['pct'] is None else round(p['pct'], 1),
+                     'pe_pct': None if p['pct'] is None else round(p['pct'], 1),
+                     'n': p['n'], 'start': p['start'], 'med': p['med'], 'val': vb,
+                     'why_txt': why_txt})
     weight = tw
-    why = '；'.join(f"{l['name']} {l['pe_pct']:.0f}% 分位（配 {l['weight']:.2f}）" for l in legs)
+    why = '；'.join(l['why_txt'] for l in legs)
     target = round(s['cap_wan'] * weight, 1)
     return {'id': s['id'], 'name': s['name'], 'role': s['role'], 'cap_wan': s['cap_wan'],
             'weight': round(weight, 3), 'target_wan': target, 'why': why,
@@ -444,7 +468,7 @@ def build_html(doc, cfg):
     <div class="card">
       <div class="card-h"><span class="tag" style="background:{color}22;color:{color};border-color:{color}55">{a}</span>
         <b>{r['name']}</b><span class="spacer"></span>
-        <span class="num">{r['target_wan']:.1f}<small> / {r['cap_wan']:.0f} 万</small></span></div>
+        <span class="num">{r['target_wan']:.1f}<small> · 占比 {r['target_wan']/doc['total_wan']*100:.0f}%</small></span></div>
       <div class="card-b">
         <div class="kv"><span>当前持有</span><b>{r['hold_wan']:.1f} 万</b></div>
         <div class="kv"><span>今日动作</span><b style="color:{color}">{dtxt}</b></div>
@@ -643,7 +667,7 @@ def build_advice_html(doc, cfg):
         <span class="pill" style="color:{col};background:{col}18;border-color:{col}55">{lab}</span>
         <b>{r['name']}</b>
         <span class="spacer"></span>
-        <span class="num" style="color:{col}">{r['target_wan']:.1f}<small> / {r['cap_wan']:.0f} 万</small></span>
+        <span class="num" style="color:{col}">{r['target_wan']:.1f}<small> · 占比 {r['target_wan']/doc['total_wan']*100:.0f}%</small></span>
       </div>
       {badge}
       <div class="blk-b">
@@ -852,18 +876,17 @@ def build_review(doc, cfg, prev):
                 changed.append({'name': by_name[sid], 'old': old, 'new': r['weight'],
                                 'up': r['weight'] > old, 'why': r.get('why')})
 
-    # 2) 待确认档位倒计时
+    # 2) 待确认档位倒计时（给系数，不给金额：金额已被风险额归一化改写）
     pending = []
     for sid, r in sleeves.items():
         p = (r.get('evidence') or {}).get('pending')
         if p:
-            cap = float(cfg_sleeves.get(sid, {}).get('cap_wan') or 0)
-            nw = p.get('next_weight')
             pending.append({'name': by_name[sid], 'days': p.get('days'),
                             'need': p.get('need'),
                             'left': max(0, (p.get('need') or 0) - (p.get('days') or 0)),
-                            'target': r['target_wan'],
-                            'target_after': round(cap * nw, 1) if nw is not None else None})
+                            'target': round(float(r.get('weight') or 0), 2),
+                            'target_after': round(float(p['next_weight']), 2)
+                            if p.get('next_weight') is not None else None})
 
     # 3) 今日动作
     actions = []
@@ -912,6 +935,33 @@ def build_review(doc, cfg, prev):
             'changed': changed, 'pending': pending, 'actions': actions, 'headline': head}
 
 
+def normalize_risk(results, cfg):
+    """把风险品种的目标额等比缩放到 meta.risk_wan，保持总仓位固定。
+
+    没有这一步时，各品种目标额之和随档位浮动：行情便宜时总额超过本金，
+    行情贵时大量资金闲置。归一化后系数只改变品种之间的相对分配。
+    """
+    risk_wan = float(cfg['meta'].get('risk_wan') or 0)
+    if risk_wan <= 0:
+        return
+    fixed_ids = set(cfg['meta'].get('fixed_ids') or ['cash', 'short_bond'])
+    risk = [r for r in results if r['id'] not in fixed_ids]
+    raw = sum(r['target_wan'] for r in risk)
+    if raw <= 0:
+        return
+    scale = risk_wan / raw
+    for r in risk:
+        r['raw_target_wan'] = round(r['target_wan'], 1)
+        r['target_wan'] = round(r['target_wan'] * scale, 1)
+        for leg in r.get('legs') or []:
+            leg['raw_target_wan'] = round(leg['target_wan'], 1)
+            leg['target_wan'] = round(leg['target_wan'] * scale, 1)
+    drift = round(risk_wan - sum(r['target_wan'] for r in risk), 1)
+    if drift:
+        big = max(risk, key=lambda x: x['target_wan'])
+        big['target_wan'] = round(big['target_wan'] + drift, 1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', default=None, help='评估日（YYYY-MM-DD），默认取库内最新交易日')
@@ -934,6 +984,7 @@ def main():
         if r is None:
             raise SystemExit(f'[FAIL] {s["id"]} 数据不足，评估中止')
         results.append(r)
+    normalize_risk(results, cfg)
     conn.close()
 
     holdings, hold_asof = load_holdings(cfg['sleeves'])

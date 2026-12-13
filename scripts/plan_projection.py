@@ -23,7 +23,7 @@ import yaml
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(PROJECT, 'data', 'lixinger.db')
-CFG = os.path.join(PROJECT, 'config', 'portfolio', '100w_2026q4.yaml')
+CFG = os.path.join(PROJECT, 'config', 'portfolio', '200w_2026q4.yaml')
 OUT_JSON = os.path.join(PROJECT, 'evidence', 'plan-projection-2026q4.json')
 OUT_TXT = os.path.join(PROJECT, 'evidence', 'plan-projection-2026q4.txt')
 
@@ -106,14 +106,14 @@ def load_series(conn):
 
     rows = conn.execute("SELECT date, y10 FROM bond_yield_daily ORDER BY date").fetchall()
     ser['y10'] = {r['date'][:7]: float(r['y10']) for r in rows if r['y10'] is not None}
+
+    rows = conn.execute("SELECT date, dyr FROM index_fundamental_daily "
+                        "WHERE stock_code='000922' AND dyr IS NOT NULL ORDER BY date").fetchall()
+    ser['div_yield'] = {r['date'][:7]: float(r['dyr']) for r in rows}
     return ser
 
 
-def build_matrix(ser):
-    """对齐到 120 个月，返回 {sleeve: np.array(120)} 的月度对数收益。
-
-    固定收益用模型生成：短债与货基常数，海外债用十年国债久期模型。
-    """
+def month_list():
     months = []
     y, m = int(START[:4]), int(START[5:])
     for _ in range(MONTHS):
@@ -121,10 +121,27 @@ def build_matrix(ser):
         m += 1
         if m == 13:
             y, m = y + 1, 1
+    return months
+
+
+def dividend_weight_by_yield(dyr, stages):
+    """按绝对股息率选档。股息率越高，给得越多。dyr 是小数（0.0401）。"""
+    for st in stages:
+        if dyr >= float(st['min_yield']):
+            return float(st['weight'])
+    return float(stages[-1]['weight'])
+
+
+def build_matrix(ser):
+    """对齐到 120 个月，返回 {sleeve: np.array(120)} 的月度对数收益。
+
+    固定收益用模型生成：短债与货基常数，海外债用十年国债久期模型。
+    """
+    months = month_list()
 
     mat, missing = {}, {}
     for key, s in ser.items():
-        if key == 'y10':
+        if key in ('y10', 'div_yield'):
             continue
         missing[key] = [mm for mm in months if mm not in s]
         vals = np.array([s[mm] for mm in months], dtype=float)
@@ -219,21 +236,39 @@ def valuation_weight_now(cfg):
         if s.get('legs'):
             ws = []
             for lg in s['legs']:
+                lr = lg['rule']
+                if lr.get('kind') == 'yield_abs':
+                    # 绝对股息率档位在模拟里逐月动态算，这里只给一个中性初值
+                    ws.append((float(lg['share']), 0.7))
+                    continue
                 p = latest_pct(conn, lg['code'])
                 if p is not None:
-                    ws.append((float(lg['share']), pct_weight(lg['rule']['stages'], p)))
+                    ws.append((float(lg['share']), pct_weight(lr['stages'], p)))
             out[s['id']] = sum(sh * w for sh, w in ws) if ws else 0.6
     conn.close()
     return out
 
 
-def simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd=None):
-    """单条路径：逐月按规则调仓。返回 (终值, 最大回撤, 平均权益仓位, 买入次数, 净值序列)。"""
+def simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd=None, dyr_arr=None):
+    """单条路径：逐月按规则调仓。返回 (终值, 最大回撤, 平均权益仓位, 买入次数, 净值序列)。
+
+    dyr_arr：模拟期内每个月的红利指数股息率（小数）。给了就按绝对股息率定红利权重，
+    否则沿用 static_w。
+    """
     init_dd = init_dd or {}
     caps = {s['id']: float(s['cap_wan']) for s in sleeves}
     fees = {s['id']: sleeve_fee(s)[0] for s in sleeves}
     buyfee = {s['id']: sleeve_fee(s)[1] for s in sleeves}
     rule = {s['id']: (s.get('rule') or {}) for s in sleeves}
+    div_stages = None
+    for s in sleeves:
+        if s['id'] == 'dividend':
+            for leg in s.get('legs') or []:
+                if (leg.get('rule') or {}).get('kind') == 'yield_abs':
+                    div_stages = leg['rule']['stages']
+                    break
+    risk_ids = [k for k in caps if k not in ('cash', 'short_bond')]
+    risk_wan = float(cfg['meta'].get('risk_wan') or 0)
 
     cash = float(cfg['meta']['total_wan'])
     hold = {k: 0.0 for k in caps}
@@ -284,7 +319,16 @@ def simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd=None):
                 target[sid] = caps[sid] * OVERSEAS_WEIGHT
                 continue
             if sid == 'dividend':
-                target[sid] = caps[sid] * static_w.get('dividend', 0.6)
+                dy = None
+                if dyr_arr is not None:
+                    dy = float(dyr_arr[idx[t]])
+                    if dy != dy:               # NaN
+                        dy = None
+                if dy is not None and div_stages:
+                    w = dividend_weight_by_yield(dy, div_stages)
+                else:
+                    w = static_w.get('dividend', 0.6)
+                target[sid] = caps[sid] * w
                 continue
             k = rule[sid].get('kind')
             if k in ('drawdown', 'microcap', 'gold_drawdown'):
@@ -299,6 +343,14 @@ def simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd=None):
                 target[sid] = caps[sid] * static_w.get(sid, 0.6)
             else:
                 target[sid] = caps[sid] * 0.5
+
+        # 2b) 归一化：风险品种目标额之和固定为 risk_wan，系数只调相对分配
+        if risk_wan > 0:
+            raw_risk = sum(target.get(k, 0.0) for k in risk_ids)
+            if raw_risk > 0:
+                sc = risk_wan / raw_risk
+                for k in risk_ids:
+                    target[k] = target.get(k, 0.0) * sc
 
         # 3) 卖出：目标低于持仓 0.5 万以上时一次到位（对应「减仓一次到位」）
         for sid in caps:
@@ -371,6 +423,16 @@ def main():
     conn.close()
     months, mat, missing = build_matrix(ser)
 
+    # 模拟期每月的红利股息率（前向填充；缺失的月份用最近已知值）
+    dy_series = [ser.get('div_yield', {}).get(mm) for mm in months]
+    dyr_arr = []
+    last = None
+    for v in dy_series:
+        if v is not None:
+            last = v
+        dyr_arr.append(last if last is not None else float('nan'))
+    dyr_arr = np.array(dyr_arr, dtype=float)
+
     # 样本期内各 sleeve 的统计（供报告用）
     keys = [s['id'] for s in sleeves]
     desc = {}
@@ -409,7 +471,7 @@ def main():
             s0 = int(rng.choice(starts))
             idx.extend(range(s0, s0 + args.block))
         idx = np.array(idx[:MONTHS])
-        results.append(simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd))
+        results.append(simulate_path(cfg, sleeves, mat, idx, rng, static_w, init_dd, dyr_arr))
 
     tv = np.array([r[0] for r in results])
     mdd = np.array([r[1] for r in results])
@@ -443,20 +505,21 @@ def main():
                 cash_ = total * cash_w / tot0
         return sum(vals.values()) + cash_
 
+    BASE = float(cfg['meta']['total_wan'])          # 组合基准额，随配置变
     bh = bench_static(tgt_nc, rebal_every=MONTHS + 1)
     st = bench_static(tgt_nc, rebal_every=3)
 
     # 实际历史路径（不做 bootstrap）：规则组合 vs 买入持有，同区间同费率
-    actual = simulate_path(cfg, sleeves, mat, np.arange(MONTHS), rng, static_w, init_dd)
+    actual = simulate_path(cfg, sleeves, mat, np.arange(MONTHS), rng, static_w, init_dd, dyr_arr[:MONTHS])
 
     def bench_6040():
-        val = 100.0
+        val = BASE
         for t in range(MONTHS):
             val *= 1 + 0.6 * float(np.exp(mat['broad'][t]) - 1) + \
                 0.4 * float(np.exp(mat['short_bond'][t]) - 1)
         return val
 
-    cash_val = 100.0 * (1 + FIXED['cash']['ret']) ** HORIZON_YEARS
+    cash_val = BASE * (1 + FIXED['cash']['ret']) ** HORIZON_YEARS
 
     def q(a, p):
         return float(np.percentile(a, p))
@@ -466,11 +529,11 @@ def main():
         'window': [START, END], 'months': MONTHS,
         'terminal': {'p5': q(tv, 5), 'p25': q(tv, 25), 'p50': q(tv, 50),
                      'p75': q(tv, 75), 'p95': q(tv, 95), 'mean': float(tv.mean())},
-        'cagr': {k: float((v / 100.0) ** (1 / HORIZON_YEARS) - 1)
+        'cagr': {k: float((v / BASE) ** (1 / HORIZON_YEARS) - 1)
                  for k, v in [('p5', q(tv, 5)), ('p25', q(tv, 25)), ('p50', q(tv, 50)),
                               ('p75', q(tv, 75)), ('p95', q(tv, 95)), ('mean', float(tv.mean()))]},
-        'prob_below_100': float((tv < 100).mean()),
-        'prob_below_cash': float((tv < 100 * (1 + FIXED['cash']['ret']) ** HORIZON_YEARS).mean()),
+        'prob_below_100': float((tv < BASE).mean()),
+        'prob_below_cash': float((tv < BASE * (1 + FIXED['cash']['ret']) ** HORIZON_YEARS).mean()),
         'mdd': {'p5': q(mdd, 5), 'p50': q(mdd, 50), 'p95': q(mdd, 95)},
         'avg_equity': float(np.mean([r[2] for r in results])),
         'avg_buys': float(np.mean([r[3] for r in results])),

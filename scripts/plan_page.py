@@ -95,7 +95,7 @@ def build_ctx(doc, cfg):
         risk += float(s.get('cap_wan') or 0) * float(s.get('hist_max_dd') or 0) / 100
 
     return {'rows': rows, 'by_id': by_id, 'buckets': buckets, 'rb': rb, 'band': band,
-            'total': total, 'plan': plan, 'left': left, 'budget': budget,
+            'total': total, 'total_wan': total, 'plan': plan, 'left': left, 'budget': budget,
             'phases': phases, 'cur_phase': cur_phase, 'hold_total': hold_total,
             'next_row': next_row, 'bt': bt, 'guard': guard, 'risk': risk,
             'asof': doc['asof'], 'built': doc['built_at'],
@@ -493,7 +493,7 @@ def hero(c):
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow">100 万配置计划 · 数据 {c['asof']} · 版本 {c['version']}</div>
+        <div class="eyebrow">{c['total_wan']:.0f} 万配置计划 · 数据 {c['asof']} · 版本 {c['version']}</div>
         <h1>{title}</h1>
         <p class="sub">{sub}</p>
         <div class="hero-acts">
@@ -557,7 +557,7 @@ def phases(c):
     return f"""
 <section id="phases">
   <div class="wrap">
-    <div class="sec-head"><h2>四阶段路线</h2><p>累计投入 0 → 100 万</p></div>
+    <div class="sec-head"><h2>四阶段路线</h2><p>累计投入 0 → {c['total_wan']:.0f} 万</p></div>
     <p class="lede">阶段之间只由两件事驱动：<b>钱到位多少</b>，以及<b>市场给不给折价</b>。
       没有折价就不加仓，有钱也不加——这是这套计划与「定期定额」最大的不同。</p>
     <div class="stages">{''.join(out)}</div>
@@ -727,8 +727,12 @@ def _why_line(x, s, ev, rule, weight, target):
     sid = x['id']
     if sid == 'dividend':
         legs = ev.get('legs') or []
-        parts = [f'{l["name"]} {l["pe_pct"]:.0f}% 分位 → 系数 {l["weight"]:.2f}（{l["why"]}）'
-                 for l in legs]
+        parts = []
+        for l in legs:
+            if l.get('metric') == 'dyr':
+                parts.append(f'{l["name"]} 股息率 {l["mval"] * 100:.2f}% → 系数 {l["weight"]:.2f}（{l["why"]}）')
+            else:
+                parts.append(f'{l["name"]} {l["pe_pct"]:.0f}% 分位 → 系数 {l["weight"]:.2f}（{l["why"]}）')
         return '；'.join(parts) + f'。按份额加权后总系数 {weight:.2f}，目标 {_f(target)} 万。'
     if rule.get('kind') == 'valuation':
         return ev.get('why') or x['why']
@@ -753,12 +757,18 @@ def _next_line(x, s, ev, rule):
         legs = ev.get('legs') or []
         out = []
         for leg in legs:
-            st = (s.get('legs') or [{}])
             rule_leg = next((l['rule'] for l in (s.get('legs') or []) if l['id'] == leg['id']), {})
             stages = rule_leg.get('stages') or []
-            nxt = next((z for z in stages if z['max_pct'] > leg['pe_pct']), None)
-            if nxt:
-                out.append(f'{leg["name"]} PE 回到 {nxt["max_pct"]:g}% 分位以下 → 系数 {nxt["weight"]:.2f}')
+            if leg.get('metric') == 'dyr':
+                cur = leg['mval']
+                cand = [z for z in stages if z['min_yield'] > cur]
+                nxt = min(cand, key=lambda z: z['min_yield']) if cand else None
+                if nxt:
+                    out.append(f'{leg["name"]} 股息率升到 {nxt["min_yield"] * 100:.1f}% → 系数 {nxt["weight"]:.2f}')
+            else:
+                nxt = next((z for z in stages if z['max_pct'] > leg['pe_pct']), None)
+                if nxt:
+                    out.append(f'{leg["name"]} PE 回到 {nxt["max_pct"]:g}% 分位以下 → 系数 {nxt["weight"]:.2f}')
         return '；'.join(out)
     if rule.get('kind') in ('drawdown', 'microcap', 'gold_drawdown'):
         parts = [_drawdown_next(dict(rule, _cap=s['cap_wan']), ev)]
@@ -795,8 +805,8 @@ def review(c):
     if pend:
         def _pend(p):
             after = p.get('target_after')
-            tail = (f' → 目标 {_f(after)} 万（现在 {_f(p["target"])} 万）'
-                    if after is not None else f' → 目标 {_f(p["target"])} 万')
+            tail = (f' → 系数 {p["target"]:.2f} 升到 {after:.2f}'
+                    if after is not None else f' → 当前系数 {p["target"]:.2f}')
             return (f'<li>{p["name"]}：已确认 <b>{p["days"]}/{p["need"]}</b> 个交易日，'
                     f'再满 <b>{p["left"]}</b> 日升档{tail}</li>')
         pend_html = ''.join(_pend(p) for p in sorted(pend, key=lambda x: x['left']))
@@ -846,6 +856,7 @@ def review(c):
 
 def actions(c):
     cards = []
+    total = float(c.get('total_wan') or 0) or 1.0
     for n, x in enumerate(c['plan'], 1):
         s = c['by_id'].get(x['id']) or {}
         rule = s.get('rule') or {}
@@ -868,7 +879,7 @@ def actions(c):
       <div class="dec-h">
         <span class="dec-no">{n}</span>
         <div class="dec-t"><h3>{x['name']}<em>{x['sleeve'].get('role') or ''}</em></h3>
-          <div class="dec-sub">今天的目标 {_f(x['target'])} 万（满仓 {_f(x['sleeve'].get('cap_wan'), 0)} 万 · 系数 {weight:.2f}）
+          <div class="dec-sub">今天的目标 {_f(x['target'])} 万（占总资产 {x['target'] / total * 100:.0f}% · 系数 {weight:.2f}）
             · 已投 {_f(x['hold'])} 万 · 首期额度 {_f(x['first'])} 万</div></div>
         <span class="pill {cls}">{act}</span>
       </div>
@@ -960,7 +971,7 @@ def buckets(c):
     <p class="lede">三桶的作用不是提高收益，是把「涨多了的」换成「没涨的」。
       目标权重与阈值写死，十年不变；变的只有总资产规模。
       <br><span style="color:var(--mute);font-size:13px">卡片里的占比按「当日目标仓位
-      {_f(c['tot_target'])} 万」计（不是按 100 万），因为还没建满仓——
+      {_f(c['tot_target'])} 万」计（不是按 {c['total_wan']:.0f} 万），因为还没建满仓——
       所以现金占比 {c['buckets']['cash']['sig_wan']/c['tot_target']*100:.0f}% 高于满仓后的
       {c['buckets']['cash']['target_pct']:.0f}%。建满仓后按 10%–20% 管。</span></p>
     <div class="buckets">{''.join(cards)}</div>
@@ -978,7 +989,7 @@ def buckets(c):
     </div>
 
     <div class="callout">
-      <b>双向都触发。</b>进攻桶<b>占比</b>涨到 {a['hi_pct']:.0f}% 以上（偏离目标 5 个百分点，每 100 万约 5 万），
+      <b>双向都触发。</b>进攻桶<b>占比</b>涨到 {a['hi_pct']:.0f}% 以上（偏离目标 5 个百分点，每 {c['total_wan']:.0f} 万约 {c['total_wan'] * 0.05:.0f} 万），
       卖出超额部分直到回到 {a['target_pct']:.0f}%，钱进防守桶；
       跌到 {a['lo_pct']:.0f}% 以下，卖出 {c['band']:.0f} 万防守桶买回进攻桶。
       两个方向对称，没有「只减不加」。
@@ -1016,7 +1027,7 @@ def sleeves(c):
         out.append(f"""
     <details class="sv">
       <summary><span class="nm">{r['name']}</span>
-        <span class="sv-wan">目标 {_f(r['target_wan'])} / 满仓 {_f(r['cap_wan'],0)} 万 · 当前系数 {r['weight']*100:.0f}%</span>
+        <span class="sv-wan">目标 {_f(r['target_wan'])} 万 · 占总资产 {r['target_wan'] / (float(c.get('total_wan') or 200)) * 100:.0f}% · 当前系数 {r['weight']*100:.0f}%</span>
       </summary>
       <div class="sv-body">
         <div><span class="lab">档位阶梯（跌破即按该档系数）</span><br>{stages_text(s)}</div>
@@ -1050,7 +1061,7 @@ def rules(c):
       <div class="card"><h3>每年 1 月（30 分钟）</h3>
         <ol>
           <li>核对四个阶段的累计投入进度。</li>
-          <li>核对总资产是否接近 100 万；超出就按同一比例放大三桶。</li>
+          <li>核对总资产是否接近 {c['total_wan']:.0f} 万；超出就按同一比例放大三桶。</li>
           <li>检查标的是否还在、费率是否变化、规模是否缩水到 2 亿以下。</li>
           <li>不改目标权重、不改阈值。</li>
         </ol></div>
@@ -1062,7 +1073,7 @@ def rules(c):
         </ul></div>
       <div class="card"><h3>压力测试</h3>
         <p style="font-size:13.5px;color:var(--ink2);margin:0 0 8px">
-          九个品种同时回到各自历史最大回撤，满仓 100 万时合计约
+          九个品种同时回到各自历史最大回撤，满仓 {c['total_wan']:.0f} 万时合计约
           <b style="color:var(--red);font-size:16px">−{_f(c['risk'])} 万</b>
           （占总资产 {c['risk']/c['total']*100:.0f}%）。</p>
         <p style="font-size:12.5px;color:var(--mute);margin:0">
@@ -1105,11 +1116,11 @@ def render(doc, cfg):
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
-<title>100 万投资规划 · {c['asof']}</title>
+<title>{c['total_wan']:.0f} 万投资规划 · {c['asof']}</title>
 <style>{CSS}</style></head>
 <body>
 <div class="top"><div class="top-in">
-  <div class="brand"><b>100 万投资规划</b><span>数据 {c['asof']}</span></div>
+  <div class="brand"><b>{c['total_wan']:.0f} 万投资规划</b><span>数据 {c['asof']}</span></div>
   <nav class="nav">{nav_html}</nav>
 </div></div>
 {hero(c)}

@@ -1,0 +1,379 @@
+meta:
+  name: 200万配置计划
+  version: '2026-12-14'
+  total_wan: 200
+  initial_max_wan: 40
+  build_style: 左侧分批，按价格档位不用日历
+  cash_floor_wan: 10
+  funding_order:
+  - broad
+  - microcap
+  - growth
+  - gold
+  - dividend
+  funding_note: 首期按此顺序填满 40 万；微盘先给 5 万试探
+  risk_wan: 175
+  note: 风险 175 万按「战略额 × 估值系数」归一化；系数只调相对分配
+sleeves:
+- id: cash
+  name: 现金与货币基金
+  cap_wan: 15
+  role: 弹药与缓冲
+  rule:
+    kind: fixed
+    weight: 1.0
+    why: 分档加仓的弹药，不参与择时
+  hist_max_dd: 0.0
+  instruments:
+  - code: '511990'
+    name: 华宝添益（场内货基）
+    share: 0.5
+    mgmt: 0.35
+    cust: 0.09
+    buy: null
+    size: 958.0
+    note: 场内 T+0
+  - code: 000198
+    name: 天弘余额宝（场外）
+    share: 0.5
+    mgmt: 0.3
+    cust: 0.07
+    buy: 0.0
+    size: 6451.4
+    note: 销售服务费 0.25%
+  first_wan: 15
+- id: short_bond
+  name: 短债
+  cap_wan: 10
+  role: 低波动打底
+  rule:
+    kind: fixed
+    weight: 1.0
+    why: 替代存款，久期短，不赌利率
+    metrics:
+    - cn_yield
+  hist_max_dd: 1.5
+  instruments:
+  - code: '002301'
+    name: 兴业短债A
+    share: 1.0
+    mgmt: 0.25
+    cust: 0.05
+    buy: 0.8
+    size: 8.6
+  first_wan: 10
+- id: microcap
+  name: 微盘（真微盘通道）
+  cap_wan: 40
+  first_wan: 12
+  role: 散户对手盘溢价
+  hist_max_dd: 48.65
+  rule:
+    kind: microcap
+    index_type: '400'
+    peak_days: 250
+    confirm_days: 20
+    turnover_index:
+    - '000001'
+    - '399001'
+    stages:
+    - max_dd: -30
+      weight: 1.0
+      why: 回撤超三成，样本内最深的加仓区
+    - max_dd: -25
+      weight: 0.85
+      why: 回撤 25% 以上
+    - max_dd: -20
+      weight: 0.7
+      why: 回撤 20% 达标，建主仓
+    - max_dd: -12
+      weight: 0.45
+      why: 回撤未达标，半仓以下试探
+    - max_dd: 0
+      weight: 0.2
+      why: 无回撤折价，只留底仓
+    caps:
+    - when:
+        turnover20_below: 1.0
+      max_weight: 0.3
+      why: 两市成交额 20 日均值低于 1 万亿，散户离场
+    - when:
+        turnover20_below: 0.8
+      max_weight: 0.15
+      why: 成交额枯竭，只留底仓
+  instruments:
+  - code: '320016'
+    name: 诺安多策略A（β400 0.81）
+    share: 0.67
+    mgmt: 1.2
+    cust: 0.2
+    buy: 0.8
+    size: 21.5
+  - code: '165531'
+    name: 中信保诚多策略A（β400 0.56）
+    share: 0.33
+    mgmt: 1.2
+    cust: 0.2
+    buy: 1.2
+    size: 7.6
+- id: growth
+  name: 成长卫星（创业板50 + 科创100）
+  cap_wan: 5
+  first_wan: 0
+  role: 高弹性，只在极端低估时买
+  hist_max_dd: 53.88
+  rule:
+    kind: drawdown
+    code: '399673'
+    val_codes:
+    - '399673'
+    - 000698
+    peak_days: 250
+    confirm_days: 20
+    stages:
+    - max_dd: -50
+      weight: 1.0
+      why: 回撤腰斩，极端低估区
+    - max_dd: -40
+      weight: 0.8
+      why: 回撤四成
+    - max_dd: -30
+      weight: 0.6
+      why: 回撤三成
+    - max_dd: -20
+      weight: 0.35
+      why: 回撤两成，试探
+    - max_dd: 0
+      weight: 0.1
+      why: 无折价，只留哨兵仓
+  instruments:
+  - code: 018482
+    name: 鹏华创业板50ETF联接A（399673）
+    share: 0.6
+    mgmt: 0.15
+    cust: 0.05
+    buy: 0.4
+    size: 1.9
+  - code: 020291
+    name: 华夏科创100ETF联接A（000698）
+    share: 0.4
+    mgmt: 0.15
+    cust: 0.05
+    buy: 0.5
+    size: 4.3
+- id: dividend
+  name: 红利与自由现金流
+  cap_wan: 110
+  first_wan: 11
+  role: 现金流
+  hist_max_dd: 63.6
+  legs:
+  - id: csi_div
+    name: 中证红利
+    code: 000922
+    share: 0.53
+    rule:
+      kind: yield_abs
+      field: dyr
+      stages: &id001
+      - min_yield: 0.055
+        weight: 1.0
+        why: 股息率 5.5% 以上，历史级便宜
+      - min_yield: 0.05
+        weight: 0.9
+        why: 股息率 5.0%~5.5%
+      - min_yield: 0.045
+        weight: 0.8
+        why: 股息率 4.5%~5.0%
+      - min_yield: 0.04
+        weight: 0.7
+        why: 股息率 4.0%~4.5%，中性偏低
+      - min_yield: 0.035
+        weight: 0.5
+        why: 股息率 3.5%~4.0%，等回落
+      - min_yield: 0.0
+        weight: 0.3
+        why: 股息率低于 3.5%，只留观察仓
+  - id: fcf
+    name: 国证自由现金流
+    code: '980092'
+    share: 0.47
+    rule:
+      kind: yield_abs
+      field: dyr
+      stages: *id001
+  instruments:
+  - code: 009051
+    name: 易方达中证红利ETF联接A（000922）
+    share: 0.53
+    mgmt: 0.15
+    cust: 0.05
+    buy: 0.5
+    size: 55.4
+  - code: 023917
+    name: 华夏国证自由现金流联接A（980092）
+    share: 0.47
+    mgmt: 0.15
+    cust: 0.05
+    buy: 0.8
+    size: 25.2
+- id: broad
+  name: 宽基
+  cap_wan: 15
+  first_wan: 12
+  role: 市场 β
+  hist_max_dd: 70.91
+  rule:
+    kind: drawdown
+    code: '000510'
+    val_codes:
+    - '000510'
+    - '000300'
+    peak_days: 250
+    confirm_days: 20
+    stages:
+    - max_dd: -25
+      weight: 1.0
+      why: 回撤超 25%，样本内最深区
+    - max_dd: -20
+      weight: 0.8
+      why: 回撤 20% 达标
+    - max_dd: -12
+      weight: 0.6
+      why: 回撤 12% 以上
+    - max_dd: -6
+      weight: 0.4
+      why: 轻度回撤
+    - max_dd: 0
+      weight: 0.3
+      why: 无折价，底仓
+    caps:
+    - when:
+        pe_pct_3y_above: 90
+      max_weight: 0.4
+      why: 中证A500 估值 3 年 90% 分位以上
+  instruments:
+  - code: '022430'
+    name: 华夏中证A500ETF联接A（000510）
+    share: 0.53
+    mgmt: 0.15
+    cust: 0.05
+    buy: 0.8
+    size: 31.4
+  - code: '110020'
+    name: 易方达沪深300ETF联接A（000300）
+    share: 0.47
+    mgmt: 0.15
+    cust: 0.05
+    buy: 1.0
+    size: 158.2
+- id: gold
+  name: 黄金
+  cap_wan: 5
+  first_wan: 5
+  role: 抗通胀与避险，左侧
+  hist_max_dd: 44.65
+  rule:
+    kind: gold_drawdown
+    source: xau
+    peak_days: 1250
+    confirm_days: 20
+    stages:
+    - max_dd: -35
+      weight: 0.85
+      why: 距高点跌超三成半
+    - max_dd: -30
+      weight: 0.75
+      why: 距高点跌三成
+    - max_dd: -25
+      weight: 0.55
+      why: 跌超两成半
+    - max_dd: -15
+      weight: 0.35
+      why: 温和回调
+    - max_dd: 0
+      weight: 0.15
+      why: 接近高点，只留哨兵仓
+  instruments:
+  - code: '518880'
+    name: 华安黄金ETF（场内）
+    share: 0.5
+    mgmt: 0.5
+    cust: 0.1
+    buy: null
+    size: 1026.2
+    note: 佣金约 0.01%，免印花税
+  - code: '000216'
+    name: 华安黄金联接A（场外）
+    share: 0.5
+    mgmt: 0.5
+    cust: 0.1
+    buy: 0.5
+    size: 104.2
+circuit_breakers:
+- id: microcap_reset
+  when:
+    sleeve: microcap
+    max_dd: -35
+  action: 微盘 sleeve 目标仓位 ×0.5
+  why: 回撤超 35%，规则失效区
+- id: turnover_collapse
+  when:
+    turnover20_below: 0.8
+  action: 微盘 sleeve 目标仓位 ×0.5
+  why: 成交额降至 0.8 万亿以下
+buckets:
+  target_pct:
+    attack: 52
+    defense: 33
+    cash: 15
+  members:
+    attack:
+    - microcap
+    - small_enh
+    - growth
+    - broad
+    - gold
+    defense:
+    - dividend
+    - short_bond
+    - overseas_bond
+    cash:
+    - cash
+  guard:
+    attack_max_pct: 60
+    batch_split_wan: 12
+    gap_days: 5
+rebalance:
+  from_wan: 85
+  band_pp: 5
+  check: quarter
+  action: 调回目标权重
+  cost_one_way_pct: 0.1
+  backtest: data/portfolio/rebalance_backtest.json
+  note: 只在季末快照判断；日度偏离 >5pp 的交易日占 15.8%，按日看会天天想动手
+phases:
+- id: p1
+  name: 建底仓
+  from_wan: 0
+  to_wan: 40
+  when: 计划启动，行情不再加速
+  todo: 按顺序买首批额度（宽基 12 / 微盘 12 / 红利 11 / 黄金 5），单笔不超过 12 万，间隔不少于 5 个交易日
+- id: p2
+  name: 加第二层
+  from_wan: 40
+  to_wan: 120
+  when: 任一品种回撤进入第二档（宽基 −20%、微盘 −25%，或红利股息率升到 4.5%）
+  todo: 按当天的目标额补到 120 万，仍然一笔一笔买
+- id: p3
+  name: 加到七成
+  from_wan: 120
+  to_wan: 170
+  when: 回撤进一步加深，或股息率继续上行
+  todo: 补到 170 万，同时检查单品种占比别超过 60%
+- id: p4
+  name: 只做再平衡
+  from_wan: 170
+  to_wan: 200
+  when: 接近满仓
+  todo: 不再主动加仓，只按偏移 5 个百分点做再平衡
