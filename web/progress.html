@@ -957,6 +957,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">270. 搜索能力默认继承「所选模型路由的 origin」，模型搬到第三方网关，搜索会跟着搬过去</div><div class="ld">本次 <code>web_search</code> 报 <code>DeepSeek API error (HTTP 405)</code>，URL 是 <code>https://open.bigmodel.cn/v1/tools/search</code>。根因不在搜索插件：<code>web-deepseek-api</code> 未配置 <code>searchBaseURL</code> 时，按「所选模型路由解析后的 Messages 基础地址」的 origin 拼 <code>/v1/tools</code>；而本机 <code>llm-deepseek.baseURL</code> 指向 <code>open.bigmodel.cn/api/paas/v4/chat/completions</code>，于是搜索被带到智谱的域名，那里没有这个接口。修法是把能力固定在官方端点：<code>searchBaseURL: https://api.deepseek.com/v1/tools</code> + <code>searchApiKeyEnv: DEEPSEEK_API_KEY</code>（fetch 同理）。教训：换模型网关时，要一起检查那些「继承模型路由」的旁路能力——搜索、抓取、标题生成都可能被静默带走。</div></div>
       <div class="lesson-card"><div class="ln">285. matplotlib 里 Figure 与画布布局是两套坐标，混用会把卡片画到图表里</div><div class="ld">小红书画卡片的写法是「全幅 axes 当版式层，再 fig.add_axes 叠图表」。第一版把两个都用同一个变量名 <code>ax</code>，后面 <code>card(ax, 0.075, 0.33, …)</code> 就把卡片画进了图表的<b>数据坐标系</b>（0.075 当 x、0.33 当 y 值），渲染结果是卡片消失、文字压在 x 轴刻度上。修法是版式层固定叫 <code>axl</code>、图表层叫 <code>axc</code>，卡片与文字一律画在 <code>axl</code>。同理，局部变量若叫 <code>fig</code> 会覆盖 kit 里的 <code>fig()</code> 函数，报 <code>TypeError: 'Figure' object is not callable</code>——生成器里不要用 <code>fig</code> 当变量名。</div></div>
       <div class="lesson-card"><div class="ln">286. 同一个数字写三遍，必然不一致</div><div class="ld">中证2000 的十年年化在正文写 −1.2%、在卡片里写 −1.1%；日频换手的年化在封面写 698%、在 KPI 写 705%。原因是每个位置都手写了一遍字面量。修法只有一条：<b>数字全部由同一个变量派生</b>（<code>C_M</code>、<code>DAY_YR</code>），卡片与正文都用格式化占位符，写完用一条 grep 检查同一指标是否出现两种取值。</div></div>
+      <div class="lesson-card"><div class="ln">320. 组合模拟里，持仓必须按市值计价，否则会有荒谬结果蒙混过关</div><div class="ld">第一版只更新价格指数，不更新 <code>hold[k]</code>。跑完 10,000 条路径，「十年后终值」中位 99.4 万、<b>亏损概率 100%</b>——非常明显的错误信号，但脚本没报错、分布图形状也像样，如果不是盯着基线数字就会直接写进报告。修法是每月 <code>hold[k] *= exp(r)</code>，并加一条自检：终值均值应接近「起始资金 ×（1+加权年化）^10」的量级，差一个量级就停下来查。</div></div>
+      <div class="lesson-card"><div class="ln">321. 随机路径必须从「当前状态」起步，不能从零仓位零回撤起步</div><div class="ld">从 0 回撤起步时，档位表给的是最浅档系数（0.20~0.45），于是平均权益仓位只有 19.5%，与规划页写着的「今日目标 68.7 万」自相矛盾。改为用 <code>eval_sleeve</code> 读今日各品种回撤做初值（微盘 −20.9%、小盘 −30.8%、成长 −51.7%、宽基 −24.6%、黄金 −31.1%）之后，路径第 0 个月就落在当前档位，分布起点与页面一致。凡是「按当前状态滚动向前」的模拟，初值都要取自线上状态，不能取中性值。</div></div>
+      <div class="lesson-card"><div class="ln">322. 规则要把「底仓」与「战术层」分开写，否则档位表会悄悄把长期仓位压到两成</div><div class="ld">档位表的上限系数只在回撤超 25%~30% 时给出，其余时间 0.20~0.45。机械执行十年，平均权益仓位 20.0%、中位年化 3.47%；把六成权益设成底仓不动、其余四成做档位，平均仓位 33.3%、中位年化 5.04%。<b>同一个档位表，加不加底仓差 23 万元</b>。写规则时若不显式声明「哪一部分永远不卖」，执行端只能按档位全额加减，长期仓位就会被规则本身决定。</div></div>
+      <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-13</div>
+        <div class="pg-title">100 万组合十年收益测算报告</div>
+        <div class="pg-item done"><b>问题</b>　规划页只给「今天做什么」，不回答「十年后大概是多少」。用户要求科学测算、给出详细过程。</div>
+        <div class="pg-item done"><b>数字层</b>　新增 <code>scripts/plan_projection.py</code>：2017-01~2026-12 月度收益按 12 个月分块重采样，10,000 条路径 × 120 个月；同一 block 索引作用于九个品种，保留横截面相关与块内顺序；规则逐月执行（档位 → 卖出一次到位 → 单笔 5 万买入），买 0.05%、卖 0.5% 费率。</div>
+        <div class="pg-item done"><b>结果</b>　纯档位制中位 140.6 万（年化 3.47%，P5–P95 119.6–157.4）；六成底仓制中位 163.6 万（5.04%，125.2–199.7）。对照：一次性买入持有 170.1 万、季再平衡 155.9 万、60/40 143.4 万、货基 116.1 万。亏损概率 0.18%/0.44%，跑输货基 3.08%/2.18%。</div>
+        <div class="pg-item done"><b>敏感性</b>　费率各加 0.3pp → −1.4 万；微盘年化 −10pp → −11.1 万；现金 1.0% → −3.9 万。</div>
+        <div class="pg-item done"><b>呈现层</b>　<code>docs/report/十年收益测算/</code>：<code>build_snapshot.py</code> 只读 evidence 生成快照，<code>make_report.py</code> 只读快照出 HTML（四张手绘 SVG：终值分布、分位路径、对照组、敏感性）。九项口径、附录 A–E、修正记录四项。</div>
+      </div>
+
   <div class="pg-section">
         <div class="pg-date">2026-12-12</div>
         <div class="pg-title">规划每日复核：第 44 步给出「今天做什么」</div>
