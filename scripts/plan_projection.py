@@ -357,11 +357,12 @@ def main():
     ap.add_argument('--cash-rate', type=float, default=None)
     ap.add_argument('--tag', default='base')
     ap.add_argument('--base-floor', type=float, default=0.0)
+    ap.add_argument('--cfg', default=CFG)
     args = ap.parse_args()
     ADJ.update({'fee_extra': args.fee_extra, 'micro_haircut': args.micro_haircut,
                 'cash_rate': args.cash_rate})
 
-    with open(CFG, encoding='utf-8') as f:
+    with open(args.cfg, encoding='utf-8') as f:
         cfg = yaml.safe_load(f)
     sleeves = cfg['sleeves']
 
