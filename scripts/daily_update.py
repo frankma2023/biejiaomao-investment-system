@@ -148,6 +148,53 @@ def log(msg):
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
+
+# ── 单实例锁（2026-12-14 新增）──
+# 起因：计划任务每天 20:00 触发，若当天 19:30 手动跑过一次，
+# 两个进程会同时写同一个 SQLite 库，结果不可预期。
+# 实现：对锁文件加操作系统级独占锁（字节区间锁），进程退出即自动释放。
+# 不用「写 PID 再查进程是否存活」——PID 会被复用，误判会让任务永久跳过。
+LOCK_FILE = os.path.join(PROJECT_DIR, "data", "daily_update.lock")
+_LOCK_FH = None
+
+
+def acquire_lock():
+    """拿不到锁返回 False（已有实例在跑）。"""
+    global _LOCK_FH
+    try:
+        fh = open(LOCK_FILE, "a+", encoding="utf-8")
+    except OSError as exc:
+        log(f"[WARN] 无法打开锁文件 {LOCK_FILE}: {exc}")
+        return True
+    try:
+        fh.seek(0)
+        fh.write(f"{os.getpid()} {datetime.now().isoformat(timespec='seconds')}\n")
+        fh.flush()
+        fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fh.close()
+        return False
+    _LOCK_FH = fh
+    return True
+
+
+# 重试参数（config/daily_update.yaml 可覆盖）
+_SCHED = load_scheduler_config(SCHEDULER_CONFIG)
+RETRY = int(_SCHED.get("retry", 1))
+RETRY_DELAY = int(_SCHED.get("retry_delay", 60))
+
+if not acquire_lock():
+    log("[SKIP] 已有另一个 daily_update 正在运行，本次退出（确需并行请加 --force）")
+    if "--force" not in sys.argv:
+        sys.exit(0)
+    log("[WARN] --force：忽略单实例锁继续执行")
+
 def run_task(label, cmd, timeout=3600, stream=False):
     """执行一个子任务，返回 (label, success, elapsed, output)
 
@@ -543,9 +590,15 @@ _checked_today = False      # 是否已做过「当日是否交易日」判定
 for item in TASKS:
     label, cmd = item[0], item[1]
     opts = item[2] if len(item) > 2 else {}
-    lbl, ok, elapsed, _ = run_task(label, cmd,
-                                   timeout=opts.get("timeout", 3600),
-                                   stream=opts.get("stream", False))
+    attempts = 1 + max(0, RETRY)
+    for attempt in range(attempts):
+        lbl, ok, elapsed, _ = run_task(label, cmd,
+                                       timeout=opts.get("timeout", 3600),
+                                       stream=opts.get("stream", False))
+        if ok or attempt == attempts - 1:
+            break
+        log(f"[RETRY] {label} 第 {attempt + 1} 次失败，{RETRY_DELAY}s 后重跑")
+        time.sleep(RETRY_DELAY)
     tasks.append((lbl, ok, elapsed))
     if not ok:
         failed.append(lbl)

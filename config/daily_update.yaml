@@ -7,3 +7,10 @@
 # 指定绝对路径的原因：conda 等环境下常缺 TA-Lib，需固定到装好依赖的解释器。
 # 配置的路径不存在时脚本会告警并回退到当前解释器，不会静默换解释器。
 python_exe: "C:\\Program Files\\Python312\\python.exe"
+
+# 失败重跑（2026-12-14 新增）
+#   retry       每个步骤失败后额外重跑几次（0 = 不重试）
+#   retry_delay 两次尝试之间的等待秒数
+# 只对「退出码非 0 / 超时」的步骤生效；超时重跑会再次花掉整个 timeout。
+retry: 1
+retry_delay: 60

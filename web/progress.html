@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-14</div>
+        <div class="pg-title">日更接入 Windows 计划任务，加单实例锁与失败重跑</div>
+        <div class="pg-item done"><b>计划任务</b>　<code>Hanako-daily_update</code>，周一至周五 20:00，执行 <code>scripts\run_daily_update.bat</code>（切到项目目录 → <code>C:\Program Files\Python312\python.exe scripts\daily_update.py</code>）。控制台输出追加到 <code>data\daily_update_console.log</code>。模式为「仅在用户登录时运行」。</div>
+        <div class="pg-item done"><b>单实例锁</b>　<code>scripts/daily_update.py</code> 启动时对 <code>data\daily_update.lock</code> 加系统级字节区间锁（Windows 用 <code>msvcrt.locking</code>，Linux 用 <code>fcntl.flock</code>）。抢不到锁直接 <code>[SKIP]</code> 退出。进程退出锁自动释放；<code>--force</code> 可忽略。</div>
+        <div class="pg-item done"><b>失败重跑</b>　<code>config/daily_update.yaml</code> 新增 <code>retry: 1</code>、<code>retry_delay: 60</code>。步骤退出码非 0 或超时时，等待 60 秒重跑一次，两次都失败才记为失败。本流水线的取数步骤全部是 <code>INSERT OR REPLACE</code> 或按日期覆盖，重试安全。</div>
+        <div class="pg-item warn"><b>踩坑</b>　第一版用 PID 文件加存活探测，测试时把带 BOM 的锁文件解析成 PID 0，误判为残留锁接管，启动了一次真实的日更并与手动运行并发。改用系统锁后不再解析文件内容。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">333. 用 PID 文件做互斥锁不可靠，用操作系统锁</div><div class="ld">PID 文件要自己回答「这个 PID 还活着且还是我吗」。进程崩溃留下的残留文件能被下一次接管，但 PID 会被复用：残留的 12345 恰好是无关进程时，「它还活着」会把任务永久卡在跳过状态。<b>加锁这件事有现成答案</b>，Windows 用 <code>msvcrt.locking</code>、POSIX 用 <code>fcntl.flock</code>，进程退出即释放，不需要存活探测。</div></div>
+      <div class="lesson-card"><div class="ln">334. 重跑之前先确认步骤是幂等的</div><div class="ld">自动重试能把偶发的网络超时救回来，也能把「追加式写入」变成双份数据。本仓库的取数步骤全部是 <code>INSERT OR REPLACE</code> 或按日期覆盖，所以重试安全；若某个步骤是纯 <code>INSERT</code>，重试前必须先加唯一约束或去重。<b>重试策略与写入语义必须一起设计。</b></div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-14</div>
         <div class="pg-title">index-research 补「结构体检」：权重集中度、驱动数量、因子出口</div>
         <div class="pg-item done"><b>起因</b>　读《为什么我不推荐买自由现金流ETF》后自查：skill 能算收益、回撤、分位，却答不出「100 只是 100 个生意还是 1 个赌注下 100 遍」「同一因子在 A 股凭什么也能变现」「收益里多少来自盈利、多少来自估值」。</div>
         <div class="pg-item done"><b>新增 §3.11 六小节</b>　3.11.1 权重与集中度（单只上限、前十大、HHI、有效只数 1/HHI、第一大行业，判据：前十大 &gt;50% 或有效只数 &lt;30 必须写「实质是 N 只」）；3.11.2 驱动同质性（前五行业 &gt;70% 且同产业链即写「单一宏观变量暴露」，用量化回归 R²）；3.11.3 因子出口（股东回报 = 股息 + 回购 − 增发，A 股回购不足分红 10% 时必须写「出口不是每股价值」）；3.11.4 回测段与实盘段差额归因（估值 × 盈利 × 股息，误差 &lt;0.5pp，四个日期各自年化）；3.11.5 产品层尽调（同指数产品数、规模 &lt;2 亿、日成交 &lt;500 万、费率、跟踪误差）；3.11.6 二手材料三角校验（累计 ↔ 年化 ↔ 分年 ↔ 本地库）。</div>

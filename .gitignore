@@ -165,3 +165,4 @@ pip-unpack-*/
 data/portfolio/latest.json
 data/portfolio/history.jsonl
 data/portfolio/us10y_cache.json
+data/daily_update.lock
