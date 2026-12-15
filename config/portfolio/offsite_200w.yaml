@@ -1,0 +1,84 @@
+# 场外 200 万 · 稳健复利方案（2026-12 版）
+# 只覆盖场外资金；场内 300 万不在本方案内。
+# 设计原则：单一指数 ≤ 30%；权益 55% + 固收+ 30% + 黄金 5% + 现金 10%；
+# 季度检查、偏离 5pp 再平衡；新增资金按月分批。
+meta:
+  name: 场外 200 万稳健复利方案
+  version: '2026-12-16'
+  total_wan: 200
+  asof: '2026-12-14'
+  note: 替代 config/portfolio/200w_2026q4.yaml 作为场外资金的执行方案；后者保留为历史版本。
+
+holdings_now:
+  fcf_cost_wan: 100.0      # 已买 华夏国证自由现金流 023917 的本金
+  fcf_value_wan: 89.0      # 当前市值（亏 11 万）
+  fixed_plus_wan: 2.5      # 已买自建固收+
+  cash_wan: 97.5           # 剩余现金
+  note: 本金合计 200 万，现值约 189 万。
+
+targets:
+- id: fcf
+  name: 国证自由现金流（980092）
+  fund: '023917'
+  fund_name: 华夏国证自由现金流ETF发起式联接A
+  series: '980092'
+  weight: 30
+  amount_wan: 60
+  fee: 0.20
+- id: quality
+  name: 红利质量（931468）
+  fund: '016440'
+  fund_name: 华夏中证红利质量ETF发起式联接A
+  series: '931468'
+  weight: 15
+  amount_wan: 30
+  fee: 0.20
+- id: csi_div
+  name: 中证红利（000922）
+  fund: '009051'
+  fund_name: 易方达中证红利ETF联接发起式A
+  series: '000922'
+  weight: 10
+  amount_wan: 20
+  fee: 0.20
+- id: fixed_plus
+  name: 自建固收+（90% 债 + 10% A500）
+  fund: 'FIXED_PLUS'
+  fund_name: 见 config/portfolio/fixed_plus.yaml
+  series: fixed_plus
+  weight: 30
+  amount_wan: 60
+  fee: 0.36
+- id: gold
+  name: 黄金（上海金）
+  fund: '000216'
+  fund_name: 华安黄金ETF联接A
+  series: gold
+  weight: 5
+  amount_wan: 10
+  fee: 0.60
+- id: cash
+  name: 现金与货币基金
+  fund: '014430'
+  fund_name: 南方中证同业存单AAA指数7天持有
+  series: cash
+  weight: 10
+  amount_wan: 20
+  fee: 0.45
+
+equity_pct: 55
+equity_in_fixed_plus_pct: 10
+
+rebalance:
+  check: quarter
+  band_pp: 5
+  hard_band_pp: 8
+  min_order_wan: 1
+  cost_one_way_pct: 0.1
+  note: 季末检查；单品种偏离目标 ±5pp 时在季末调回；非季末偏离 ±8pp 时提前调回。
+
+execution:
+  sell_fcf_wan: 29
+  deploy_months: 12
+  accelerate_if_dd_pct: -15
+  note: 先卖 29 万自由现金流回到 30%，剩余现金 126.5 万分 12 个月买入其余标的；权益类回撤 15% 时提前买完。

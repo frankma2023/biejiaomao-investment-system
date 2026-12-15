@@ -964,6 +964,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-15</div>
+        <div class="pg-title">场外 200 万方案定稿：目标 6% 而非 10.4%，自由现金流降到 30%</div>
+        <div class="pg-item done"><b>结果</b>　历史回测年化 9.36%（2017-03-15~2026-12-14，扣费、月度再平衡、日频算回撤）；十年路径中位 486 万（P5 332 / P95 734）；前瞻中性 5.34%。</div>
+        <div class="pg-item done"><b>方案</b>　国证自由现金流（980092）30% / 红利质量（931468）15% / 中证红利（000922）10% / 自建固收+ 30% / 黄金 5% / 现金 10%；加权费率 0.29%/年；单一指数上限 30%。</div>
+        <div class="pg-item done"><b>执行</b>　卖出自由现金流 32.3 万（89 万 → 56.7 万），现金 129.8 万；12 个月分批买入约 111 万，每月约 9 万；权益组回撤 15% 提前买完。</div>
+        <div class="pg-item done"><b>独立判断</b>　8.1 目标改为 6% 左右（中证红利 2012-2026 的 10.4% 含估值抬升）；8.2 自由现金流从 100 万降到 30%；8.3 稳健的代价是低年化；8.4 复利靠不中断。</div>
+        <div class="pg-item warn"><b>关键数据</b>　980092 自建十年估值 PE 12.99（68.3% 分位）、PB 1.01（74%）、股息率 3.66%（53%）→ 十年维度不便宜，此前「2 年分位 43%」是窗口造成的。</div>
+        <div class="pg-item done"><b>文件</b>　<code>scripts/offsite_plan_eval.py</code> → <code>evidence/offsite-plan-2026q4.json</code>；<code>docs/report/十年收益测算/</code> 生成器与页面；<code>config/portfolio/offsite_200w.yaml</code>。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">337. 最大回撤必须用日频净值算，月频会系统性低估</div><div class="ld">同一段行情：中证红利（000922）2012-2026 日频 −45.66%、月频 −35.66%；2017-03 起日频 −27.08%、月频 −22.13%。月频看不到月中低点。<b>回测的年化可以用月频，最大回撤必须重算一次日频</b>。</div></div>
+      <div class="lesson-card"><div class="ln">338. 估值分位永远是「窗口 + 分位」两个数一起说</div><div class="ld">980092 在近 2 年窗口里 PE 分位 43%（便宜），在自建十年窗口里 68%（偏贵），两个都成立。用户此前记住的是前者。<b>给结论前先声明窗口；换窗口必须重报，不能只换数字</b>。</div></div>
+      <div class="lesson-card"><div class="ln">339. 历史回测年化不是未来收益，前瞻三要素才是可写的假设</div><div class="ld">本方案历史回测 9.36%，拆分后是：股息率 + 盈利增速 + 估值变动。2012-2026 中证红利的 10.4% 里含估值抬升，不能外推。<b>报告必须同时给「历史回测」与「前瞻中性」两个数，并说明差在哪</b>。</div></div>
+      <div class="lesson-card"><div class="ln">340. 集中度的判据是「单一资产腰斩对总组合的损失」</div><div class="ld">自由现金流占场外现值 47%，腰斩 → 总组合 −24%；降到 30% → −15%。这与盈亏无关，只与权重有关。<b>先算这个数字再讨论「看不看好」</b>。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-15</div>
         <div class="pg-title">自建固收+（类 365 天）：A 类组合 + 季度股债再平衡</div>
         <div class="pg-item done"><b>起因</b>　比较银钉宝365天后，用户提出自建一个自用的股债平衡组合，全部买 A 类，由系统定期给出再平衡指令。365天 加权底层费率 0.979%/年 + 投顾 0.036%/年；本组合 0.355%/年，每年省约 0.66 个百分点。</div>
         <div class="pg-item done"><b>结构</b>　债 90%：华夏鼎茂债券A（004042）40% + 银华安丰中短期政策性金融债A（006645）25% + 兴业短债A（002301）25%；股 10%：华夏中证A500ETF联接A（022430）。四只全部 A 类，持有满 30 天赎回免费（022430 满 7 天免费）。</div>
