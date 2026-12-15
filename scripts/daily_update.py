@@ -568,6 +568,12 @@ TASKS.append(("43.市场底部判断", [PYTHON_EXE, "scripts/compute_market_bott
 TASKS.append(("44.规划复核与建议", [PYTHON_EXE, "scripts/portfolio_daily_check.py"],
               {"timeout": 600}))
 
+# 45. 自建固收+（类 365 天）检查
+# 只读固定配置 + 真实份额，季末或偏离超限时输出再平衡指令；不建仓、不下单。
+# 输出 data/portfolio/fixed_plus.json 与 web/portfolio/fixed-plus.html。
+TASKS.append(("45.自建固收+检查", [PYTHON_EXE, "scripts/fixed_plus_check.py"],
+              {"timeout": 300}))
+
 # TRADE_GUARD：非交易日早退。
 # 2026-11-03 清理了 2026-05-30/06-06/06-21 等 7 条非交易日残留
 # （周末或节假日被误算，因为入口未校验今天是否交易日）。

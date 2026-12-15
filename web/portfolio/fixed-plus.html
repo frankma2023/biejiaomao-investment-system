@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<title>自建固收+ · 2026-12-15</title>
+<style>
+:root{--bg:#f7f4ee;--card:#fffefb;--ink:#1b1916;--ink2:#4a443c;--mute:#8a8175;--line:#e4dccd;
+--teal:#0f6656;--teal-bg:#e6f2ee;--amber:#a35f14;--amber-bg:#fbf0e0;--red:#9e2b25;--red-bg:#fbeae8}
+@media(prefers-color-scheme:dark){:root{--bg:#14120f;--card:#1c1916;--ink:#f2eee6;--ink2:#cfc7b9;
+--mute:#9a9184;--line:#332e26;--teal:#63c3ae;--teal-bg:#16302b;--amber:#e0a05a;--amber-bg:#33260f;
+--red:#e7827c;--red-bg:#331a18}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+h1{font-size:22px;margin:28px 0 8px}h2{font-size:16px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--red)}.neg{color:var(--teal)}
+.muted{color:var(--mute)}a{color:var(--teal)}
+ul.orders{margin:8px 0;padding-left:18px}
+</style></head><body><div class="wrap">
+<h1>自建固收+ · 类 365 天</h1>
+<p class="muted">数据日 2026-12-14 · 生成于 2026-12-15 · 目标 债 90% / 股 10%</p>
+<div class="card"><b>当前状态</b>
+<p>总市值 0.0 万（目标 25 万）· 股票权重 0.0%</p>
+<p>触发：是 · 未建仓，按目标权重给出建仓清单；单笔不超过 5 万，分 5 天买完</p>
+<p>下次季末检查：2026-12-31</p>
+<ul class="orders"><li><b>买入</b> 华夏鼎茂债券A（004042）约 10.00 万</li><li><b>买入</b> 银华安丰中短期政策性金融债A（006645）约 6.25 万</li><li><b>买入</b> 兴业短债A（002301）约 6.25 万</li><li><b>买入</b> 华夏中证A500ETF联接A（022430）约 2.50 万</li></ul></div>
+<h2>目标与持仓</h2>
+<div class="card"><table><thead><tr><th>基金</th><th class="num">代码</th><th>角色</th><th class="num">目标</th>
+<th class="num">当前</th><th class="num">偏离</th><th class="num">市值</th><th class="num">净值</th><th class="num">费率</th></tr></thead>
+<tbody><tr><td>华夏鼎茂债券A</td><td class="num">004042</td><td>中长期纯债</td><td class="num">40%</td><td class="num">0.0%</td><td class="num ">+0.0pp</td><td class="num">0.00 万</td><td class="num">1.464</td><td class="num">0.40%</td></tr><tr><td>银华安丰中短期政策性金融债A</td><td class="num">006645</td><td>中短期利率债</td><td class="num">25%</td><td class="num">0.0%</td><td class="num ">+0.0pp</td><td class="num">0.00 万</td><td class="num">1.0678</td><td class="num">0.40%</td></tr><tr><td>兴业短债A</td><td class="num">002301</td><td>短债</td><td class="num">25%</td><td class="num">0.0%</td><td class="num ">+0.0pp</td><td class="num">0.00 万</td><td class="num">1.0585</td><td class="num">0.30%</td></tr><tr><td>华夏中证A500ETF联接A</td><td class="num">022430</td><td>股票</td><td class="num">10%</td><td class="num">0.0%</td><td class="num ">+0.0pp</td><td class="num">0.00 万</td><td class="num">1.0498</td><td class="num">0.20%</td></tr></tbody></table></div>
+<h2>规则</h2>
+<div class="card"><ul>
+<li>每季末检查一次；股债偏离 ±3 个百分点、单只债基偏离 ±5 个百分点时调回目标。</li>
+<li>非季末只有股票权重偏离目标 ±5 个百分点才提前调。</li>
+<li>全部 A 类；持有满 30 天后赎回免费（股票联接满 7 天免费），季度调仓不产生赎回费。</li>
+<li>单笔小于 0.5 万不调。</li>
+</ul></div>
+<h2>费用与回测</h2>
+<div class="card"><p>加权费率 0.355%/年，银钉宝365天 1.02%/年，每年省约 0.67 个百分点。</p>
+<p>近 3 年年化 4.50%（1 年 2.75%），3 年最大回撤 -0.83%，年化波动 1.87%。</p>
+<p class="muted">90/10 季度再平衡（2018-12-07 ~ 2026-12-14，周度数据）；股票腿用 110020 代理</p></div>
+<p><a href="plan.html">← 200 万投资规划</a></p>
+</div></body></html>

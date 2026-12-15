@@ -1,0 +1,77 @@
+# 自建固收+（类 365 天）——自家用的股债平衡组合
+# 设计日期 2026-12-15。只买 A 类，季度再平衡，长期持有。
+# 这不是对外销售的产品，只是个人资金管理规则。
+
+meta:
+  name: 自建固收+（类 365 天）
+  version: '2026-12-15'
+  total_wan: 25            # 建仓额度（万元），改这里
+  build_single_max_wan: 5  # 单笔上限；分 5 天买完
+  note: 原 200 万计划中的现金 15 万 + 短债 10 万转入；也可以改成别的额度
+
+target_pct:
+  bond: 90
+  equity: 10
+
+rebalance:
+  check: quarter          # 季末检查
+  band_pp: 3              # 股债偏离 ±3 个百分点触发
+  bond_band_pp: 5         # 债券内部单只偏离 ±5 个百分点触发
+  hard_band_pp: 5         # 非季末也触发：股票权重偏离 ±5 个百分点
+  min_order_wan: 0.5      # 小于 0.5 万的调整不做
+  cost_buy_pct: 0.08      # 平台一折后的申购费
+  cost_redeem_pct: 0.0    # 持有满 30 天后赎回免费（股票联接满 7 天免费）
+
+instruments:
+  - code: '004042'
+    name: 华夏鼎茂债券A
+    role: 中长期纯债
+    target_pct: 40
+    fee_pct: 0.40         # 管理 0.30 + 托管 0.10
+    buy_fee_pct: 0.08
+    size_yi: 431.4
+    r3_cagr_pct: 4.96
+    mdd3_pct: -0.95
+    note: 规模最大；赎回满 30 天免费
+  - code: '006645'
+    name: 银华安丰中短期政策性金融债A
+    role: 中短期利率债
+    target_pct: 25
+    fee_pct: 0.40
+    buy_fee_pct: 0.06
+    size_yi: 41.8
+    r3_cagr_pct: 3.45
+    mdd3_pct: -1.22
+    note: 政策性金融债，信用风险最低；满 30 天赎回免费
+  - code: '002301'
+    name: 兴业短债A
+    role: 短债
+    target_pct: 25
+    fee_pct: 0.30         # 管理 0.25 + 托管 0.05
+    buy_fee_pct: 0.04
+    size_yi: 8.6
+    r3_cagr_pct: 2.05
+    mdd3_pct: -0.24
+    note: 与 200 万计划的短债是同一只；满 30 天赎回免费
+  - code: '022430'
+    name: 华夏中证A500ETF联接A
+    role: 股票
+    target_pct: 10
+    fee_pct: 0.20         # 管理 0.15 + 托管 0.05
+    buy_fee_pct: 0.08
+    size_yi: 31.4
+    r3_cagr_pct: null     # 成立不足 3 年；回测用 110020 沪深300 作代理
+    mdd3_pct: -25.37
+    note: 满 7 天赎回免费，适合季度调仓；与 200 万计划的宽基同一只
+
+fees_compare:
+  dai_365_pct: 1.02       # 银钉宝365天：底层 0.979 + 投顾 0.036（100 万时）
+  self_pct: 0.355         # 本组合加权
+  note: 每年省约 0.66 个百分点；100 万约 6,600 元/年
+
+backtest:
+  note: 90/10 季度再平衡（2018-12-07 ~ 2026-12-14，周度数据）；股票腿用 110020 代理
+  cagr3_pct: 4.50
+  cagr1_pct: 2.75
+  mdd3_pct: -0.83
+  vol_pct: 1.87

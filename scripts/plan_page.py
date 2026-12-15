@@ -1102,7 +1102,7 @@ def footer(c):
     <p><b>免责。</b>本页是个人资金管理记录与规则说明，不构成投资建议、不承诺收益。
       基金费率与规模来自天天基金公开页面，数据日期 2026-12-12；场内价格与折溢价会变化。
       市场有风险，任何规则都可能失效。</p>
-    <p style="margin-top:10px"><a href="index.html">盘后对照表</a> · <a href="advice.html">每日评估建议</a></p>
+    <p style="margin-top:10px"><a href="index.html">盘后对照表</a> · <a href="advice.html">每日评估建议</a> · <a href="fixed-plus.html">自建固收+</a></p>
   </div>
 </footer>"""
 

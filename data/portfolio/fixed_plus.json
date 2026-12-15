@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-15",
+  "nav_date": "2026-12-14",
+  "total_wan_actual": 0.0,
+  "total_wan_target": 25.0,
+  "target_pct": {
+    "bond": 90,
+    "equity": 10
+  },
+  "equity_weight_pct": 0.0,
+  "triggered": true,
+  "reason": "未建仓，按目标权重给出建仓清单；单笔不超过 5 万，分 5 天买完",
+  "next_check": "2026-12-31",
+  "rows": [
+    {
+      "code": "004042",
+      "name": "华夏鼎茂债券A",
+      "role": "中长期纯债",
+      "target_pct": 40.0,
+      "shares": 0.0,
+      "nav": 1.464,
+      "nav_date": "2026-12-14",
+      "value": 0.0,
+      "fee_pct": 0.4,
+      "size_yi": 431.4,
+      "r3": 4.96,
+      "mdd3": -0.95,
+      "weight_pct": 0.0,
+      "drift_pp": 0.0
+    },
+    {
+      "code": "006645",
+      "name": "银华安丰中短期政策性金融债A",
+      "role": "中短期利率债",
+      "target_pct": 25.0,
+      "shares": 0.0,
+      "nav": 1.0678,
+      "nav_date": "2026-12-14",
+      "value": 0.0,
+      "fee_pct": 0.4,
+      "size_yi": 41.8,
+      "r3": 3.45,
+      "mdd3": -1.22,
+      "weight_pct": 0.0,
+      "drift_pp": 0.0
+    },
+    {
+      "code": "002301",
+      "name": "兴业短债A",
+      "role": "短债",
+      "target_pct": 25.0,
+      "shares": 0.0,
+      "nav": 1.0585,
+      "nav_date": "2026-12-14",
+      "value": 0.0,
+      "fee_pct": 0.3,
+      "size_yi": 8.6,
+      "r3": 2.05,
+      "mdd3": -0.24,
+      "weight_pct": 0.0,
+      "drift_pp": 0.0
+    },
+    {
+      "code": "022430",
+      "name": "华夏中证A500ETF联接A",
+      "role": "股票",
+      "target_pct": 10.0,
+      "shares": 0.0,
+      "nav": 1.0498,
+      "nav_date": "2026-12-14",
+      "value": 0.0,
+      "fee_pct": 0.2,
+      "size_yi": 31.4,
+      "r3": null,
+      "mdd3": -25.37,
+      "weight_pct": 0.0,
+      "drift_pp": 0.0
+    }
+  ],
+  "orders": [
+    {
+      "code": "004042",
+      "name": "华夏鼎茂债券A",
+      "side": "买入",
+      "amount_wan": 10.0,
+      "shares": 68306.01
+    },
+    {
+      "code": "006645",
+      "name": "银华安丰中短期政策性金融债A",
+      "side": "买入",
+      "amount_wan": 6.25,
+      "shares": 58531.56
+    },
+    {
+      "code": "002301",
+      "name": "兴业短债A",
+      "side": "买入",
+      "amount_wan": 6.25,
+      "shares": 59045.82
+    },
+    {
+      "code": "022430",
+      "name": "华夏中证A500ETF联接A",
+      "side": "买入",
+      "amount_wan": 2.5,
+      "shares": 23814.06
+    }
+  ],
+  "fees_compare": {
+    "dai_365_pct": 1.02,
+    "self_pct": 0.355,
+    "note": "每年省约 0.66 个百分点；100 万约 6,600 元/年"
+  },
+  "backtest": {
+    "note": "90/10 季度再平衡（2018-12-07 ~ 2026-12-14，周度数据）；股票腿用 110020 代理",
+    "cagr3_pct": 4.5,
+    "cagr1_pct": 2.75,
+    "mdd3_pct": -0.83,
+    "vol_pct": 1.87
+  }
+}

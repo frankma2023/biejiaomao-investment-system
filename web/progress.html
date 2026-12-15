@@ -963,6 +963,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
   <div class="pg-section">
+        <div class="pg-date">2026-12-15</div>
+        <div class="pg-title">自建固收+（类 365 天）：A 类组合 + 季度股债再平衡</div>
+        <div class="pg-item done"><b>起因</b>　比较银钉宝365天后，用户提出自建一个自用的股债平衡组合，全部买 A 类，由系统定期给出再平衡指令。365天 加权底层费率 0.979%/年 + 投顾 0.036%/年；本组合 0.355%/年，每年省约 0.66 个百分点。</div>
+        <div class="pg-item done"><b>结构</b>　债 90%：华夏鼎茂债券A（004042）40% + 银华安丰中短期政策性金融债A（006645）25% + 兴业短债A（002301）25%；股 10%：华夏中证A500ETF联接A（022430）。四只全部 A 类，持有满 30 天赎回免费（022430 满 7 天免费）。</div>
+        <div class="pg-item done"><b>规则</b>　每季末检查一次；股债偏离 ±3pp、单只债基 ±5pp 时调回目标；非季末只有股票权重偏离 ±5pp 才提前调；单笔 &lt;0.5 万不调。回测（2018-12-07 ~ 2026-12-14，周度，股票腿用 110020 代理）：近 3 年年化 4.50%，近 1 年 2.75%，3 年最大回撤 −0.83%，年化波动 1.87%。</div>
+        <div class="pg-item done"><b>落地</b>　<code>config/portfolio/fixed_plus.yaml</code> 定义目标与阈值，<code>config/portfolio/fixed_plus_holdings.yaml</code> 记录真实份额；<code>scripts/fixed_plus_check.py</code> 每日取净值、算权重、季末或偏离超限时输出买卖指令；接入 <code>daily_update.py</code> 第 45 步；页面 <code>web/portfolio/fixed-plus.html</code>。</div>
+        <div class="pg-item warn"><b>待办</b>　holdings 目前全 0（未建仓），脚本按 25 万给出建仓清单：华夏鼎茂 10 万、银华安丰 6.25 万、兴业短债 6.25 万、A500 联接 2.5 万；单笔 ≤5 万，分 5 天买完。填写真实份额后即可开始季度再平衡。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">335. A 类省费率不是无条件省：申购费是一次性，换手频率决定是否覆盖</div><div class="ld">C 类比 A 类多销售服务费 0.30%/年；A 类有一次性申购费 0.04%~0.08%（平台一折）。若每年换手 2 次以上，A 类的申购费会接近 C 类多付的销售服务费；本组合年度换手预期很低（季末检查一次、阈值 ±3pp），所以 A 类明显更划算。<b>比较 A 与 C 时，必须把预期换手率写进算式</b>，不能只比一项年费。</div></div>
+      <div class="lesson-card"><div class="ln">336. 再平衡规则必须写成「目标 × 阈值 × 最小交易额」三件套</div><div class="ld">只写「季度再平衡」无法执行：不知道偏离多少才调、单只调多少、太小是否忽略。本组合把三件事都写进 <code>fixed_plus.yaml</code>：目标权重、±3pp/±5pp 阈值、0.5 万最小单；再由脚本读真实份额×净值算权重。<b>规则不落成参数，执行时只能靠临场判断。</b></div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-14</div>
         <div class="pg-title">日更接入 Windows 计划任务，加单实例锁与失败重跑</div>
         <div class="pg-item done"><b>计划任务</b>　<code>Hanako-daily_update</code>，周一至周五 20:00，执行 <code>scripts\run_daily_update.bat</code>（切到项目目录 → <code>C:\Program Files\Python312\python.exe scripts\daily_update.py</code>）。控制台输出追加到 <code>data\daily_update_console.log</code>。模式为「仅在用户登录时运行」。</div>
