@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""场外 200 万方案 —— 证据层。
+"""场外 220 万方案 —— 证据层。
 
-读 config/portfolio/offsite_200w.yaml，写 evidence/offsite-plan-2026q4.json：
+读 config/portfolio/offsite_220w.yaml，写 evidence/offsite-plan-2026q4.json：
   1. 标的样本期统计
   2. 推荐方案与对照方案（日频、月初权重、月末再平衡、扣费）
   3. 滚动 10 年窗口：方案 vs 中证红利
@@ -26,7 +26,7 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 DB = os.path.join(PROJECT, 'data', 'lixinger.db')
-CFG = os.path.join(PROJECT, 'config', 'portfolio', 'offsite_200w.yaml')
+CFG = os.path.join(PROJECT, 'config', 'portfolio', 'offsite_220w.yaml')
 OUT = os.path.join(PROJECT, 'evidence', 'offsite-plan-2026q4.json')
 END = '2026-12-15'
 W_MAIN = '2017-03-15'
@@ -343,9 +343,11 @@ def main():
                      'years': float(yrs), 'n': int(len(mm)),
                      'start': str(mm['date'].iloc[0].date()), 'end': str(mm['date'].iloc[-1].date())}
 
-    # 终值分布直方图
-    hist_bins = np.arange(200, 1001, 25)
-    counts, edges = np.histogram(terms * base_wan, bins=hist_bins)
+    # 终值分布直方图（按路径范围自适应，每格 25 万）
+    tv = terms * base_wan
+    lo_, hi_ = float(np.floor(tv.min() / 25) * 25), float(np.ceil(tv.max() / 25) * 25)
+    hist_bins = np.arange(lo_, hi_ + 25, 25)
+    counts, edges = np.histogram(tv, bins=hist_bins)
 
     summary = {
         'asof': END,

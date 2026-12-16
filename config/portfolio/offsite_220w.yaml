@@ -1,0 +1,80 @@
+# 场外 220 万 · 稳健复利方案（2026-12-16 第二版）
+# 只覆盖场外资金；场内 300 万不在本方案内。
+# 本金 220 万（原 200 万 + 追加 20 万），现值 209 万（自由现金流浮亏 11 万）。
+# 权重一律按「现值」209 万计算（ADR-0005），目标年化 7.0%（ADR-0009），
+# 单一指数上限 45%（ADR-0003），保留现金 20 万（ADR-0004）。
+meta:
+  name: 场外 220 万稳健复利方案
+  version: '2026-12-16'
+  total_wan: 220            # 本金口径，仅作上限参考
+  total_now_wan: 209.0      # 现值口径，权重基数（ADR-0005）
+  asof: '2026-12-16'
+  note: 替代 config/portfolio/offsite_200w.yaml（189 万现值 · 目标 7.5% 版）作为执行方案；二者保留为历史版本。
+
+holdings_now:
+  fcf_cost_wan: 100.0      # 已买 华夏国证自由现金流 023917 的本金
+  fcf_value_wan: 89.0      # 当前市值（亏 11 万）
+  fixed_plus_wan: 2.5      # 已买自建固收+
+  cash_wan: 117.5          # 现金 97.5 万 + 追加 20 万
+  note: 本金合计 220 万，现值 209 万。
+
+targets:
+- id: fcf
+  name: 国证自由现金流（980092）
+  fund: '023917'
+  fund_name: 华夏国证自由现金流ETF发起式联接A
+  series: '980092'
+  weight: 42.58
+  amount_wan: 89.0
+  fee: 0.20
+  frozen: true             # 冻结，不新增买入（ADR-0003）
+- id: hk_div
+  name: 港股通高股息（930914）
+  fund: '023389'
+  fund_name: 易方达中证港股通高股息投资ETF联接发起式A
+  series: '930914'
+  weight: 36.36
+  amount_wan: 76.0
+  fee: 0.20
+- id: csi_div
+  name: 中证红利（000922）
+  fund: '009051'
+  fund_name: 易方达中证红利ETF联接发起式A
+  series: '000922'
+  weight: 4.78
+  amount_wan: 10.0
+  fee: 0.20
+- id: fixed_plus
+  name: 自建固收+（90% 债 + 10% A500）
+  fund: 'FIXED_PLUS'
+  fund_name: 见 config/portfolio/fixed_plus.yaml
+  series: fixed_plus
+  weight: 6.70
+  amount_wan: 14.0
+  fee: 0.36
+- id: cash
+  name: 现金与货币基金
+  fund: '014430'
+  fund_name: 南方中证同业存单AAA指数7天持有
+  series: cash
+  weight: 9.58
+  amount_wan: 20.0
+  fee: 0.45
+
+equity_pct: 84.4            # 含固收+内的 1.4 万 A500
+equity_in_fixed_plus_pct: 10
+
+rebalance:
+  check: quarter
+  band_pp: 5
+  hard_band_pp: 8
+  min_order_wan: 1
+  cost_one_way_pct: 0.1
+  single_index_cap_pct: 45
+  note: 季末检查；单品种偏离目标 ±5pp 时在季末调回；非季末偏离 ±8pp 时提前调回。单一指数上限 45%，超限不强制减仓，只停止新增（ADR-0009）。
+
+execution:
+  first_batch_wan: 40
+  deploy_months: 2
+  split_evenly: true
+  note: 待买额度 97.5 万（港股通高股息 76、中证红利 10、固定收益+ 11.5）。首批 40 万按待买额度等比例：港股通高股息 31.2、中证红利 4.1、固收+ 4.7；余 57.5 万分两批，间隔一个月。
