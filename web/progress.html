@@ -964,6 +964,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">场外 200 万方案定稿：权重按现值计、单指数上限 45%、十年报告按新方案重算</div>
+        <div class="pg-item done"><b>背景</b>　用户 m16876 要求系统回顾场外组合并把《十年收益测算》改成最新版。经十轮访谈落成 8 条 ADR（docs/adr/0001~0008）：目标 7.5%、回撤容忍 −20%、规模锁 200 万且 50 万不纳入、单指数上限 30%→45%、保留 20 万现金决策改按现值 9.9%、权益卫星 红利与港股通高股息各半、首批 40 万分两批、港股通高股息用易方达 023389。</div>
+        <div class="pg-item done"><b>方案（现值 189 万）</b>　自由现金流 47.1%（89 万，冻结不新增不卖）｜固收+ 30%（56.7 万，工银瑞信 004042 27.5 / 西部利得 006645 17.3 / 兴业短债 002301 17.3 / 中证同业存单 022430 7.0）｜黄金 5%（9.45 万）｜中证红利 4%（7.6 万，009051）｜港股通高股息 4%（7.5 万，023389，跟踪 930914）｜现金 9.9%（18.7 万，014430）。加权费率 0.29%。</div>
+        <div class="pg-item done"><b>结果（2017-03-15~2026-12-15，日频、月初定权月末重置、年费按日扣）</b>　本方案年化 10.56%、最大回撤 −13.81%、波动 10.85%、189 万终值 503 万；65/35 版 11.25% / −15.34%；中证红利 100% 7.43% / −27.19%；60/40 版 6.42% / −14.92%。长窗口（2014-12 起，无黄金）10.10% / −30.26%，同期中证红利 9.89% / −45.73%。</div>
+        <div class="pg-item done"><b>蒙特卡洛（12 块自助、1,000 条、10 年）</b>　终值 P5 327 万 / P25 428 万 / P50 514 万 / P75 613 万 / P95 799 万；亏损概率 0.0%；十年内最大回撤中位 −12.5%、P5 −19.1%。</div>
+        <div class="pg-item warn"><b>前瞻</b>　股息率 + 盈利增速 + 估值回归给出组合中性 5.09%、保守 4.21%。与 7.5% 目标差 2.4pp，报告第八章如实写明。</div>
+        <div class="pg-item done"><b>改动</b>　config/portfolio/offsite_200w.yaml 重写；scripts/offsite_plan_eval.py 加 930914、权重基数改现值 189 万、建仓分两批；docs/report/十年收益测算 的 build_snapshot.py 与 make_report.py 同步更新，index.html 重新生成（32,214 字节）。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">349. 权重与金额必须用同一个基数</div><div class="ld">方案写着「200 万」，但现值只有 189 万。若权重按 200 万取金额、按 189 万算收益，每个品种的金额都高估 5.8%，「自由现金流 47.1% 超上限」在两个基数下是两个结论。<b>先定「基数 = 现值」，权重、金额、终值三处都乘它。</b></div></div>
+      <div class="lesson-card"><div class="ln">350. 约束互相排斥时，必须写清回归条件</div><div class="ld">规模 200 万、不卖自由现金流、单指数上限 30%，三条不能同时成立。用户选了放宽上限到 45%，就必须同时写下「12 个月后或回本时卖到 30%」，否则上限只是一句口号。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
         <div class="pg-title">缠论引擎再次丢失：czsc 的 _native.pyd 消失，日更加自动修复</div>
         <div class="pg-item warn"><b>现象</b>　用户报告 2026-12-15 日更日志出现 <code>[WARN] 失败任务: 27c.缠论批量扫描</code>。日志回溯显示 27c 与 27c2 自 2026-12-11 起连续失败（12-11、12-14、12-15 三天）。</div>
         <div class="pg-item warn"><b>根因</b>　<code>site-packages/czsc/_native.pyd</code>（68,946,944 字节）于 2026-12-11 12:51:41 再次消失，只剩 <code>czsc/_native/__init__.pyi</code>，导入报 <code>ImportError: cannot import name 'CzscSignals' from 'czsc._native' (unknown location)</code>。这是同一文件第二次丢失（前一次 2026-11-14）。Defender 无记录，腾讯电脑管家隔离区未见该文件，元凶未确认。</div>

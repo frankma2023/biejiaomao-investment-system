@@ -28,18 +28,19 @@ PROJECT = os.path.dirname(HERE)
 DB = os.path.join(PROJECT, 'data', 'lixinger.db')
 CFG = os.path.join(PROJECT, 'config', 'portfolio', 'offsite_200w.yaml')
 OUT = os.path.join(PROJECT, 'evidence', 'offsite-plan-2026q4.json')
-END = '2026-12-14'
+END = '2026-12-15'
 W_MAIN = '2017-03-15'
-W_LONG = '2013-12-31'
+# 长窗口起点受 930914（港股通高股息）全收益序列起点 2014-11-14 限制
+W_LONG = '2014-12-01'
 BOND_CONST = 0.035
 CASH_RATE = 0.015
 DAYS = 252
 
-COLS = ['980092', '931468', '000922', 'bond', '000510', 'gold']
+COLS = ['980092', '931468', '000922', '930914', 'bond', '000510', 'gold']
 
 
 def load_series(conn):
-    codes = ['000922', '980092', '931468', '000510']
+    codes = ['000922', '980092', '931468', '930914', '000510']
     q = ("SELECT date, stock_code, close FROM index_full_return_daily "
          "WHERE stock_code IN (%s) ORDER BY date" % ','.join('?' * len(codes)))
     df = pd.read_sql(q, conn, params=codes)
@@ -97,6 +98,20 @@ def stats(nav):
                 terminal=float(nav.iloc[-1]))
 
 
+def _scale_equity(w, target):
+    """把组合的权益总权重缩到 target，差额转入债券。"""
+    eq_keys = ['980092', '000922', '930914', '000510']
+    e = sum(w.get(k, 0.0) for k in eq_keys)
+    if e <= 0:
+        return dict(w)
+    f = target / e
+    out = dict(w)
+    for k in eq_keys:
+        out[k] = w.get(k, 0.0) * f
+    out['bond'] = out.get('bond', 0.0) + (e - target)
+    return out
+
+
 def main():
     conn = sqlite3.connect(DB)
     ser = load_series(conn)
@@ -119,18 +134,19 @@ def main():
             fee[key] = fee.get(key, 0.0) + f
     tot = sum(w.values())
     w = {k: v / tot for k, v in w.items()}
+    base_wan = float(cfg['meta'].get('total_now_wan') or cfg['meta'].get('total_wan') or 200)
 
     r_main = daily_rets(ser, W_MAIN, END)
 
     plans = {
         'new': dict(w),
         'new_nogold': None,  # 长窗口用：黄金折现金
-        'w50': {'980092': .30, '931468': .10, '000922': .10, 'bond': .35, 'cash': .15},
-        'w65': {'980092': .30, '931468': .20, '000922': .15, 'bond': .25, 'cash': .10},
         'bench_div': {'000922': 1.0},
         'bench_6040': {'000922': .60, 'bond': .40},
         'all_cash': {'cash': 1.0},
     }
+    plans['w50'] = _scale_equity(plans['new'], 0.50)
+    plans['w65'] = _scale_equity(plans['new'], 0.65)
     ng = {k: v for k, v in w.items() if k != 'gold'}
     ng['cash'] = ng.get('cash', 0.0) + w.get('gold', 0.0)
     plans['new_nogold'] = ng
@@ -154,7 +170,7 @@ def main():
     nav_new = plan_path(r_long, plans['new_nogold'], fee, W_LONG, END)
     nav_div = plan_path(r_long, {'000922': 1.0}, fee, W_LONG, END)
     roll = []
-    for s0 in pd.date_range('2013-12-31', '2016-12-31', freq='ME'):
+    for s0 in pd.date_range(W_LONG, '2016-12-01', freq='ME'):
         e0 = s0 + pd.DateOffset(years=10)
         a = nav_new[(nav_new.index >= s0) & (nav_new.index <= e0)]
         b = nav_div[(nav_div.index >= s0) & (nav_div.index <= e0)]
@@ -190,8 +206,8 @@ def main():
     fan = {}
     for y in range(1, 11):
         a = np.array(fan_years[y])
-        fan[str(y)] = {'p5': float(np.percentile(a, 5) * 200), 'p50': float(np.percentile(a, 50) * 200),
-                       'p95': float(np.percentile(a, 95) * 200)}
+        fan[str(y)] = {'p5': float(np.percentile(a, 5) * base_wan), 'p50': float(np.percentile(a, 50) * base_wan),
+                       'p95': float(np.percentile(a, 95) * base_wan)}
 
     # 净值曲线（月频，用于报告图）
     nav_paths = {}
@@ -203,7 +219,7 @@ def main():
 
     # 估值与前瞻
     vals = {}
-    for code in ['000922', '931468', '930955', 'H30269']:
+    for code in ['000922', '931468', '930955', 'H30269', '930914']:
         d = pd.read_sql(
             "SELECT date, pe_ttm, pb, dyr FROM index_fundamental_daily WHERE stock_code=? ORDER BY date",
             conn, params=(code,))
@@ -260,7 +276,7 @@ def main():
         return {'none': dyr + g, 'median': dyr + g + revert}
 
     fwd = {}
-    for code in ['980092', '931468', '000922', '000510']:
+    for code in ['980092', '931468', '000922', '000510', '930914']:
         v = vals.get(code)
         if not v:
             continue
@@ -282,13 +298,13 @@ def main():
 
     # 单标的历史统计
     idx_stats = {}
-    for k in ['980092', '931468', '000922', '000510', 'gold', 'bond']:
+    for k in ['980092', '931468', '000922', '930914', '000510', 'gold', 'bond']:
         if k not in r_main.columns:
             continue
         nv = (1 + (r_main[k] - fee.get(k, 0.0) / DAYS)).cumprod()
         idx_stats[k] = stats(nv)
     idx_long = {}
-    for k in ['980092', '931468', '000922', '000510', 'bond']:
+    for k in ['980092', '931468', '000922', '930914', '000510', 'bond']:
         if k not in r_long.columns:
             continue
         nv = (1 + (r_long[k] - fee.get(k, 0.0) / DAYS)).cumprod()
@@ -296,7 +312,7 @@ def main():
 
     # 历史 EPS 增速（价值口径：指数点位 / PE）
     eps = {}
-    for code in ['000922', '931468', '000510']:
+    for code in ['000922', '931468', '000510', '930914']:
         f_ = pd.read_sql(
             "SELECT date, pe_ttm FROM index_fundamental_daily WHERE stock_code=? ORDER BY date",
             conn, params=(code,))
@@ -329,10 +345,11 @@ def main():
 
     # 终值分布直方图
     hist_bins = np.arange(200, 1001, 25)
-    counts, edges = np.histogram(terms * 200, bins=hist_bins)
+    counts, edges = np.histogram(terms * base_wan, bins=hist_bins)
 
     summary = {
         'asof': END,
+        'base_wan': base_wan,
         'weights': {k: round(v * 100, 2) for k, v in w.items()},
         'fee_annual': {k: round(v * 100, 3) for k, v in fee.items()},
         'main': {'window': [W_MAIN, END], 'results': results},
@@ -341,7 +358,7 @@ def main():
         'rolling10_win_rate': (sum(1 for x in roll if x['new'] >= x['div']) / len(roll)) if roll else None,
         'mc': {
             'paths': paths, 'horizon_months': horizon, 'block': block,
-            'terminal_wan': {k: float(np.percentile(terms, q) * 200) for k, q in
+            'terminal_wan': {k: float(np.percentile(terms, q) * base_wan) for k, q in
                              [('p5', 5), ('p25', 25), ('p50', 50), ('p75', 75), ('p95', 95)]},
             'cagr_p50': float(np.median(terms) ** (1 / 10) - 1),
             'prob_loss': float((terms < 1).mean()),
