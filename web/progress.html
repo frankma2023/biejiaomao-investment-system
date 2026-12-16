@@ -963,6 +963,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
   <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">日更 12-15 21:00 准时启动但立刻崩溃：stdout 编码 GBK</div>
+        <div class="pg-item warn"><b>现象</b>　计划任务 2026-12-15 21:00:01 启动，任务结果 1。崩溃在 <code>log(f"▶ {label}")</code>：<code>UnicodeEncodeError: 'gbk' codec can't encode character '\u25b6'</code>，流水线未执行任何步骤。</div>
+        <div class="pg-item done"><b>原因</b>　计划任务把 stdout 重定向到文件时，Python 使用系统 ANSI 代码页（cp936）；日志里的 <code>▶</code> <code>━</code> 等符号无法编码。交互终端下是 UTF-8，看不出问题。</div>
+        <div class="pg-item done"><b>修复</b>　<code>scripts/daily_update.py</code> 启动时把 stdout/stderr reconfigure 成 utf-8、errors=replace；<code>scripts/run_daily_update.bat</code> 增加 <code>chcp 65001</code> 与 <code>set PYTHONIOENCODING=utf-8</code>；旧控制台日志改名为 <code>daily_update_console_20261215_gbk.log</code>。</div>
+        <div class="pg-item done"><b>验证</b>　在 <code>cmd /c</code> 重定向环境下分别测试：只靠 Python reconfigure（模拟 PYTHONIOENCODING=gbk）与 bat 的 UTF-8 环境，均能正常输出。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">341. 计划任务与交互终端最大的差异之一是 stdout 编码</div><div class="ld">重定向到文件时 Python 按系统 ANSI 代码页编码，<code>▶</code> 之类字符会抛 <code>UnicodeEncodeError</code> 并终止脚本。<b>接入计划任务前，先用 <code>cmd /c ... &gt; file 2&gt;&amp;1</code> 跑一次首屏</b>；脚本自身也要 <code>reconfigure(encoding="utf-8")</code> 兜底。</div></div>
+
+  <div class="pg-section">
         <div class="pg-date">2026-12-15</div>
         <div class="pg-title">场外 200 万方案定稿：目标 6% 而非 10.4%，自由现金流降到 30%</div>
         <div class="pg-item done"><b>结果</b>　历史回测年化 9.36%（2017-03-15~2026-12-14，扣费、月度再平衡、日频算回撤）；十年路径中位 486 万（P5 332 / P95 734）；前瞻中性 5.34%。</div>

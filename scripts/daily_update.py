@@ -67,6 +67,14 @@ from datetime import datetime, date, timedelta
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(PROJECT_DIR)
 
+# 计划任务下 stdout 重定向到文件时，Python 用系统 ANSI 代码页（GBK）编码，
+# 日志里的 ▶ ─ 等符号会抛 UnicodeEncodeError 并终止整条流水线（2026-12-15 事故）。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 SCHEDULER_CONFIG = os.path.join(PROJECT_DIR, "config", "daily_update.yaml")
 
 
