@@ -964,6 +964,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">五只红利低波类指数对比：仅红利低波打平基准，没有明显改进</div>
+        <div class="pg-item done"><b>背景</b>　用户 m17727 要求比较红利低波（H30269）、红利低波100（930955）、智选高股息（932305）、港股通高股息（930914）、800红利低波（931848），看是否有更优投资标的。</div>
+        <div class="pg-item done"><b>口径</b>　全收益；三条标准：实盘记录 ≥3 年、扣除同期中证红利后超额为正、风险调整收益不劣于基准（夏普）。</div>
+        <div class="pg-item warn"><b>结果（已更正）</b>　初稿误写「0 只满足」。实际红利低波（H30269）三条全满足，但超额只有 +0.33pp/年、夏普 0.56 对 0.52，与中证红利实质等同。930914 超额 +4.56pp 但波动 21.48% 高于基准 16.09%；930955 超额 −0.56pp；931848、932305 实盘不足 2.5 年，列为观察。五只全在 PE 高分位（60%~100%）。</div>
+        <div class="pg-item warn"><b>纠错</b>　932305 名称含「港股」，但样本空间是中证全指 A 股；用户原话也写「港股智选高股息」。按编制方案核对后改名。</div>
+        <div class="pg-item done"><b>实现</b>　<code>.scratch/divcomp_build.py</code> 与 <code>docs/report/红利低波类指数对比/make_report.py</code> 生成报告 <code>docs/report/红利低波类指数对比/index.html</code>（11 章 + 附录 A–E）。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">346. 新指数对比必须先按发布日切样本</div><div class="ld">五只指数的回溯段年化普遍比实盘段高 5~18pp（红利低波100 从 25.65% 回落到 7.11%）。不切分的「年化对比」等于把回测当业绩。</div></div>
+      <div class="lesson-card"><div class="ln">347. 名称里的地域词不能当作样本属性</div><div class="ld">「港股智选高股息（932305）」的样本空间是中证全指 A 股。指数全称、样本空间以编制方案为准，名称只能作索引。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
         <div class="pg-title">931468 结论修订：15% 有依据，实盘落后不显著</div>
         <div class="pg-item warn"><b>修正</b>　原写「稳健组合不应纳入、上限 10%」证据不足。全区间 14.16% 对 10.42%、夏普 0.54 对 0.42；滚动 10 年 958 个窗口 100% 跑赢，滚动 3 年 2,632 个窗口胜率 65.2%。</div>
         <div class="pg-item done"><b>实盘显著性</b>　2020-05-21 起 5.76% 对 10.63%（−4.87pp/年），日收益差年化 −3.74%、t=−0.57（n=1,594），统计上不显著，不能据此判定规则失效。</div>
