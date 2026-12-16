@@ -289,6 +289,42 @@ if PYTHON_EXE_WARNING:
     log(f"[WARN] {PYTHON_EXE_WARNING}")
 log(f"解释器: {PYTHON_EXE}")
 
+
+def ensure_chanlun_engine():
+    """缠论引擎自愈（2026-12-16 新增）。
+
+    背景：czsc 的 _native.pyd（约 69 MB）在 2026-11-14 与 2026-12-11 两次消失，
+    缠论相关步骤整批落空而退出码仍为 0。chanlun_scan 已有导入预检，但无人值守
+    时整晚白跑，因此在开跑前做一次导入探测，失败即重装该版本。
+    只用 --no-deps，防止顺带升级 numpy/pandas。
+    """
+    try:
+        from czsc import CzscSignals  # noqa: F401
+        return True
+    except Exception as exc:
+        log(f"[WARN] czsc 导入失败: {exc}；尝试重装 czsc==1.0.1")
+    try:
+        r = subprocess.run(
+            [PYTHON_EXE, "-m", "pip", "install", "--force-reinstall",
+             "--no-deps", "--no-cache-dir", "czsc==1.0.1"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=900,
+        )
+        if r.returncode != 0:
+            tail = (r.stderr or r.stdout or "").strip()[-300:]
+            log(f"[WARN] czsc 重装失败 (exit={r.returncode}): {tail}")
+            return False
+        from czsc import CzscSignals  # noqa: F401
+        log("[OK] czsc 已恢复（重装 czsc==1.0.1）")
+        return True
+    except Exception as exc:
+        log(f"[WARN] czsc 重装后仍不可用: {exc}")
+        return False
+
+
+if not ensure_chanlun_engine():
+    log("[WARN] 缠论引擎不可用，缠论相关步骤（16/27c/34 等）本轮将为空结果")
+
 log(f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 log(f"每日盘后更新开始 — {today_str}")
 log(f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")

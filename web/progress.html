@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">缠论引擎再次丢失：czsc 的 _native.pyd 消失，日更加自动修复</div>
+        <div class="pg-item warn"><b>现象</b>　用户报告 2026-12-15 日更日志出现 <code>[WARN] 失败任务: 27c.缠论批量扫描</code>。日志回溯显示 27c 与 27c2 自 2026-12-11 起连续失败（12-11、12-14、12-15 三天）。</div>
+        <div class="pg-item warn"><b>根因</b>　<code>site-packages/czsc/_native.pyd</code>（68,946,944 字节）于 2026-12-11 12:51:41 再次消失，只剩 <code>czsc/_native/__init__.pyi</code>，导入报 <code>ImportError: cannot import name 'CzscSignals' from 'czsc._native' (unknown location)</code>。这是同一文件第二次丢失（前一次 2026-11-14）。Defender 无记录，腾讯电脑管家隔离区未见该文件，元凶未确认。</div>
+        <div class="pg-item done"><b>受影响</b>　16 全A形态扫描、22 CANSLIM、25 精选·股票、26 精选·指数、28 缠论vs欧奈尔回测、32 自选池日报、39 自选股入条件评估直接报错；17、23、24、27d、29、31、34、35a、36 在没有缠论笔数据的情况下运行。</div>
+        <div class="pg-item done"><b>修复</b>　<code>pip install --force-reinstall --no-deps --no-cache-dir czsc==1.0.1</code> 恢复；<code>scripts/daily_update.py</code> 新增 <code>ensure_chanlun_engine()</code>，开跑前探测 <code>from czsc import CzscSignals</code>，失败即自动重装并复检（只用 --no-deps，避免顺带升级 numpy/pandas）。</div>
+        <div class="pg-item done"><b>补跑</b>　2026-12-15 的 16 个受影响步骤按依赖顺序重跑，全部通过：16 2,557 只（1,422 有信号）、22 0/112、25/26 生成、27d 0 新增、28 完成 1 日、29 1,737 信号、31 完成、32 8 标的、34 增量 0、35a 3,866 只 / 14,517 周快照、36 176 万行、39 完成。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">348. 无人值守的步骤要能自愈，不能只报错</div><div class="ld">同一个文件两次丢失，上一次靠人工发现，这一次靠用户看到「失败任务」才知道，已经空了三天。教训是：<b>会在无人值守时周期性发生的故障，必须在入口处自动修复</b>。这次的修法是 <code>ensure_chanlun_engine()</code>：开跑前 import 探测，失败即重装指定版本，只装这一个包、不解析依赖。只报错不修复，等于把每天的作业交给运气。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
         <div class="pg-title">五只红利低波类指数对比：仅红利低波打平基准，没有明显改进</div>
         <div class="pg-item done"><b>背景</b>　用户 m17727 要求比较红利低波（H30269）、红利低波100（930955）、智选高股息（932305）、港股通高股息（930914）、800红利低波（931848），看是否有更优投资标的。</div>
         <div class="pg-item done"><b>口径</b>　全收益；三条标准：实盘记录 ≥3 年、扣除同期中证红利后超额为正、风险调整收益不劣于基准（夏普）。</div>
