@@ -964,6 +964,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">931468 结论修订：15% 有依据，实盘落后不显著</div>
+        <div class="pg-item warn"><b>修正</b>　原写「稳健组合不应纳入、上限 10%」证据不足。全区间 14.16% 对 10.42%、夏普 0.54 对 0.42；滚动 10 年 958 个窗口 100% 跑赢，滚动 3 年 2,632 个窗口胜率 65.2%。</div>
+        <div class="pg-item done"><b>实盘显著性</b>　2020-05-21 起 5.76% 对 10.63%（−4.87pp/年），日收益差年化 −3.74%、t=−0.57（n=1,594），统计上不显著，不能据此判定规则失效。</div>
+        <div class="pg-item done"><b>保留的判断</b>　它是质量成长指数，不是股息现金流工具：股息率 3.17% 低于中证红利 4.09%，波动 22.59% 更高。配置定位改为 10%~15% 卫星，不替代红利腿。</div>
+        <div class="pg-item done"><b>实现</b>　<code>.scratch/divqual_build.py</code> 新增 <code>significance</code> 块（实盘日收益差 t 值、滚动 3/10 年胜率）；<code>make_report.py</code> 结论二、四、第十三章与首屏同步改写。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">345. 实盘落后不等于策略失效，先看显著性</div><div class="ld">931468 实盘 6.57 年跑输中证红利 4.87pp/年，但日收益差年化 −3.74%、t=−0.57，统计上不显著；同一时期滚动 10 年窗口 100% 跑赢。<b>判定失效要报 t 值与滚动窗口胜率</b>，不能只拿一个实盘窗口下结论。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
         <div class="pg-title">中证红利质量（931468）研究报告：实盘段跑输中证红利 4.87pp/年</div>
         <div class="pg-item done"><b>结果</b>　全收益 2012-12-31~2026-12-15（13.95 年）年化 14.16%，回溯段 22.22%，实盘段 5.76%；中证红利实盘段 10.63%。</div>
         <div class="pg-item done"><b>口径</b>　发布日 2020-05-21，回溯段 7.38 年占样本 53%；数据 3,388 个交易日；估值分位只从 2020-05-21 起（1,594 日），叫「自发布以来分位」。</div>
