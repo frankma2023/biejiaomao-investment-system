@@ -964,6 +964,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-16</div>
+        <div class="pg-title">中证红利质量（931468）研究报告：实盘段跑输中证红利 4.87pp/年</div>
+        <div class="pg-item done"><b>结果</b>　全收益 2012-12-31~2026-12-15（13.95 年）年化 14.16%，回溯段 22.22%，实盘段 5.76%；中证红利实盘段 10.63%。</div>
+        <div class="pg-item done"><b>口径</b>　发布日 2020-05-21，回溯段 7.38 年占样本 53%；数据 3,388 个交易日；估值分位只从 2020-05-21 起（1,594 日），叫「自发布以来分位」。</div>
+        <div class="pg-item warn"><b>结论</b>　它是质量成长指数，不是红利指数：与中证红利相关 0.731、与沪深300 0.894；股息率 3.17% 低于中证红利 4.09%；波动 22.59% 更高；实盘段 alpha −0.88%（t=−0.14）；当前 PE 15.52（自发布以来 17.4% 分位）。</div>
+        <div class="pg-item done"><b>权重规则核实</b>　按标准化综合得分加权，单只 ≤10%、前五大 ≤40%、<b>无行业上限</b>；半年调样（6 月、12 月第二个星期五的下一交易日）。932315 才有单个一级行业 ≤30% 上限。</div>
+        <div class="pg-item done"><b>交付</b>　<code>docs/report/红利质量指数研究报告/index.html</code>（13 章 + 附录 A–E，368 KB）；数字层 <code>.scratch/divqual_build.py</code> → <code>data/snapshot.json</code>；生成器 <code>make_report.py</code>。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">342. 回溯占比要按「样本年数」算，不能按基日到发布日算</div><div class="ld">931468 基日 2004-12-31、发布日 2020-05-21，按全历史算是 96% 回溯；但本地数据从 2012-12-31 起，样本内回溯段 7.38 年、实盘段 6.57 年，回溯占 <b>53%</b>。<b>报告里的占比必须用同一份数据的窗口算</b>，否则会夸大成「七成」或「几乎全是回溯」。</div></div>
+      <div class="lesson-card"><div class="ln">343. 价格口径与全收益口径的差，必须在同一窗口内比较</div><div class="ld">用全收益（2012 起）14.16% 减价格（2016 起）7.95% 得 6.21pp，是假的「股息贡献」。改为同一窗口（2016-01-04 起）：全收益 10.73% − 价格 7.95% = <b>2.78pp</b>。<b>两个数字相减前先确认起点一致</b>。</div></div>
+      <div class="lesson-card"><div class="ln">344. 指数名字带「红利」不等于红利指数</div><div class="ld">中证红利质量（931468）与中证红利（000922）相关只有 0.731、股息率更低（3.17% 对 4.09%）、前十大含海康威视与金山办公等成长股。<b>判据是相关性与股息率，不是名称</b>；要保红利属性就只能用小仓位卫星。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-16</div>
         <div class="pg-title">日更 12-15 21:00 准时启动但立刻崩溃：stdout 编码 GBK</div>
         <div class="pg-item warn"><b>现象</b>　计划任务 2026-12-15 21:00:01 启动，任务结果 1。崩溃在 <code>log(f"▶ {label}")</code>：<code>UnicodeEncodeError: 'gbk' codec can't encode character '\u25b6'</code>，流水线未执行任何步骤。</div>
         <div class="pg-item done"><b>原因</b>　计划任务把 stdout 重定向到文件时，Python 使用系统 ANSI 代码页（cp936）；日志里的 <code>▶</code> <code>━</code> 等符号无法编码。交互终端下是 UTF-8，看不出问题。</div>
