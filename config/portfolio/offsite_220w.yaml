@@ -33,16 +33,16 @@ targets:
   fund: '023389'
   fund_name: 易方达中证港股通高股息投资ETF联接发起式A
   series: '930914'
-  weight: 36.36
-  amount_wan: 76.0
+  weight: 25.0
+  amount_wan: 52.25
   fee: 0.20
 - id: csi_div
   name: 中证红利（000922）
   fund: '009051'
   fund_name: 易方达中证红利ETF联接发起式A
   series: '000922'
-  weight: 4.78
-  amount_wan: 10.0
+  weight: 16.14
+  amount_wan: 33.73
   fee: 0.20
 - id: fixed_plus
   name: 自建固收+（90% 债 + 10% A500）
@@ -77,4 +77,4 @@ execution:
   first_batch_wan: 40
   deploy_months: 2
   split_evenly: true
-  note: 待买额度 97.5 万（港股通高股息 76、中证红利 10、固定收益+ 11.5）。首批 40 万按待买额度等比例：港股通高股息 31.2、中证红利 4.1、固收+ 4.7；余 57.5 万分两批，间隔一个月。
+  note: 待买额度 97.5 万（港股通高股息 52.25、中证红利 33.73、固定收益+ 11.5）。首批 40 万按待买额度等比例：港股通高股息 21.4、中证红利 13.8、固收+ 4.7；余 57.5 万分两批，间隔一个月。
