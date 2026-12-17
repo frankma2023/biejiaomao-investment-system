@@ -30,7 +30,7 @@ HOLD_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'holdings.yaml')
 OUT_JSON = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'latest.json')
 OUT_HTML = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'index.html')
 OUT_ADVICE = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'advice.html')
-OUT_PLAN = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'plan.html')
+OUT_PLAN = os.path.join(PROJECT_DIR, 'web', 'portfolio', 'plan-200w.html')
 CACHE_US10Y = os.path.join(PROJECT_DIR, 'data', 'portfolio', 'us10y_cache.json')
 
 C = {

@@ -1,0 +1,13 @@
+# 场外 220 万：已买入台账（plan.html 页面录入，脚本只读）
+# 规则：可用现金 = capital_wan − Σbuys.amount_wan
+asof: '2026-12-17'
+capital_wan: 231.0
+buys:
+- date: '2026-01-19'
+  target: fcf
+  amount_wan: 100.0
+  note: 华夏国证自由现金流 023917；日期为按净值反推的推测值，待确认
+- date: '2026-12-15'
+  target: fixed_plus
+  amount_wan: 2.5
+  note: 自建固收+ 首笔

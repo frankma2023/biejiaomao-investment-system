@@ -620,6 +620,14 @@ TASKS.append(("44.规划复核与建议", [PYTHON_EXE, "scripts/portfolio_daily_
 TASKS.append(("45.自建固收+检查", [PYTHON_EXE, "scripts/fixed_plus_check.py"],
               {"timeout": 300}))
 
+# 46. 场外 220 万执行台账（2026-12-17）
+# 读 config/portfolio/offsite_220w.yaml（目标权重）+ offsite_buys.yaml（买入台账），
+# 取基金单位净值 → 市值 → 盈亏 → 再平衡/建仓建议。
+# 输出 data/portfolio/offsite_220w.json 与 web/portfolio/plan.html。
+# 买入台账可在 plan.html 页面录入（POST /api/portfolio/offsite/buys）。
+TASKS.append(("46.场外台账", [PYTHON_EXE, "scripts/offsite_plan_check.py"],
+              {"timeout": 600}))
+
 # TRADE_GUARD：非交易日早退。
 # 2026-11-03 清理了 2026-05-30/06-06/06-21 等 7 条非交易日残留
 # （周末或节假日被误算，因为入口未校验今天是否交易日）。

@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-17",
+  "capital_wan": 231.0,
+  "cost_wan": 102.5,
+  "value_wan": 219.8,
+  "cash_wan": 128.5,
+  "pnl_wan": -11.2,
+  "pnl_pct": -4.85,
+  "mode": "build",
+  "band_pp": 8.0,
+  "quarter_window": false,
+  "rows": [
+    {
+      "id": "fcf",
+      "name": "国证自由现金流（980092）",
+      "fund": "023917",
+      "fund_name": "华夏国证自由现金流ETF发起式联接A",
+      "frozen": true,
+      "weight_target": 40.45,
+      "cost_wan": 100.0,
+      "value_wan": 88.8,
+      "pnl_wan": -11.2,
+      "pnl_pct": -11.2,
+      "weight_now": 40.4,
+      "target_wan": 88.91,
+      "drift_pp": -0.05,
+      "suggest": "冻结，不买"
+    },
+    {
+      "id": "hk_div",
+      "name": "港股通高股息（930914）",
+      "fund": "023389",
+      "fund_name": "易方达中证港股通高股息投资ETF联接发起式A",
+      "frozen": false,
+      "weight_target": 29.28,
+      "cost_wan": 0.0,
+      "value_wan": 0,
+      "pnl_wan": 0.0,
+      "pnl_pct": 0.0,
+      "weight_now": 0.0,
+      "target_wan": 64.36,
+      "drift_pp": -29.28,
+      "suggest": "买入 20.1 万"
+    },
+    {
+      "id": "csi_div",
+      "name": "中证红利（000922）",
+      "fund": "009051",
+      "fund_name": "易方达中证红利ETF联接发起式A",
+      "frozen": false,
+      "weight_target": 18.9,
+      "cost_wan": 0.0,
+      "value_wan": 0,
+      "pnl_wan": 0.0,
+      "pnl_pct": 0.0,
+      "weight_now": 0.0,
+      "target_wan": 41.54,
+      "drift_pp": -18.9,
+      "suggest": "买入 12.9 万"
+    },
+    {
+      "id": "gold",
+      "name": "黄金（上海金）",
+      "fund": "000216",
+      "fund_name": "华安黄金ETF联接A",
+      "frozen": false,
+      "weight_target": 5.0,
+      "cost_wan": 0.0,
+      "value_wan": 0,
+      "pnl_wan": 0.0,
+      "pnl_pct": 0.0,
+      "weight_now": 0.0,
+      "target_wan": 10.99,
+      "drift_pp": -5.0,
+      "suggest": "买入 3.4 万"
+    },
+    {
+      "id": "fixed_plus",
+      "name": "自建固收+（90% 债 + 10% A500）",
+      "fund": "FIXED_PLUS",
+      "fund_name": "见 config/portfolio/fixed_plus.yaml",
+      "frozen": false,
+      "weight_target": 6.36,
+      "cost_wan": 2.5,
+      "value_wan": 2.5,
+      "pnl_wan": 0.0,
+      "pnl_pct": 0.0,
+      "weight_now": 1.14,
+      "target_wan": 13.98,
+      "drift_pp": -5.22,
+      "suggest": "买入 3.6 万"
+    },
+    {
+      "id": "cash",
+      "name": "现金（待投）",
+      "fund": "",
+      "fund_name": "",
+      "frozen": false,
+      "is_cash": true,
+      "weight_target": 0.0,
+      "cost_wan": 128.5,
+      "value_wan": 128.5,
+      "pnl_wan": 0.0,
+      "pnl_pct": 0.0,
+      "weight_now": 58.46,
+      "target_wan": 0.0,
+      "drift_pp": 58.46,
+      "suggest": "待投 128.5 万"
+    }
+  ],
+  "orders": [
+    {
+      "target": "hk_div",
+      "name": "港股通高股息（930914）",
+      "fund": "023389",
+      "side": "buy",
+      "amount_wan": 20.05
+    },
+    {
+      "target": "csi_div",
+      "name": "中证红利（000922）",
+      "fund": "009051",
+      "side": "buy",
+      "amount_wan": 12.94
+    },
+    {
+      "target": "gold",
+      "name": "黄金（上海金）",
+      "fund": "000216",
+      "side": "buy",
+      "amount_wan": 3.43
+    },
+    {
+      "target": "fixed_plus",
+      "name": "自建固收+（90% 债 + 10% A500）",
+      "fund": "FIXED_PLUS",
+      "side": "buy",
+      "amount_wan": 3.58
+    }
+  ],
+  "lots": [
+    {
+      "date": "2026-01-19",
+      "target": "fcf",
+      "name": "国证自由现金流（980092）",
+      "amount_wan": 100.0,
+      "note": "华夏国证自由现金流 023917；日期为按净值反推的推测值，待确认",
+      "nav": 1.2807,
+      "shares_wan": 78.0823,
+      "nav_date": "2026-01-19",
+      "value_wan": 88.803
+    },
+    {
+      "date": "2026-12-15",
+      "target": "fixed_plus",
+      "name": "自建固收+（90% 债 + 10% A500）",
+      "amount_wan": 2.5,
+      "note": "自建固收+ 首笔",
+      "nav": null,
+      "shares_wan": null,
+      "nav_date": null,
+      "value_wan": null
+    }
+  ],
+  "buys": [
+    {
+      "date": "2026-01-19",
+      "target": "fcf",
+      "amount_wan": 100.0,
+      "note": "华夏国证自由现金流 023917；日期为按净值反推的推测值，待确认"
+    },
+    {
+      "date": "2026-12-15",
+      "target": "fixed_plus",
+      "amount_wan": 2.5,
+      "note": "自建固收+ 首笔"
+    }
+  ],
+  "capital_input": 231.0,
+  "targets": [
+    {
+      "id": "fcf",
+      "name": "国证自由现金流（980092）",
+      "fund": "023917"
+    },
+    {
+      "id": "hk_div",
+      "name": "港股通高股息（930914）",
+      "fund": "023389"
+    },
+    {
+      "id": "csi_div",
+      "name": "中证红利（000922）",
+      "fund": "009051"
+    },
+    {
+      "id": "gold",
+      "name": "黄金（上海金）",
+      "fund": "000216"
+    },
+    {
+      "id": "fixed_plus",
+      "name": "自建固收+（90% 债 + 10% A500）",
+      "fund": "FIXED_PLUS"
+    }
+  ],
+  "execution": {
+    "first_batch_wan": 40.0,
+    "deploy_months": 2,
+    "note": "待买额度 128.5 万（港股通高股息 64.41、中证红利 41.59、固收+ 11.5、黄金 11.0）。首批 40 万按待买额度等比例：港股通高股息 20.0、中证红利 12.9、固收+ 3.6、黄金 3.4；余 88.5 万分两批，间隔一个月。"
+  },
+  "nav_date": "2026-12-16",
+  "fp_nav_date": ""
+}

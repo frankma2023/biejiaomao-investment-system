@@ -252,7 +252,7 @@ ul.orders{{margin:8px 0;padding-left:18px}}
 <div class="card"><p>加权费率 {fee.get('self_pct',0.355):.3f}%/年，银钉宝365天 {fee.get('dai_365_pct',1.02):.2f}%/年，每年省约 {(fee.get('dai_365_pct',1.02)-fee.get('self_pct',0.355)):.2f} 个百分点。</p>
 <p>近 3 年年化 {bt.get('cagr3_pct',4.5):.2f}%（1 年 {bt.get('cagr1_pct',2.75):.2f}%），3 年最大回撤 {bt.get('mdd3_pct',-0.83):.2f}%，年化波动 {bt.get('vol_pct',1.87):.2f}%。</p>
 <p class="muted">{bt.get('note','')}</p></div>
-<p><a href="plan.html">← 200 万投资规划</a></p>
+<p><a href="plan-200w.html">← 200 万投资规划</a></p>
 </div></body></html>"""
     os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
     open(OUT_HTML, 'w', encoding='utf-8').write(html)

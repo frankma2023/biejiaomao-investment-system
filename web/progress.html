@@ -962,6 +962,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">322. 规则要把「底仓」与「战术层」分开写，否则档位表会悄悄把长期仓位压到两成</div><div class="ld">档位表的上限系数只在回撤超 25%~30% 时给出，其余时间 0.20~0.45。机械执行十年，平均权益仓位 20.0%、中位年化 3.47%；把六成权益设成底仓不动、其余四成做档位，平均仓位 33.3%、中位年化 5.04%。<b>同一个档位表，加不加底仓差 23 万元</b>。写规则时若不显式声明「哪一部分永远不卖」，执行端只能按档位全额加减，长期仓位就会被规则本身决定。</div></div>
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
+    <div class="pg-section">
+        <div class="pg-date">2026-12-17</div>
+        <div class="pg-title">场外 220 万执行台账：plan.html 可录入买入、每日净值算盈亏</div>
+        <div class="pg-item done"><b>需求</b>　用户要求 plan.html 给出「已买入标的、金额、日期」录入表，每天更新价格即可看到盈亏并给出再平衡建议。</div>
+        <div class="pg-item done"><b>数据</b>　新建 <code>config/portfolio/offsite_buys.yaml</code>（capital_wan 231.0；已记录 2026-01-19 自由现金流 100 万、2026-12-15 固收+ 2.5 万）；<code>scripts/offsite_plan_check.py</code> 用 akshare 取基金单位净值（缓存 <code>data/portfolio/offsite_nav_hist.json</code>），按买入日或之后首个净值日折算份额，再算市值与盈亏。</div>
+        <div class="pg-item done"><b>接口与日更</b>　新建 <code>src/portfolio/buys_api.py</code>（<code>POST /api/portfolio/offsite/buys</code> 保存后自动重算并重写 plan.html）；<code>daily_update.py</code> 新增第 46 步；旧 200 万九品种页改名 <code>plan-200w.html</code>，<code>portfolio_daily_check.py</code> 的 OUT_PLAN 与 <code>fixed_plus_check.py</code> 链接同步改掉。</div>
+        <div class="pg-item done"><b>结果（2026-12-17）</b>　投入 231.0 万、市值 219.8 万、盈亏 −11.2 万（−4.85%）、现金 128.5 万、建仓期；建议首批 40 万：港股通高股息 20.1、中证红利 12.9、黄金 3.4、固收+ 3.6。</div>
+        <div class="pg-item done"><b>验证</b>　Playwright 1440 / 390 各跑一次，0 个 pageerror；台账表 2 行、按钮齐全；POST 接口返回 ok=true，重算日志正常。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">363. 一个 URL 只能有一个生成者：换生成器必须同时改旧脚本的输出路径</div><div class="ld">plan.html 原先由 <code>portfolio_daily_check.py</code> 每日写（200 万九品种方案）。新页面若只改内容不改生成器，第二天日更就会把它整页覆盖。旧页改名 <code>plan-200w.html</code> 并同步 <code>OUT_PLAN</code>，才是完整交付。</div></div>
+
+      <div class="lesson-card"><div class="ln">364. 反推出来的日期必须标「推测、待确认」，不能当实测记录</div><div class="ld">自由现金流那笔 100 万的买入日期原先未知，按「亏 11 万」对净值反推得到 2026-01-19（净值 1.2807）。台账里保留这个日期，同时在备注写「按净值反推，待确认」，份额按买入日或之后的第一个净值日折算，等用户确认后再改。</div></div>
+
   <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
         <div class="pg-title">场外 220 万取消 20 万现金，前瞻回到 7.06%</div>
