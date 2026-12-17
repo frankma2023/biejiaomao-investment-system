@@ -964,6 +964,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
+        <div class="pg-title">场外组合现值升至 220 万，加入黄金 5%</div>
+        <div class="pg-item done"><b>背景</b>　用户充值 11 万，要求把场外组合现值调整到 220 万、加入黄金，并保持目标年化 7%。</div>
+        <div class="pg-item done"><b>权重</b>　<code>config/portfolio/offsite_220w.yaml</code>：自由现金流 40.45%（89 万）、港股通高股息 23.75%（52.25 万）、中证红利 15.33%（33.73 万）、黄金 5.0%（000216，11 万）、固收+ 6.36%（14 万）、现金 9.09%（20 万）；权益 80.2%；新增 <code>docs/adr/0011-add-gold-220w.md</code>。</div>
+        <div class="pg-item done"><b>回测（2017-03-15~2026-12-15）</b>　年化 11.73%，最大回撤 −19.85%，波动 14.17%，终值 2.950 倍；上一版（209 万、无黄金）年化 11.65%、回撤 −21.75%。</div>
+        <div class="pg-item warn"><b>前瞻</b>　g45 中性 6.45%（含 20% 港股红利税约 6.2%），<b>低于 7% 目标 0.55pp</b>。敏感性：现金 20→5 万、固收+ 14→10 万 → 7.00%；黄金 0→10% 只改变 0.15pp。</div>
+        <div class="pg-item done"><b>报告</b>　重跑 <code>docs/report/十年收益测算/</code>：第一章改为动态差距句，第七章前瞻句改为按 gap 正负选词，8.2 与附录 D 的 12-16 数字改为静态历史。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">359. 目标收益差多少，先用「改低收益资产权重」补，不是换标的</div><div class="ld">组合前瞻 6.45%，目标 7%，差 0.55pp。把黄金从 0% 调到 10% 只改变 0.15pp；把现金从 20 万压到 5 万、固收+ 从 14 万压到 10 万，直接补回 0.55pp。<b>缺口出现时，先按「那一项资产对年化的边际贡献」排序：低收益资产（现金、短债）的权重才是主杠杆。</b></div></div>
+      <div class="lesson-card"><div class="ln">360. 回测年化与前瞻年化必须并排写，差值就是起点估值的代价</div><div class="ld">同一组权重，2017-2026 回测年化 11.73%，当前估值下的中性前瞻只有 6.45%。差距来自起点估值（2017 年 FCF 与红利都比现在便宜）与 10 年估值向中位回归的假设。<b>只报回测年化会让人以为「今天买也能赚 11.7%」，只报前瞻又看不出策略长期回报。</b>报告里两个数并列，并写明各自口径。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-17</div>
         <div class="pg-title">补齐 931052 全收益与 SPCLHCP、515450 数据到本地库</div>
         <div class="pg-item done"><b>931052（国信价值）</b>　理杏仁支持全收益，加入 <code>scripts/fetch_index_full_return.py</code> 的 INDICES，落库 3,389 条（2012-12-31 ~ 2026-12-16）。</div>
         <div class="pg-item done"><b>SPCLHCP（标普中国A股大盘红利低波50）</b>　理杏仁、标普官网（403）、东财、新浪、akshare 全球指数、yfinance 全部不通。改从南方基金「红利温度计」页面接口取数（Playwright 点「全部」拦截 response），落库价格指数 1,684 条（2020-01-02 ~ 2026-12-16）。新增 <code>scripts/fetch_spclhcp.py</code>，接入日更第 2c 步；<code>config/index_style.yaml</code> 登记。</div>

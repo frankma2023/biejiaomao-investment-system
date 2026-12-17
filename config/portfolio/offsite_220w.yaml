@@ -1,22 +1,22 @@
-# 场外 220 万 · 稳健复利方案（2026-12-16 第二版）
+# 场外 220 万 · 稳健复利方案（2026-12-17 第三版：现值 220 万 + 黄金 5%）
 # 只覆盖场外资金；场内 300 万不在本方案内。
-# 本金 220 万（原 200 万 + 追加 20 万），现值 209 万（自由现金流浮亏 11 万）。
-# 权重一律按「现值」209 万计算（ADR-0005），目标年化 7.0%（ADR-0009），
-# 单一指数上限 45%（ADR-0003），保留现金 20 万（ADR-0004）。
+# 本金 220 万；2026-12-17 充值 11 万补平浮亏，现值 220 万。
+# 权重一律按「现值」220 万计算（ADR-0005），目标年化 7.0%（ADR-0009），
+# 单一指数上限 45%（ADR-0003），保留现金 20 万（ADR-0004），黄金 5%（ADR-0011）。
 meta:
   name: 场外 220 万稳健复利方案
-  version: '2026-12-16'
+  version: '2026-12-17'
   total_wan: 220            # 本金口径，仅作上限参考
-  total_now_wan: 209.0      # 现值口径，权重基数（ADR-0005）
-  asof: '2026-12-16'
+  total_now_wan: 220.0      # 现值口径，权重基数（ADR-0005）
+  asof: '2026-12-17'
   note: 替代 config/portfolio/offsite_200w.yaml（189 万现值 · 目标 7.5% 版）作为执行方案；二者保留为历史版本。
 
 holdings_now:
   fcf_cost_wan: 100.0      # 已买 华夏国证自由现金流 023917 的本金
   fcf_value_wan: 89.0      # 当前市值（亏 11 万）
   fixed_plus_wan: 2.5      # 已买自建固收+
-  cash_wan: 117.5          # 现金 97.5 万 + 追加 20 万
-  note: 本金合计 220 万，现值 209 万。
+  cash_wan: 128.5          # 现金 117.5 万 + 2026-12-17 充值 11 万
+  note: 本金合计 220 万，现值 220 万（2026-12-17 充值 11 万补平浮亏）。
 
 targets:
 - id: fcf
@@ -24,7 +24,7 @@ targets:
   fund: '023917'
   fund_name: 华夏国证自由现金流ETF发起式联接A
   series: '980092'
-  weight: 42.58
+  weight: 40.45
   amount_wan: 89.0
   fee: 0.20
   frozen: true             # 冻结，不新增买入（ADR-0003）
@@ -33,7 +33,7 @@ targets:
   fund: '023389'
   fund_name: 易方达中证港股通高股息投资ETF联接发起式A
   series: '930914'
-  weight: 25.0
+  weight: 23.75
   amount_wan: 52.25
   fee: 0.20
 - id: csi_div
@@ -41,15 +41,23 @@ targets:
   fund: '009051'
   fund_name: 易方达中证红利ETF联接发起式A
   series: '000922'
-  weight: 16.14
+  weight: 15.33
   amount_wan: 33.73
   fee: 0.20
+- id: gold
+  name: 黄金（上海金）
+  fund: '000216'
+  fund_name: 华安黄金ETF联接A
+  series: gold
+  weight: 5.00
+  amount_wan: 11.0
+  fee: 0.60
 - id: fixed_plus
   name: 自建固收+（90% 债 + 10% A500）
   fund: 'FIXED_PLUS'
   fund_name: 见 config/portfolio/fixed_plus.yaml
   series: fixed_plus
-  weight: 6.70
+  weight: 6.36
   amount_wan: 14.0
   fee: 0.36
 - id: cash
@@ -57,11 +65,11 @@ targets:
   fund: '014430'
   fund_name: 南方中证同业存单AAA指数7天持有
   series: cash
-  weight: 9.58
+  weight: 9.09
   amount_wan: 20.0
   fee: 0.45
 
-equity_pct: 84.4            # 含固收+内的 1.4 万 A500
+equity_pct: 80.2            # 含固收+内的 1.4 万 A500
 equity_in_fixed_plus_pct: 10
 
 rebalance:
@@ -77,4 +85,4 @@ execution:
   first_batch_wan: 40
   deploy_months: 2
   split_evenly: true
-  note: 待买额度 97.5 万（港股通高股息 52.25、中证红利 33.73、固定收益+ 11.5）。首批 40 万按待买额度等比例：港股通高股息 21.4、中证红利 13.8、固收+ 4.7；余 57.5 万分两批，间隔一个月。
+  note: 待买额度 108.5 万（港股通高股息 52.25、中证红利 33.73、固收+ 11.5、黄金 11.0）。首批 40 万按待买额度等比例：港股通高股息 19.3、中证红利 12.4、固收+ 4.2、黄金 4.1；余 68.5 万分两批，间隔一个月。
