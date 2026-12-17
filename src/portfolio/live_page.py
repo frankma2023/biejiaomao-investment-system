@@ -102,7 +102,7 @@ button.sm{padding:4px 8px;font-size:11.5px;border-radius:7px}
 .msg{font-size:12.5px;margin:6px 0 0}
 .notes{font-size:12.5px;color:var(--ink2);margin-top:8px}
 .notes div{padding:2px 0}
-#chart{width:100%;height:330px}
+#chart{width:100%;height:450px}
 .foot{font-size:12px;color:var(--mute);padding:30px 0 46px;line-height:1.7}
 .warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;
   font-size:12.5px;margin-top:10px}
