@@ -964,6 +964,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
+        <div class="pg-title">场外 220 万取消 20 万现金，前瞻回到 7.06%</div>
+        <div class="pg-item done"><b>背景</b>　用户要求取消现金 20 万，按比例并入港股通高股息与中证红利；咨询「只留三腿+黄金」方案为何缺回测数据。</div>
+        <div class="pg-item done"><b>权重（第五版）</b>　自由现金流 40.45%（89 万，冻结）、港股通高股息 29.28%（64.41 万）、中证红利 18.90%（41.59 万）、黄金 5.0%（11 万）、固收+ 6.36%（14 万）、现金 0%；权益 89.3%；新增 <code>docs/adr/0012-cancel-cash-2026-12-17.md</code>。</div>
+        <div class="pg-item done"><b>回测（2017-03-15~2026-12-15）</b>　年化 12.48%，最大回撤 −22.89%，波动 15.70%，终值 3.148 倍；蒙特卡洛中位终值 689.1 万、中位回撤 −20.0%、最差 5% 路径 −30.7%。</div>
+        <div class="pg-item warn"><b>前瞻</b>　g45 中性 7.06%（回到 7% 目标），计入 20% 港股红利税约 6.72%；代价是回撤扩大（上一版 −17.8% / −27.3%）。</div>
+        <div class="pg-item done"><b>报告</b>　重跑 <code>docs/report/十年收益测算/</code>：第一章改为按现金权重分支；执行清单改为「现金已清零」；附录 D 新增第五版并把第四版改静态。修掉 13 处 <code>%%</code> 双写与权重表 0% 现金仍列入（6 项→5 项）。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">361. 改权重后要重算「名义达标」与「税后达标」两个口径</div><div class="ld">取消现金后前瞻税前 7.06%，看似回到 7% 目标；但港股通高股息 29.3% 的股息要扣 20% 红利税，扣完只有 6.72%。<b>凡是组合里含港股通红利，达标判断必须写明税前还是税后</b>，否则「达 7%」只是账面数字。</div></div>
+      <div class="lesson-card"><div class="ln">362. 报告的「修正记录」要分当期与历史两层写，否则改配置会把旧版数字一起改掉</div><div class="ld">附录 D 的最后一行原本用 <code>TG</code> 的动态权重拼出来，每次改配置，上一版的权重与年化也跟着变。修法是<b>当期版本行用动态变量，历史版本行写死当时的数字</b>，并保留版本号与日期。这样翻旧账时可核对。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-17</div>
         <div class="pg-title">场外组合现值升至 220 万，加入黄金 5%</div>
         <div class="pg-item done"><b>背景</b>　用户充值 11 万，要求把场外组合现值调整到 220 万、加入黄金，并保持目标年化 7%。</div>
         <div class="pg-item done"><b>权重</b>　<code>config/portfolio/offsite_220w.yaml</code>：自由现金流 40.45%（89 万）、港股通高股息 23.75%（52.25 万）、中证红利 15.33%（33.73 万）、黄金 5.0%（000216，11 万）、固收+ 6.36%（14 万）、现金 9.09%（20 万）；权益 80.2%；新增 <code>docs/adr/0011-add-gold-220w.md</code>。</div>
