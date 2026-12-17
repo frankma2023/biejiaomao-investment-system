@@ -604,7 +604,7 @@ TASKS.append(("43.市场底部判断", [PYTHON_EXE, "scripts/compute_market_bott
 # 产出三页 + 两份数据：
 #   web/portfolio/index.html   盘后对照表（品种 × 目标 × 持仓 × 差额）
 #   web/portfolio/advice.html  逐品种档位图与待确认提示
-#   web/portfolio/plan.html    执行页（今日复核 / 四阶段 / 九张决策卡 / 三桶 / 手册）
+#   web/portfolio/plan-200w.html  执行页（今日复核 / 四阶段 / 九张决策卡 / 三桶 / 手册）
 #   data/portfolio/latest.json + history.jsonl（同日重跑覆盖，不重复追加）
 # 规则只含价格、估值分位、利率，不含日历；差额 < 0.5 万不触发动作。
 # 美国 10Y 走 akshare bond_zh_us_rate（T+1），取不到时用 data/portfolio/us10y_cache.json 兜底，
@@ -620,12 +620,13 @@ TASKS.append(("44.规划复核与建议", [PYTHON_EXE, "scripts/portfolio_daily_
 TASKS.append(("45.自建固收+检查", [PYTHON_EXE, "scripts/fixed_plus_check.py"],
               {"timeout": 300}))
 
-# 46. 场外 220 万执行台账（2026-12-17）
-# 读 config/portfolio/offsite_220w.yaml（目标权重）+ offsite_buys.yaml（买入台账），
-# 取基金单位净值 → 市值 → 盈亏 → 再平衡/建仓建议。
-# 输出 data/portfolio/offsite_220w.json 与 web/portfolio/plan.html。
-# 买入台账可在 plan.html 页面录入（POST /api/portfolio/offsite/buys）。
-TASKS.append(("46.场外台账", [PYTHON_EXE, "scripts/offsite_plan_check.py"],
+# 46. 实盘组合（2026-12-17）
+# 读 config/portfolio/offsite_220w.yaml（目标权重 + 阶段）+ live_trades.yaml（交易）
+# + live_cashflows.yaml（出入金），取单位净值、分红、费率 → 份额 → 市值 → 盈亏
+# → 阶段进度 → 再平衡/建仓建议。
+# 输出 data/portfolio/live.json、live_history.jsonl 与 web/portfolio/live.html。
+# 交易与流水可在 live.html 页面录入（/api/portfolio/live/*）。
+TASKS.append(("46.实盘组合", [PYTHON_EXE, "scripts/portfolio_live_update.py"],
               {"timeout": 600}))
 
 # TRADE_GUARD：非交易日早退。

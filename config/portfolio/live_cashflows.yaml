@@ -1,0 +1,13 @@
+cashflows:
+- id: c20260119a
+  date: '2026-01-19'
+  amount_wan: 200.0
+  note: 本金（估计）
+- id: c20261215a
+  date: '2026-12-15'
+  amount_wan: 20.0
+  note: 补至 220 万方案（估计）
+- id: c20261217a
+  date: '2026-12-17'
+  amount_wan: 11.0
+  note: 补浮亏（ADR-0012 备注，估计）

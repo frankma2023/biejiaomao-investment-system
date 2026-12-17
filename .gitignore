@@ -164,5 +164,6 @@ pip-unpack-*/
 # 每日生成的组合快照与缓存，不入库
 data/portfolio/latest.json
 data/portfolio/history.jsonl
+data/portfolio/live_history.jsonl
 data/portfolio/us10y_cache.json
 data/daily_update.lock

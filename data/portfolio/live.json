@@ -1,0 +1,1993 @@
+{
+ "asof": "2026-12-17",
+ "nav_date": "2026-12-16",
+ "target_total_wan": 220.0,
+ "kpi": {
+  "value_wan": 219.71,
+  "net_in_wan": 231.0,
+  "cost_wan": 102.49,
+  "cash_wan": 128.5,
+  "pnl_wan": -11.29,
+  "pnl_pct": -4.89,
+  "xirr_pct": -6.18,
+  "progress_pct": 46.59,
+  "realized_wan": 0.0
+ },
+ "targets": [
+  {
+   "id": "fcf",
+   "name": "国证自由现金流（980092）",
+   "class": "equity",
+   "code": "023917",
+   "kind": "fund",
+   "frozen": true,
+   "weight_target": 40.45,
+   "target_wan": 88.99,
+   "cost_wan": 100.0,
+   "value_wan": 88.71,
+   "shares_wan": 78.0042,
+   "nav": null,
+   "nav_date": "2026-12-16",
+   "pnl_wan": -11.29,
+   "pnl_pct": -11.29,
+   "realized_wan": 0.0,
+   "progress_pct": 112.37,
+   "weight_now": 40.38,
+   "drift_pp": -0.07,
+   "suggest": "冻结，不新增"
+  },
+  {
+   "id": "hk_div",
+   "name": "港股通高股息（930914）",
+   "class": "equity",
+   "code": "023389",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 29.28,
+   "target_wan": 64.42,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-16",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -29.28,
+   "suggest": "待下一期"
+  },
+  {
+   "id": "csi_div",
+   "name": "中证红利（000922）",
+   "class": "equity",
+   "code": "009051",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 18.9,
+   "target_wan": 41.58,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-16",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -18.9,
+   "suggest": "待下一期"
+  },
+  {
+   "id": "gold",
+   "name": "黄金（上海金）",
+   "class": "gold",
+   "code": "000216",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 5.0,
+   "target_wan": 11.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-16",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -5.0,
+   "suggest": "买入 11.0 万"
+  },
+  {
+   "id": "fixed_plus",
+   "name": "自建固收+（90% 债 + 10% A500）",
+   "class": "fixed",
+   "code": "FIXED_PLUS",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 6.36,
+   "target_wan": 13.99,
+   "cost_wan": 2.49,
+   "value_wan": 2.5,
+   "shares_wan": 2.0956,
+   "nav": null,
+   "nav_date": "2026-12-16",
+   "pnl_wan": 0.01,
+   "pnl_pct": 0.4,
+   "realized_wan": 0.0,
+   "progress_pct": 17.8,
+   "weight_now": 1.14,
+   "drift_pp": -5.22,
+   "suggest": "买入 11.5 万"
+  },
+  {
+   "id": "cash",
+   "name": "现金与货币基金",
+   "class": "cash",
+   "code": "014430",
+   "kind": "cash",
+   "frozen": false,
+   "weight_target": 0.0,
+   "target_wan": 0.0,
+   "cost_wan": 128.5,
+   "value_wan": 128.5,
+   "shares_wan": null,
+   "nav": null,
+   "nav_date": "",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": null,
+   "weight_now": 58.49,
+   "drift_pp": null,
+   "suggest": "待投 128.5 万"
+  }
+ ],
+ "funds": [
+  {
+   "code": "023917",
+   "name": "华夏国证自由现金流ETF发起式联接A",
+   "target_id": "fcf",
+   "class": "equity",
+   "weight_target": 40.45,
+   "target_wan": 88.99,
+   "shares_wan": 78.0042,
+   "nav": 1.1373,
+   "nav_date": "2026-12-16",
+   "cost_wan": 100.0,
+   "value_wan": 88.71,
+   "pnl_wan": -11.29,
+   "pnl_pct": -11.29,
+   "realized_wan": 0.0,
+   "frozen": true,
+   "share_pct": 100.0,
+   "weight_now": 40.38,
+   "drift_pp": -0.07,
+   "progress_pct": 112.37
+  },
+  {
+   "code": "023389",
+   "name": "易方达中证港股通高股息投资ETF联接发起式A",
+   "target_id": "hk_div",
+   "class": "equity",
+   "weight_target": 29.28,
+   "target_wan": 64.42,
+   "shares_wan": 0.0,
+   "nav": 1.0452,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -29.28,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "009051",
+   "name": "易方达中证红利ETF联接发起式A",
+   "target_id": "csi_div",
+   "class": "equity",
+   "weight_target": 18.9,
+   "target_wan": 41.58,
+   "shares_wan": 0.0,
+   "nav": 1.245,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -18.9,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "000216",
+   "name": "华安黄金ETF联接A",
+   "target_id": "gold",
+   "class": "gold",
+   "weight_target": 5.0,
+   "target_wan": 11.0,
+   "shares_wan": 0.0,
+   "nav": 2.7483,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -5.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "004042",
+   "name": "华夏鼎茂债券A",
+   "target_id": "fixed_plus",
+   "class": "fixed",
+   "weight_target": 2.54,
+   "target_wan": 5.6,
+   "shares_wan": 0.6825,
+   "nav": 1.4617,
+   "nav_date": "2026-12-16",
+   "cost_wan": 1.0,
+   "value_wan": 1.0,
+   "pnl_wan": -0.0,
+   "pnl_pct": -0.24,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 40.0,
+   "weight_now": 0.46,
+   "drift_pp": -2.08,
+   "progress_pct": 17.86
+  },
+  {
+   "code": "006645",
+   "name": "银华安丰中短期政策性金融债A",
+   "target_id": "fixed_plus",
+   "class": "fixed",
+   "weight_target": 1.59,
+   "target_wan": 3.5,
+   "shares_wan": 0.585,
+   "nav": 1.0687,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.62,
+   "value_wan": 0.63,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.02,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 25.0,
+   "weight_now": 0.29,
+   "drift_pp": -1.3,
+   "progress_pct": 17.71
+  },
+  {
+   "code": "002301",
+   "name": "兴业短债A",
+   "target_id": "fixed_plus",
+   "class": "fixed",
+   "weight_target": 1.59,
+   "target_wan": 3.5,
+   "shares_wan": 0.5902,
+   "nav": 1.0583,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.62,
+   "value_wan": 0.62,
+   "pnl_wan": -0.0,
+   "pnl_pct": -0.06,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 25.0,
+   "weight_now": 0.28,
+   "drift_pp": -1.31,
+   "progress_pct": 17.71
+  },
+  {
+   "code": "022430",
+   "name": "华夏中证A500ETF联接A",
+   "target_id": "fixed_plus",
+   "class": "fixed",
+   "weight_target": 0.64,
+   "target_wan": 1.4,
+   "shares_wan": 0.2379,
+   "nav": 1.0507,
+   "nav_date": "2026-12-16",
+   "cost_wan": 0.25,
+   "value_wan": 0.25,
+   "pnl_wan": -0.0,
+   "pnl_pct": -0.03,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 10.0,
+   "weight_now": 0.11,
+   "drift_pp": -0.53,
+   "progress_pct": 17.86
+  }
+ ],
+ "classes": [
+  {
+   "id": "equity",
+   "name": "权益",
+   "targets": [
+    "fcf",
+    "hk_div",
+    "csi_div"
+   ],
+   "weight_target": 88.63,
+   "target_wan": 194.99,
+   "cost_wan": 100.0,
+   "value_wan": 88.71,
+   "pnl_wan": -11.29,
+   "progress_pct": 51.28,
+   "weight_now": 40.38,
+   "drift_pp": -48.25
+  },
+  {
+   "id": "fixed",
+   "name": "固收",
+   "targets": [
+    "fixed_plus"
+   ],
+   "weight_target": 6.36,
+   "target_wan": 13.99,
+   "cost_wan": 2.49,
+   "value_wan": 2.5,
+   "pnl_wan": 0.01,
+   "progress_pct": 17.8,
+   "weight_now": 1.14,
+   "drift_pp": -5.22
+  },
+  {
+   "id": "gold",
+   "name": "黄金",
+   "targets": [
+    "gold"
+   ],
+   "weight_target": 5.0,
+   "target_wan": 11.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -5.0
+  },
+  {
+   "id": "cash",
+   "name": "现金",
+   "targets": [
+    "cash"
+   ],
+   "weight_target": 0.0,
+   "target_wan": 0.0,
+   "cost_wan": 128.5,
+   "value_wan": 128.5,
+   "pnl_wan": 0.0,
+   "progress_pct": null,
+   "weight_now": 58.49,
+   "drift_pp": null
+  }
+ ],
+ "phases": [
+  {
+   "id": "base",
+   "name": "打底",
+   "due": "2026-12-17",
+   "pe_below": null,
+   "pe_ok": false,
+   "status": "progress",
+   "items": [
+    {
+     "target": "fixed_plus",
+     "name": "自建固收+（90% 债 + 10% A500）",
+     "need_wan": 14.0,
+     "cost_wan": 2.49,
+     "ok": false,
+     "gap_wan": 11.51
+    },
+    {
+     "target": "gold",
+     "name": "黄金（上海金）",
+     "need_wan": 11.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 11.0
+    }
+   ],
+   "need_wan": 25.0,
+   "gap_wan": 22.51
+  },
+  {
+   "id": "t1",
+   "name": "红利第 1 期",
+   "due": "2027-02-17",
+   "pe_below": null,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "hk_div",
+     "name": "港股通高股息（930914）",
+     "need_wan": 16.1,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 16.1
+    },
+    {
+     "target": "csi_div",
+     "name": "中证红利（000922）",
+     "need_wan": 10.4,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 10.4
+    }
+   ],
+   "need_wan": 26.5,
+   "gap_wan": 26.5
+  },
+  {
+   "id": "t2",
+   "name": "红利第 2 期",
+   "due": "2027-04-17",
+   "pe_below": 70,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "hk_div",
+     "name": "港股通高股息（930914）",
+     "need_wan": 32.2,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 32.2
+    },
+    {
+     "target": "csi_div",
+     "name": "中证红利（000922）",
+     "need_wan": 20.8,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 20.8
+    }
+   ],
+   "need_wan": 53.0,
+   "gap_wan": 53.0
+  },
+  {
+   "id": "t3",
+   "name": "红利第 3 期",
+   "due": "2027-06-17",
+   "pe_below": 60,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "hk_div",
+     "name": "港股通高股息（930914）",
+     "need_wan": 48.3,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 48.3
+    },
+    {
+     "target": "csi_div",
+     "name": "中证红利（000922）",
+     "need_wan": 31.2,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 31.2
+    }
+   ],
+   "need_wan": 79.5,
+   "gap_wan": 79.5
+  },
+  {
+   "id": "t4",
+   "name": "红利第 4 期",
+   "due": "2027-08-17",
+   "pe_below": 50,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "hk_div",
+     "name": "港股通高股息（930914）",
+     "need_wan": 64.41,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 64.41
+    },
+    {
+     "target": "csi_div",
+     "name": "中证红利（000922）",
+     "need_wan": 41.59,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 41.59
+    }
+   ],
+   "need_wan": 106.0,
+   "gap_wan": 106.0
+  }
+ ],
+ "mode": "build",
+ "rebalance": {
+  "quarter_window": false,
+  "band_pp": 5.0,
+  "hard_band_pp": 8.0,
+  "band_now_pp": 8.0,
+  "min_order_wan": 1.0,
+  "single_index_cap_pct": 45.0,
+  "orders": [
+   {
+    "target": "fixed_plus",
+    "name": "自建固收+（90% 债 + 10% A500）",
+    "side": "buy",
+    "amount_wan": 11.51,
+    "phase": "打底"
+   },
+   {
+    "target": "gold",
+    "name": "黄金（上海金）",
+    "side": "buy",
+    "amount_wan": 11.0,
+    "phase": "打底"
+   }
+  ],
+  "notes": [
+   "建仓期：下一阶段「打底」，最晚 2026-12-17"
+  ]
+ },
+ "pe": {
+  "index": "000922",
+  "name": "中证红利（000922）",
+  "date": "2026-12-16",
+  "pct": 84.93,
+  "n": 2661,
+  "pe": 8.94,
+  "start": "2016-01-04"
+ },
+ "trades": [
+  {
+   "id": "t20261214d",
+   "date": "2026-12-14",
+   "code": "022430",
+   "name": "华夏中证A500ETF联接A",
+   "side": "buy",
+   "amount_wan": 0.25,
+   "shares_wan": 0.24,
+   "fee_wan": 0.0,
+   "nav": 1.0498,
+   "nav_date": "2026-12-14",
+   "note": "固收+ 首笔（2,500 元）"
+  },
+  {
+   "id": "t20261214c",
+   "date": "2026-12-14",
+   "code": "002301",
+   "name": "兴业短债A",
+   "side": "buy",
+   "amount_wan": 0.62,
+   "shares_wan": 0.59,
+   "fee_wan": 0.0,
+   "nav": 1.0585,
+   "nav_date": "2026-12-14",
+   "note": "固收+ 首笔（6,250 元）"
+  },
+  {
+   "id": "t20261214b",
+   "date": "2026-12-14",
+   "code": "006645",
+   "name": "银华安丰中短期政策性金融债A",
+   "side": "buy",
+   "amount_wan": 0.62,
+   "shares_wan": 0.58,
+   "fee_wan": 0.0,
+   "nav": 1.0678,
+   "nav_date": "2026-12-14",
+   "note": "固收+ 首笔（6,250 元）"
+  },
+  {
+   "id": "t20261214a",
+   "date": "2026-12-14",
+   "code": "004042",
+   "name": "华夏鼎茂债券A",
+   "side": "buy",
+   "amount_wan": 1.0,
+   "shares_wan": 0.68,
+   "fee_wan": 0.0,
+   "nav": 1.464,
+   "nav_date": "2026-12-14",
+   "note": "固收+ 首笔（10,000 元）"
+  },
+  {
+   "id": "t20260119a",
+   "date": "2026-01-19",
+   "code": "023917",
+   "name": "华夏国证自由现金流ETF发起式联接A",
+   "side": "buy",
+   "amount_wan": 100.0,
+   "shares_wan": 78.0,
+   "fee_wan": 0.1,
+   "nav": 1.2807,
+   "nav_date": "2026-01-19",
+   "note": "首笔（日期按净值反推，待确认）"
+  }
+ ],
+ "cashflows": [
+  {
+   "id": "c20261217a",
+   "date": "2026-12-17",
+   "amount_wan": 11.0,
+   "note": "补浮亏（ADR-0012 备注，估计）"
+  },
+  {
+   "id": "c20261215a",
+   "date": "2026-12-15",
+   "amount_wan": 20.0,
+   "note": "补至 220 万方案（估计）"
+  },
+  {
+   "id": "c20260119a",
+   "date": "2026-01-19",
+   "amount_wan": 200.0,
+   "note": "本金（估计）"
+  }
+ ],
+ "dividends": [],
+ "history": [
+  {
+   "date": "2026-01-19",
+   "value_wan": 199.9,
+   "net_in_wan": 200.0,
+   "pnl_wan": -0.1
+  },
+  {
+   "date": "2026-01-20",
+   "value_wan": 200.64,
+   "net_in_wan": 200.0,
+   "pnl_wan": 0.64
+  },
+  {
+   "date": "2026-01-21",
+   "value_wan": 201.1,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.1
+  },
+  {
+   "date": "2026-01-22",
+   "value_wan": 202.01,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.01
+  },
+  {
+   "date": "2026-01-23",
+   "value_wan": 202.5,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.5
+  },
+  {
+   "date": "2026-01-26",
+   "value_wan": 203.32,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.32
+  },
+  {
+   "date": "2026-01-27",
+   "value_wan": 202.65,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.65
+  },
+  {
+   "date": "2026-01-28",
+   "value_wan": 204.84,
+   "net_in_wan": 200.0,
+   "pnl_wan": 4.84
+  },
+  {
+   "date": "2026-01-29",
+   "value_wan": 205.91,
+   "net_in_wan": 200.0,
+   "pnl_wan": 5.91
+  },
+  {
+   "date": "2026-01-30",
+   "value_wan": 203.93,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.93
+  },
+  {
+   "date": "2026-02-02",
+   "value_wan": 199.5,
+   "net_in_wan": 200.0,
+   "pnl_wan": -0.5
+  },
+  {
+   "date": "2026-02-03",
+   "value_wan": 201.37,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.37
+  },
+  {
+   "date": "2026-02-04",
+   "value_wan": 202.84,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.84
+  },
+  {
+   "date": "2026-02-05",
+   "value_wan": 201.51,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.51
+  },
+  {
+   "date": "2026-02-06",
+   "value_wan": 201.3,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.3
+  },
+  {
+   "date": "2026-02-09",
+   "value_wan": 202.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.72
+  },
+  {
+   "date": "2026-02-10",
+   "value_wan": 202.77,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.77
+  },
+  {
+   "date": "2026-02-11",
+   "value_wan": 203.46,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.46
+  },
+  {
+   "date": "2026-02-12",
+   "value_wan": 203.85,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.85
+  },
+  {
+   "date": "2026-02-13",
+   "value_wan": 201.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.97
+  },
+  {
+   "date": "2026-02-24",
+   "value_wan": 205.21,
+   "net_in_wan": 200.0,
+   "pnl_wan": 5.21
+  },
+  {
+   "date": "2026-02-25",
+   "value_wan": 205.89,
+   "net_in_wan": 200.0,
+   "pnl_wan": 5.89
+  },
+  {
+   "date": "2026-02-26",
+   "value_wan": 206.18,
+   "net_in_wan": 200.0,
+   "pnl_wan": 6.18
+  },
+  {
+   "date": "2026-02-27",
+   "value_wan": 206.65,
+   "net_in_wan": 200.0,
+   "pnl_wan": 6.65
+  },
+  {
+   "date": "2026-03-02",
+   "value_wan": 208.43,
+   "net_in_wan": 200.0,
+   "pnl_wan": 8.43
+  },
+  {
+   "date": "2026-03-03",
+   "value_wan": 207.79,
+   "net_in_wan": 200.0,
+   "pnl_wan": 7.79
+  },
+  {
+   "date": "2026-03-04",
+   "value_wan": 206.89,
+   "net_in_wan": 200.0,
+   "pnl_wan": 6.89
+  },
+  {
+   "date": "2026-03-05",
+   "value_wan": 207.83,
+   "net_in_wan": 200.0,
+   "pnl_wan": 7.83
+  },
+  {
+   "date": "2026-03-06",
+   "value_wan": 208.18,
+   "net_in_wan": 200.0,
+   "pnl_wan": 8.18
+  },
+  {
+   "date": "2026-03-09",
+   "value_wan": 208.46,
+   "net_in_wan": 200.0,
+   "pnl_wan": 8.46
+  },
+  {
+   "date": "2026-03-10",
+   "value_wan": 208.19,
+   "net_in_wan": 200.0,
+   "pnl_wan": 8.19
+  },
+  {
+   "date": "2026-03-11",
+   "value_wan": 209.12,
+   "net_in_wan": 200.0,
+   "pnl_wan": 9.12
+  },
+  {
+   "date": "2026-03-12",
+   "value_wan": 209.54,
+   "net_in_wan": 200.0,
+   "pnl_wan": 9.54
+  },
+  {
+   "date": "2026-03-13",
+   "value_wan": 208.67,
+   "net_in_wan": 200.0,
+   "pnl_wan": 8.67
+  },
+  {
+   "date": "2026-03-16",
+   "value_wan": 207.06,
+   "net_in_wan": 200.0,
+   "pnl_wan": 7.06
+  },
+  {
+   "date": "2026-03-17",
+   "value_wan": 206.06,
+   "net_in_wan": 200.0,
+   "pnl_wan": 6.06
+  },
+  {
+   "date": "2026-03-18",
+   "value_wan": 205.58,
+   "net_in_wan": 200.0,
+   "pnl_wan": 5.58
+  },
+  {
+   "date": "2026-03-19",
+   "value_wan": 203.89,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.89
+  },
+  {
+   "date": "2026-03-20",
+   "value_wan": 202.93,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.93
+  },
+  {
+   "date": "2026-03-23",
+   "value_wan": 199.95,
+   "net_in_wan": 200.0,
+   "pnl_wan": -0.05
+  },
+  {
+   "date": "2026-03-24",
+   "value_wan": 201.67,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.67
+  },
+  {
+   "date": "2026-03-25",
+   "value_wan": 202.85,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.85
+  },
+  {
+   "date": "2026-03-26",
+   "value_wan": 202.11,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.11
+  },
+  {
+   "date": "2026-03-27",
+   "value_wan": 202.48,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.48
+  },
+  {
+   "date": "2026-03-30",
+   "value_wan": 202.91,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.91
+  },
+  {
+   "date": "2026-03-31",
+   "value_wan": 202.05,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.05
+  },
+  {
+   "date": "2026-04-01",
+   "value_wan": 202.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.72
+  },
+  {
+   "date": "2026-04-02",
+   "value_wan": 202.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.22
+  },
+  {
+   "date": "2026-04-03",
+   "value_wan": 201.1,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.1
+  },
+  {
+   "date": "2026-04-07",
+   "value_wan": 201.35,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.35
+  },
+  {
+   "date": "2026-04-08",
+   "value_wan": 203.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.22
+  },
+  {
+   "date": "2026-04-09",
+   "value_wan": 203.11,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.11
+  },
+  {
+   "date": "2026-04-10",
+   "value_wan": 203.62,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.62
+  },
+  {
+   "date": "2026-04-13",
+   "value_wan": 203.24,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.24
+  },
+  {
+   "date": "2026-04-14",
+   "value_wan": 203.06,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.06
+  },
+  {
+   "date": "2026-04-15",
+   "value_wan": 202.61,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.61
+  },
+  {
+   "date": "2026-04-16",
+   "value_wan": 203.39,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.39
+  },
+  {
+   "date": "2026-04-17",
+   "value_wan": 202.69,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.69
+  },
+  {
+   "date": "2026-04-20",
+   "value_wan": 202.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.22
+  },
+  {
+   "date": "2026-04-21",
+   "value_wan": 202.26,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.26
+  },
+  {
+   "date": "2026-04-22",
+   "value_wan": 202.28,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.28
+  },
+  {
+   "date": "2026-04-23",
+   "value_wan": 202.23,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.23
+  },
+  {
+   "date": "2026-04-24",
+   "value_wan": 201.83,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.83
+  },
+  {
+   "date": "2026-04-27",
+   "value_wan": 201.62,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.62
+  },
+  {
+   "date": "2026-04-28",
+   "value_wan": 202.08,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.08
+  },
+  {
+   "date": "2026-04-29",
+   "value_wan": 203.71,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.71
+  },
+  {
+   "date": "2026-04-30",
+   "value_wan": 203.01,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.01
+  },
+  {
+   "date": "2026-05-06",
+   "value_wan": 203.46,
+   "net_in_wan": 200.0,
+   "pnl_wan": 3.46
+  },
+  {
+   "date": "2026-05-07",
+   "value_wan": 202.64,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.64
+  },
+  {
+   "date": "2026-05-08",
+   "value_wan": 202.32,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.32
+  },
+  {
+   "date": "2026-05-11",
+   "value_wan": 202.86,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.86
+  },
+  {
+   "date": "2026-05-12",
+   "value_wan": 202.01,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.01
+  },
+  {
+   "date": "2026-05-13",
+   "value_wan": 202.61,
+   "net_in_wan": 200.0,
+   "pnl_wan": 2.61
+  },
+  {
+   "date": "2026-05-14",
+   "value_wan": 201.3,
+   "net_in_wan": 200.0,
+   "pnl_wan": 1.3
+  },
+  {
+   "date": "2026-05-15",
+   "value_wan": 200.16,
+   "net_in_wan": 200.0,
+   "pnl_wan": 0.16
+  },
+  {
+   "date": "2026-05-18",
+   "value_wan": 198.78,
+   "net_in_wan": 200.0,
+   "pnl_wan": -1.22
+  },
+  {
+   "date": "2026-05-19",
+   "value_wan": 198.96,
+   "net_in_wan": 200.0,
+   "pnl_wan": -1.04
+  },
+  {
+   "date": "2026-05-20",
+   "value_wan": 198.53,
+   "net_in_wan": 200.0,
+   "pnl_wan": -1.47
+  },
+  {
+   "date": "2026-05-21",
+   "value_wan": 196.64,
+   "net_in_wan": 200.0,
+   "pnl_wan": -3.36
+  },
+  {
+   "date": "2026-05-22",
+   "value_wan": 197.04,
+   "net_in_wan": 200.0,
+   "pnl_wan": -2.96
+  },
+  {
+   "date": "2026-05-25",
+   "value_wan": 196.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -3.53
+  },
+  {
+   "date": "2026-05-26",
+   "value_wan": 197.1,
+   "net_in_wan": 200.0,
+   "pnl_wan": -2.9
+  },
+  {
+   "date": "2026-05-27",
+   "value_wan": 195.81,
+   "net_in_wan": 200.0,
+   "pnl_wan": -4.19
+  },
+  {
+   "date": "2026-05-28",
+   "value_wan": 195.39,
+   "net_in_wan": 200.0,
+   "pnl_wan": -4.61
+  },
+  {
+   "date": "2026-05-29",
+   "value_wan": 195.83,
+   "net_in_wan": 200.0,
+   "pnl_wan": -4.17
+  },
+  {
+   "date": "2026-06-01",
+   "value_wan": 196.26,
+   "net_in_wan": 200.0,
+   "pnl_wan": -3.74
+  },
+  {
+   "date": "2026-06-02",
+   "value_wan": 196.21,
+   "net_in_wan": 200.0,
+   "pnl_wan": -3.79
+  },
+  {
+   "date": "2026-06-03",
+   "value_wan": 195.91,
+   "net_in_wan": 200.0,
+   "pnl_wan": -4.09
+  },
+  {
+   "date": "2026-06-04",
+   "value_wan": 194.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -5.53
+  },
+  {
+   "date": "2026-06-05",
+   "value_wan": 193.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.03
+  },
+  {
+   "date": "2026-06-08",
+   "value_wan": 192.42,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.58
+  },
+  {
+   "date": "2026-06-09",
+   "value_wan": 192.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.78
+  },
+  {
+   "date": "2026-06-10",
+   "value_wan": 191.41,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.59
+  },
+  {
+   "date": "2026-06-11",
+   "value_wan": 191.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.53
+  },
+  {
+   "date": "2026-06-12",
+   "value_wan": 192.21,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.79
+  },
+  {
+   "date": "2026-06-15",
+   "value_wan": 191.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.03
+  },
+  {
+   "date": "2026-06-16",
+   "value_wan": 190.24,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.76
+  },
+  {
+   "date": "2026-06-17",
+   "value_wan": 189.92,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.08
+  },
+  {
+   "date": "2026-06-18",
+   "value_wan": 188.85,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.15
+  },
+  {
+   "date": "2026-06-22",
+   "value_wan": 189.73,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.27
+  },
+  {
+   "date": "2026-06-23",
+   "value_wan": 187.75,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.25
+  },
+  {
+   "date": "2026-06-24",
+   "value_wan": 186.76,
+   "net_in_wan": 200.0,
+   "pnl_wan": -13.24
+  },
+  {
+   "date": "2026-06-25",
+   "value_wan": 186.0,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.0
+  },
+  {
+   "date": "2026-06-26",
+   "value_wan": 184.04,
+   "net_in_wan": 200.0,
+   "pnl_wan": -15.96
+  },
+  {
+   "date": "2026-06-29",
+   "value_wan": 184.6,
+   "net_in_wan": 200.0,
+   "pnl_wan": -15.4
+  },
+  {
+   "date": "2026-06-30",
+   "value_wan": 183.94,
+   "net_in_wan": 200.0,
+   "pnl_wan": -16.06
+  },
+  {
+   "date": "2026-07-01",
+   "value_wan": 185.14,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.86
+  },
+  {
+   "date": "2026-07-02",
+   "value_wan": 185.11,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.89
+  },
+  {
+   "date": "2026-07-03",
+   "value_wan": 186.42,
+   "net_in_wan": 200.0,
+   "pnl_wan": -13.58
+  },
+  {
+   "date": "2026-07-06",
+   "value_wan": 187.58,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.42
+  },
+  {
+   "date": "2026-07-07",
+   "value_wan": 186.31,
+   "net_in_wan": 200.0,
+   "pnl_wan": -13.69
+  },
+  {
+   "date": "2026-07-08",
+   "value_wan": 185.79,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.21
+  },
+  {
+   "date": "2026-07-09",
+   "value_wan": 185.25,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.75
+  },
+  {
+   "date": "2026-07-10",
+   "value_wan": 186.05,
+   "net_in_wan": 200.0,
+   "pnl_wan": -13.95
+  },
+  {
+   "date": "2026-07-13",
+   "value_wan": 185.59,
+   "net_in_wan": 200.0,
+   "pnl_wan": -14.41
+  },
+  {
+   "date": "2026-07-14",
+   "value_wan": 187.52,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.48
+  },
+  {
+   "date": "2026-07-15",
+   "value_wan": 188.76,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.24
+  },
+  {
+   "date": "2026-07-16",
+   "value_wan": 188.06,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.94
+  },
+  {
+   "date": "2026-07-17",
+   "value_wan": 187.33,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.67
+  },
+  {
+   "date": "2026-07-20",
+   "value_wan": 190.29,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.71
+  },
+  {
+   "date": "2026-07-21",
+   "value_wan": 190.06,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.94
+  },
+  {
+   "date": "2026-07-22",
+   "value_wan": 190.68,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.32
+  },
+  {
+   "date": "2026-07-23",
+   "value_wan": 191.92,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.08
+  },
+  {
+   "date": "2026-07-24",
+   "value_wan": 190.28,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.72
+  },
+  {
+   "date": "2026-07-27",
+   "value_wan": 190.79,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.21
+  },
+  {
+   "date": "2026-07-28",
+   "value_wan": 190.81,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.19
+  },
+  {
+   "date": "2026-07-29",
+   "value_wan": 192.12,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.88
+  },
+  {
+   "date": "2026-07-30",
+   "value_wan": 193.16,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.84
+  },
+  {
+   "date": "2026-07-31",
+   "value_wan": 193.1,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.9
+  },
+  {
+   "date": "2026-08-03",
+   "value_wan": 192.99,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.01
+  },
+  {
+   "date": "2026-08-04",
+   "value_wan": 191.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.03
+  },
+  {
+   "date": "2026-08-05",
+   "value_wan": 191.87,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.13
+  },
+  {
+   "date": "2026-08-06",
+   "value_wan": 191.73,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.27
+  },
+  {
+   "date": "2026-08-07",
+   "value_wan": 191.67,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.33
+  },
+  {
+   "date": "2026-08-10",
+   "value_wan": 193.13,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.87
+  },
+  {
+   "date": "2026-08-11",
+   "value_wan": 193.14,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.86
+  },
+  {
+   "date": "2026-08-12",
+   "value_wan": 193.09,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.91
+  },
+  {
+   "date": "2026-08-13",
+   "value_wan": 192.18,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.82
+  },
+  {
+   "date": "2026-08-14",
+   "value_wan": 192.04,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.96
+  },
+  {
+   "date": "2026-08-17",
+   "value_wan": 192.83,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.17
+  },
+  {
+   "date": "2026-08-18",
+   "value_wan": 193.18,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.82
+  },
+  {
+   "date": "2026-08-19",
+   "value_wan": 192.43,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.57
+  },
+  {
+   "date": "2026-08-20",
+   "value_wan": 192.83,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.17
+  },
+  {
+   "date": "2026-08-21",
+   "value_wan": 192.66,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.34
+  },
+  {
+   "date": "2026-08-24",
+   "value_wan": 192.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.28
+  },
+  {
+   "date": "2026-08-25",
+   "value_wan": 192.86,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.14
+  },
+  {
+   "date": "2026-08-26",
+   "value_wan": 193.15,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.85
+  },
+  {
+   "date": "2026-08-27",
+   "value_wan": 193.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.78
+  },
+  {
+   "date": "2026-08-28",
+   "value_wan": 193.8,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.2
+  },
+  {
+   "date": "2026-08-31",
+   "value_wan": 193.92,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.08
+  },
+  {
+   "date": "2026-09-01",
+   "value_wan": 193.93,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.07
+  },
+  {
+   "date": "2026-09-02",
+   "value_wan": 192.42,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.58
+  },
+  {
+   "date": "2026-09-03",
+   "value_wan": 192.61,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.39
+  },
+  {
+   "date": "2026-09-04",
+   "value_wan": 193.16,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.84
+  },
+  {
+   "date": "2026-09-07",
+   "value_wan": 192.81,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.19
+  },
+  {
+   "date": "2026-09-08",
+   "value_wan": 193.46,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.54
+  },
+  {
+   "date": "2026-09-09",
+   "value_wan": 194.14,
+   "net_in_wan": 200.0,
+   "pnl_wan": -5.86
+  },
+  {
+   "date": "2026-09-10",
+   "value_wan": 193.7,
+   "net_in_wan": 200.0,
+   "pnl_wan": -6.3
+  },
+  {
+   "date": "2026-09-11",
+   "value_wan": 192.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.28
+  },
+  {
+   "date": "2026-09-14",
+   "value_wan": 192.66,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.34
+  },
+  {
+   "date": "2026-09-15",
+   "value_wan": 191.98,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.02
+  },
+  {
+   "date": "2026-09-16",
+   "value_wan": 191.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.53
+  },
+  {
+   "date": "2026-09-17",
+   "value_wan": 191.26,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.74
+  },
+  {
+   "date": "2026-09-18",
+   "value_wan": 191.62,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.38
+  },
+  {
+   "date": "2026-09-21",
+   "value_wan": 192.28,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.72
+  },
+  {
+   "date": "2026-09-22",
+   "value_wan": 192.04,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.96
+  },
+  {
+   "date": "2026-09-23",
+   "value_wan": 191.05,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.95
+  },
+  {
+   "date": "2026-09-24",
+   "value_wan": 190.58,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.42
+  },
+  {
+   "date": "2026-09-28",
+   "value_wan": 190.38,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.62
+  },
+  {
+   "date": "2026-09-29",
+   "value_wan": 190.54,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.46
+  },
+  {
+   "date": "2026-09-30",
+   "value_wan": 191.26,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.74
+  },
+  {
+   "date": "2026-10-08",
+   "value_wan": 191.76,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.24
+  },
+  {
+   "date": "2026-10-09",
+   "value_wan": 192.22,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.78
+  },
+  {
+   "date": "2026-10-12",
+   "value_wan": 192.31,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.69
+  },
+  {
+   "date": "2026-10-13",
+   "value_wan": 192.36,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.64
+  },
+  {
+   "date": "2026-10-14",
+   "value_wan": 192.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.28
+  },
+  {
+   "date": "2026-10-15",
+   "value_wan": 191.3,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.7
+  },
+  {
+   "date": "2026-10-16",
+   "value_wan": 192.12,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.88
+  },
+  {
+   "date": "2026-10-19",
+   "value_wan": 192.56,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.44
+  },
+  {
+   "date": "2026-10-20",
+   "value_wan": 192.01,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.99
+  },
+  {
+   "date": "2026-10-21",
+   "value_wan": 190.65,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.35
+  },
+  {
+   "date": "2026-10-22",
+   "value_wan": 189.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.53
+  },
+  {
+   "date": "2026-10-23",
+   "value_wan": 190.35,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.65
+  },
+  {
+   "date": "2026-10-26",
+   "value_wan": 191.35,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.65
+  },
+  {
+   "date": "2026-10-27",
+   "value_wan": 191.19,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.81
+  },
+  {
+   "date": "2026-10-28",
+   "value_wan": 191.07,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.93
+  },
+  {
+   "date": "2026-10-29",
+   "value_wan": 191.21,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.79
+  },
+  {
+   "date": "2026-10-30",
+   "value_wan": 191.54,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.46
+  },
+  {
+   "date": "2026-11-02",
+   "value_wan": 191.81,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.19
+  },
+  {
+   "date": "2026-11-03",
+   "value_wan": 192.78,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.22
+  },
+  {
+   "date": "2026-11-04",
+   "value_wan": 192.42,
+   "net_in_wan": 200.0,
+   "pnl_wan": -7.58
+  },
+  {
+   "date": "2026-11-05",
+   "value_wan": 191.24,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.76
+  },
+  {
+   "date": "2026-11-06",
+   "value_wan": 191.09,
+   "net_in_wan": 200.0,
+   "pnl_wan": -8.91
+  },
+  {
+   "date": "2026-11-09",
+   "value_wan": 190.56,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.44
+  },
+  {
+   "date": "2026-11-10",
+   "value_wan": 189.7,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.3
+  },
+  {
+   "date": "2026-11-11",
+   "value_wan": 189.27,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.73
+  },
+  {
+   "date": "2026-11-12",
+   "value_wan": 188.47,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.53
+  },
+  {
+   "date": "2026-11-13",
+   "value_wan": 188.58,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.42
+  },
+  {
+   "date": "2026-11-16",
+   "value_wan": 189.62,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.38
+  },
+  {
+   "date": "2026-11-17",
+   "value_wan": 189.76,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.24
+  },
+  {
+   "date": "2026-11-18",
+   "value_wan": 190.3,
+   "net_in_wan": 200.0,
+   "pnl_wan": -9.7
+  },
+  {
+   "date": "2026-11-19",
+   "value_wan": 189.95,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.05
+  },
+  {
+   "date": "2026-11-20",
+   "value_wan": 189.69,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.31
+  },
+  {
+   "date": "2026-11-23",
+   "value_wan": 188.79,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.21
+  },
+  {
+   "date": "2026-11-24",
+   "value_wan": 187.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.03
+  },
+  {
+   "date": "2026-11-25",
+   "value_wan": 187.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.28
+  },
+  {
+   "date": "2026-11-26",
+   "value_wan": 187.97,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.03
+  },
+  {
+   "date": "2026-11-27",
+   "value_wan": 189.05,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.95
+  },
+  {
+   "date": "2026-11-30",
+   "value_wan": 188.95,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.05
+  },
+  {
+   "date": "2026-12-01",
+   "value_wan": 189.09,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.91
+  },
+  {
+   "date": "2026-12-02",
+   "value_wan": 188.56,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.44
+  },
+  {
+   "date": "2026-12-03",
+   "value_wan": 188.49,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.51
+  },
+  {
+   "date": "2026-12-04",
+   "value_wan": 187.7,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.3
+  },
+  {
+   "date": "2026-12-07",
+   "value_wan": 188.72,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.28
+  },
+  {
+   "date": "2026-12-08",
+   "value_wan": 189.24,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.76
+  },
+  {
+   "date": "2026-12-09",
+   "value_wan": 188.77,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.23
+  },
+  {
+   "date": "2026-12-10",
+   "value_wan": 188.68,
+   "net_in_wan": 200.0,
+   "pnl_wan": -11.32
+  },
+  {
+   "date": "2026-12-11",
+   "value_wan": 187.95,
+   "net_in_wan": 200.0,
+   "pnl_wan": -12.05
+  },
+  {
+   "date": "2026-12-14",
+   "value_wan": 189.16,
+   "net_in_wan": 200.0,
+   "pnl_wan": -10.84
+  },
+  {
+   "date": "2026-12-15",
+   "value_wan": 209.11,
+   "net_in_wan": 220.0,
+   "pnl_wan": -10.89
+  },
+  {
+   "date": "2026-12-16",
+   "value_wan": 208.71,
+   "net_in_wan": 220.0,
+   "pnl_wan": -11.29
+  },
+  {
+   "date": "2026-12-17",
+   "value_wan": 219.71,
+   "net_in_wan": 231.0,
+   "pnl_wan": -11.29
+  }
+ ],
+ "warnings": [],
+ "updated": "2026-12-17 15:16",
+ "data_sources": {
+  "nav_file": "data/portfolio/live_nav.json",
+  "div_file": "data/portfolio/live_div.json",
+  "fee_file": "data/portfolio/live_fee.json",
+  "fee_asof": "2026-12-17"
+ }
+}

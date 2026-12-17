@@ -35,7 +35,7 @@ import socket
 from werkzeug.serving import ThreadedWSGIServer
 from scanners.canslim_score import score_stock as canslim_score_stock, load_params as canslim_load_params
 from discipline.trades_api import discipline_bp
-from portfolio.buys_api import portfolio_bp
+from portfolio.live_api import live_bp
 import numpy as np
 import talib
 
@@ -49,7 +49,7 @@ DATA_DIR = os.path.join(PROJECT_DIR, 'data')
 
 app = Flask(__name__)
 app.register_blueprint(discipline_bp)
-app.register_blueprint(portfolio_bp)
+app.register_blueprint(live_bp)
 
 # CORS — 允许前端独立部署（http.server :8772）跨域访问 API
 @app.after_request

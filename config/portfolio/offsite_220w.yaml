@@ -82,6 +82,49 @@ rebalance:
   single_index_cap_pct: 45
   note: 季末检查；单品种偏离目标 ±5pp 时在季末调回；非季末偏离 ±8pp 时提前调回。单一指数上限 45%，超限不强制减仓，只停止新增（ADR-0009）。
 
+classes:
+- id: equity
+  name: 权益
+  targets: [fcf, hk_div, csi_div]
+- id: fixed
+  name: 固收
+  targets: [fixed_plus]
+- id: gold
+  name: 黄金
+  targets: [gold]
+- id: cash
+  name: 现金
+  targets: [cash]
+
+phases:
+  anchor: '2026-12-17'
+  pe_index: '000922'
+  pe_start: '2016-01-04'
+  list:
+  - id: base
+    name: 打底
+    due: '2026-12-17'
+    targets: {fixed_plus: 14.0, gold: 11.0}
+  - id: t1
+    name: 红利第 1 期
+    due: '2027-02-17'
+    targets: {hk_div: 16.1, csi_div: 10.4}
+  - id: t2
+    name: 红利第 2 期
+    due: '2027-04-17'
+    pe_below: 70
+    targets: {hk_div: 32.2, csi_div: 20.8}
+  - id: t3
+    name: 红利第 3 期
+    due: '2027-06-17'
+    pe_below: 60
+    targets: {hk_div: 48.3, csi_div: 31.2}
+  - id: t4
+    name: 红利第 4 期
+    due: '2027-08-17'
+    pe_below: 50
+    targets: {hk_div: 64.41, csi_div: 41.59}
+
 execution:
   first_batch_wan: 40
   deploy_months: 2

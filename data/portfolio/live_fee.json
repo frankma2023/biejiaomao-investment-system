@@ -1,0 +1,274 @@
+{
+ "023917": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.001
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0005
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_023917.html"
+ },
+ "023389": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.0012
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0008
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_023389.html"
+ },
+ "009051": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.0006
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0003
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": 7,
+    "rate": 0.005
+   },
+   {
+    "max_days": 30,
+    "rate": 0.001
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_009051.html"
+ },
+ "000216": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.0006
+   },
+   {
+    "max_wan": 300.0,
+    "rate": 0.0004
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.00015
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": 6,
+    "rate": 0.001
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_000216.html"
+ },
+ "004042": {
+  "buy": [
+   {
+    "max_wan": 50.0,
+    "rate": 0.0008
+   },
+   {
+    "max_wan": 200.0,
+    "rate": 0.0006
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0004
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": 6,
+    "rate": 0.001
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_004042.html"
+ },
+ "006645": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.0006
+   },
+   {
+    "max_wan": 200.0,
+    "rate": 0.0004
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0003
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": 6,
+    "rate": 0.01
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_006645.html"
+ },
+ "002301": {
+  "buy": [
+   {
+    "max_wan": 100.0,
+    "rate": 0.0004
+   },
+   {
+    "max_wan": 500.0,
+    "rate": 0.0002
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": 6,
+    "rate": 0.001
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_002301.html"
+ },
+ "022430": {
+  "buy": [
+   {
+    "max_wan": 500.0,
+    "rate": 0.0012
+   },
+   {
+    "max_wan": null,
+    "fixed_wan": 0.1
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": 6,
+    "rate": 0.015
+   },
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_022430.html"
+ },
+ "014430": {
+  "buy": [
+   {
+    "max_wan": null,
+    "rate": 0.0
+   }
+  ],
+  "redeem": [
+   {
+    "max_days": null,
+    "rate": 0.0
+   }
+  ],
+  "asof": "2026-12-17",
+  "source": "https://fundf10.eastmoney.com/jjfl_014430.html"
+ }
+}

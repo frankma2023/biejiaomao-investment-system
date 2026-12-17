@@ -964,6 +964,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
+        <div class="pg-title">实盘组合页面上线：/portfolio/live.html，PRD 先行 + 代码复核 10 处修复</div>
+        <div class="pg-item done"><b>需求</b>　用户 m20406 要求 plan.html 提供买入录入、每日净值算盈亏、再平衡建议；m21418 给出完整信息结构后中止旧版；m21583 要求先 PRD、再写代码、最后 code-review 复核。旧 plan.html 保留为 <code>web/portfolio/plan-200w.html</code>，新卡「实盘组合」挂在知行系统首页。</div>
+        <div class="pg-item done"><b>PRD</b>　<code>docs/product/实盘组合_产品需求书.md</code>：5 类资产（权益 / 红利 / 固收+ / 黄金 / 现金）、6 个目标、20 条 Grill Decisions、5 个阶段（base + t1~t4 红利分期）、录入表单（交易 / 资金流水）、XIRR 口径。</div>
+        <div class="pg-item done"><b>实现</b>　<code>src/portfolio/live_engine.py</code>（纯函数：账本回放、阶段判定、再平衡、XIRR）、<code>src/portfolio/live_page.py</code>（渲染 8 个锚点页面）、<code>src/portfolio/live_api.py</code>（<code>live_bp</code>：/api/portfolio/live/snapshot、/trades、/cashflows、/target）、<code>scripts/portfolio_live_update.py</code>（日更第 46 步）；<code>config/portfolio/live_trades.yaml</code>、<code>live_cashflows.yaml</code> 记账，<code>offsite_220w.yaml</code> 加 classes / phases。删除 <code>scripts/offsite_plan_check.py</code> 与 <code>src/portfolio/buys_api.py</code>。</div>
+        <div class="pg-item warn"><b>复核修复</b>　两轴 code-review（Standards + Spec）后修 10 处：① 阶段状态新增「进行中」（done → ready → overdue → progress → waiting）；② 单一指数上限真正拦住买单（建仓期跳过超限腿，再平衡期过滤买单，不强制减仓，提示写「只停新增」）；③ 交易表回填执行时实际份额 / 费用 / 净值（<code>exec_log</code>）；④ 持仓类别行加「达成」（成本 ÷ 类别目标）；⑤ 现金行显示代码 014430，PE 显示「中证红利（000922）」；⑥ 去掉硬编码「每期 26.5 万」「4 只子基金」「014430」；⑦ 保存失败统一返回 JSON 500；⑧ XIRR 去掉未用参数；⑨ 13 列表格缩小字号与内边距，不再溢出；⑩ 新增 2 条测试。</div>
+        <div class="pg-item done"><b>结果（2026-12-17）</b>　市值 219.71 万、累计投入 231.00 万、盈亏 −11.29 万（−4.89%）、XIRR −6.18%、达成 46.59%；阶段 base 进行中，2 笔订单（固收+ 11.51 万、黄金 11.00 万），告警 0 条。PE 分位 84.93%（84.93%），n=2661，自 2016-01-04。</div>
+        <div class="pg-item done"><b>验证</b>　<code>pytest tests/test_live_engine.py -q</code> → 18 passed；HTTP 实测 POST/DELETE 交易与资金流水往返正常；Playwright 1440 / 390 截图 0 个 pageerror。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">365. 规则写了「上限」，执行端必须真的拦住买单</div><div class="ld">单一指数上限 45% 在配置里写了、页面也显示了，但下单逻辑只看缺口，超限时照样给出买入建议。<b>上限如果只展示不拦截，就只是注释。</b>修法：超限的腿在建仓期与再平衡期都过滤掉买单，并写明「只停新增、不强制减仓」。</div></div>
+      <div class="lesson-card"><div class="ln">366. 交易回放要记下实际执行明细，不能靠最新市值倒推</div><div class="ld">交易表原先的份额、费用、净值是空的，因为账本回放只记了金额。<b>事后用最新净值倒推份额，会与成交当日的真实结果不一致。</b>现在回放时把每笔交易的净值日期、净值、份额、费用一并记下。</div></div>
+      <div class="lesson-card"><div class="ln">367. 阶段状态要单列「进行中」，否则已投入但未完成的阶段会显示成等待</div><div class="ld">状态判定只有 done / ready / overdue / waiting 时，已经投了一部分的阶段落进 waiting。<b>状态枚举缺一档，页面就会说错话。</b></div></div>
+      <div class="lesson-card"><div class="ln">368. 页面写死的数字会随配置变化说谎</div><div class="ld">页面上曾有「每期 26.5 万」「4 只子基金」「现金 014430」。配置改一次，这三处都不再成立。<b>页面上的数字从配置或快照取，不写死。</b></div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-17</div>
         <div class="pg-title">场外 220 万执行台账：plan.html 可录入买入、每日净值算盈亏</div>
         <div class="pg-item done"><b>需求</b>　用户要求 plan.html 给出「已买入标的、金额、日期」录入表，每天更新价格即可看到盈亏并给出再平衡建议。</div>
         <div class="pg-item done"><b>数据</b>　新建 <code>config/portfolio/offsite_buys.yaml</code>（capital_wan 231.0；已记录 2026-01-19 自由现金流 100 万、2026-12-15 固收+ 2.5 万）；<code>scripts/offsite_plan_check.py</code> 用 akshare 取基金单位净值（缓存 <code>data/portfolio/offsite_nav_hist.json</code>），按买入日或之后首个净值日折算份额，再算市值与盈亏。</div>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<title>实盘组合 · 220.0 万</title>
+<style>
+:root{
+  --bg:#f7f4ee; --card:#fffefb; --ink:#1b1916; --ink2:#4a443c; --mute:#8a8175;
+  --line:#e4dccd; --line2:#efe8db;
+  --teal:#0f6656; --teal-bg:#e6f2ee; --amber:#a35f14; --amber-bg:#fbf0e0;
+  --red:#9e2b25; --red-bg:#fbeae8; --blue:#2f4d86; --blue-bg:#e9eef7;
+  --shadow:0 1px 2px rgba(27,25,22,.04),0 8px 24px rgba(27,25,22,.06);
+  --r:14px; --maxw:1120px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14120f;--card:#1c1916;--ink:#f2eee6;--ink2:#cfc7b9;--mute:#9a9184;
+        --line:#332e26;--line2:#272320;--teal:#63c3ae;--teal-bg:#16302b;--amber:#e0a05a;
+        --amber-bg:#33260f;--red:#e7827c;--red-bg:#331a18;--blue:#96b2e6;--blue-bg:#1a2438;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+a{color:var(--teal);text-decoration:none}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:var(--line2);padding:1px 5px;border-radius:5px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:var(--maxw);margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.brand span{font-size:12px;color:var(--mute);white-space:nowrap}
+.nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav a{font-size:12.5px;color:var(--ink2);padding:5px 9px;border-radius:8px}
+.nav a:hover{background:var(--line2);color:var(--ink)}
+section{padding:26px 0 6px;scroll-margin-top:64px}
+section > h2{font-size:19px;margin-bottom:4px}
+section > .hint{font-size:13px;color:var(--mute);margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px 14px 12px}
+.kpi .k{font-size:11.5px;letter-spacing:.04em;color:var(--mute)}
+.kpi .v{font-size:21px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:11.5px;color:var(--mute);margin-top:3px}
+.pos{color:var(--teal)} .neg{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:16px 16px 12px;margin-top:14px;overflow-x:auto}
+.card h3{font-size:13px;color:var(--ink2);margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:12px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.sub td{background:transparent;color:var(--ink2);font-size:12.5px}
+tr.sub td:first-child{padding-left:20px}
+tr.tot td{font-weight:650;border-top:1px solid var(--line)}
+td .muted,.muted{color:var(--mute)}
+.frozen{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:6px;
+  padding:0 4px;color:var(--mute);margin-left:4px;vertical-align:1px}
+.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;font-weight:600}
+.pill.done{background:var(--teal-bg);color:var(--teal)}
+.pill.ready{background:var(--blue-bg);color:var(--blue)}
+.pill.progress{background:var(--line2);color:var(--ink)}
+.pill.overdue{background:var(--red-bg);color:var(--red)}
+.pill.waiting{background:var(--line2);color:var(--ink2)}
+.bar{height:6px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:6px}
+@media (max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.phases{grid-template-columns:1fr}}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.ph h4{font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ph .due{font-size:11.5px;color:var(--mute);margin-top:2px}
+.ph ul{list-style:none;margin:9px 0 0;padding:0;font-size:12.5px}
+.ph li{display:flex;justify-content:space-between;gap:6px;padding:2px 0}
+.ph .g{color:var(--mute)}
+.ph .pe{font-size:11px;color:var(--ink2);margin-top:8px}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 12px;align-items:end}
+@media (max-width:900px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:13px/1.4 inherit;padding:7px 8px;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{min-height:34px;resize:vertical}
+button{font:13px/1.4 inherit;padding:8px 13px;border-radius:9px;border:1px solid var(--teal);
+  background:var(--teal);color:#fff;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--teal)}
+button.sm{padding:4px 8px;font-size:11.5px;border-radius:7px}
+.msg{font-size:12.5px;margin:6px 0 0}
+.notes{font-size:12.5px;color:var(--ink2);margin-top:8px}
+.notes div{padding:2px 0}
+#chart{width:100%;height:330px}
+.foot{font-size:12px;color:var(--mute);padding:30px 0 46px;line-height:1.7}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;
+  font-size:12.5px;margin-top:10px}
+.warn ul{margin:0;padding-left:18px}
+</style>
+</head><body>
+<div class="top"><div class="top-in">
+  <div class="brand"><b>实盘组合</b><span>场外 220 万 · 数据 2026-12-17 · 刷新 2026-12-17 15:16</span></div>
+  <div class="nav">
+    <a href="#overview">总览</a><a href="#holdings">持仓</a><a href="#phases">阶段</a>
+    <a href="#rebalance">再平衡</a><a href="#trades">交易</a><a href="#cashflows">流水</a><a href="#data">数据</a>
+  </div>
+</div></div>
+<div class="wrap">
+
+<section id="overview">
+  <h2>总览</h2>
+  <p class="hint">市值 = Σ(份额 × 最新净值) + 待投现金；盈亏 = 市值 − 累计净投入。净值日期 2026-12-16。</p>
+  <div class="kpis"><div class="kpi"><div class="k">总市值</div><div class="v ">219.71</div><div class="s">万元</div></div><div class="kpi"><div class="k">累计净投入</div><div class="v ">231.00</div><div class="s">万元</div></div><div class="kpi"><div class="k">累计盈亏</div><div class="v neg">-11.29</div><div class="s">-4.89% · 已实现 +0.00 万</div></div><div class="kpi"><div class="k">资金加权年化</div><div class="v ">-6.18%</div><div class="s">XIRR</div></div><div class="kpi"><div class="k">目标达成</div><div class="v ">46.6%</div><div class="s">目标 220.0 万</div></div><div class="kpi"><div class="k">待投现金</div><div class="v ">128.50</div><div class="s">万元待投</div></div></div>
+  
+  <div class="card"><h3>净值走势（市值 / 累计投入 / 累计盈亏，单位：万元）</h3>
+    <div id="chart"></div>
+  </div>
+</section>
+
+<section id="holdings">
+  <h2>持仓明细</h2>
+  <p class="hint">按权益 / 固收 / 黄金 / 现金四类分组。固收+ 展开 4 只子基金。金额单位万元，份额万份，净值元。</p>
+  <div class="card">
+    <table><thead><tr>
+      <th>标的</th><th>目标权重</th><th>目标金额</th><th>份额</th><th>净值</th>
+      <th>市值</th><th>成本</th><th>盈亏</th><th>盈亏%</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th>
+    </tr></thead><tbody><tr class="tot"><td>权益</td><td>88.63%</td><td>194.99</td><td>—</td><td>—</td><td>88.71</td><td>100.00</td><td class="neg">-11.29</td><td class="neg">—</td><td>40.38%</td><td class="neg">-48.25pp</td><td>51.3%</td><td></td></tr><tr class="sub"><td>023917 · 华夏国证自由现金流ETF发起式联接A</td><td>40.45%</td><td>88.99</td><td>78.0042</td><td>1.1373</td><td>88.71</td><td>100.00</td><td class="neg">-11.29</td><td class="neg">-11.29%</td><td>40.38%</td><td class="neg">-0.07pp</td><td>112.4%</td><td class="muted">冻结，不新增</td></tr><tr class="sub"><td>023389 · 易方达中证港股通高股息投资ETF联接发起式A</td><td>29.28%</td><td>64.42</td><td>0.0000</td><td>1.0452</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-29.28pp</td><td>0.0%</td><td class="muted">待下一期</td></tr><tr class="sub"><td>009051 · 易方达中证红利ETF联接发起式A</td><td>18.90%</td><td>41.58</td><td>0.0000</td><td>1.2450</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-18.90pp</td><td>0.0%</td><td class="muted">待下一期</td></tr><tr class="tot"><td>固收</td><td>6.36%</td><td>13.99</td><td>—</td><td>—</td><td>2.50</td><td>2.49</td><td class="pos">+0.01</td><td class="pos">—</td><td>1.14%</td><td class="neg">-5.22pp</td><td>17.8%</td><td></td></tr><tr class="sub"><td>自建固收+（90% 债 + 10% A500）（合计）</td><td>6.36%</td><td>13.99</td><td>2.0956</td><td>—</td><td>2.50</td><td>2.49</td><td class="pos">+0.01</td><td class="pos">+0.40%</td><td>1.14%</td><td class="neg">-5.22pp</td><td>17.8%</td><td class="muted">买入 11.5 万</td></tr><tr class="sub"><td>004042 · 华夏鼎茂债券A</td><td>2.54%</td><td>5.60</td><td>0.6825</td><td>1.4617</td><td>1.00</td><td>1.00</td><td class="muted">-0.00</td><td class="neg">-0.24%</td><td>0.46%</td><td class="neg">-2.08pp</td><td>17.9%</td><td class="muted">—</td></tr><tr class="sub"><td>006645 · 银华安丰中短期政策性金融债A</td><td>1.59%</td><td>3.50</td><td>0.5850</td><td>1.0687</td><td>0.63</td><td>0.62</td><td class="muted">+0.00</td><td class="pos">+0.02%</td><td>0.29%</td><td class="neg">-1.30pp</td><td>17.7%</td><td class="muted">—</td></tr><tr class="sub"><td>002301 · 兴业短债A</td><td>1.59%</td><td>3.50</td><td>0.5902</td><td>1.0583</td><td>0.62</td><td>0.62</td><td class="muted">-0.00</td><td class="neg">-0.06%</td><td>0.28%</td><td class="neg">-1.31pp</td><td>17.7%</td><td class="muted">—</td></tr><tr class="sub"><td>022430 · 华夏中证A500ETF联接A</td><td>0.64%</td><td>1.40</td><td>0.2379</td><td>1.0507</td><td>0.25</td><td>0.25</td><td class="muted">-0.00</td><td class="neg">-0.03%</td><td>0.11%</td><td class="neg">-0.53pp</td><td>17.9%</td><td class="muted">—</td></tr><tr class="tot"><td>黄金</td><td>5.00%</td><td>11.00</td><td>—</td><td>—</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">—</td><td>0.00%</td><td class="neg">-5.00pp</td><td>0.0%</td><td></td></tr><tr class="sub"><td>000216 · 华安黄金ETF联接A</td><td>5.00%</td><td>11.00</td><td>0.0000</td><td>2.7483</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-5.00pp</td><td>0.0%</td><td class="muted">买入 11.0 万</td></tr><tr class="tot"><td>现金</td><td>0.00%</td><td>0.00</td><td>—</td><td>—</td><td>128.50</td><td>128.50</td><td class="muted">+0.00</td><td class="muted">—</td><td>58.49%</td><td class="muted">—</td><td>—</td><td></td></tr><tr class="sub"><td>现金与货币基金（014430）</td><td>0.00%</td><td>0.00</td><td>—</td><td>—</td><td>128.50</td><td>—</td><td class="muted">—</td><td class="muted">—</td><td>58.49%</td><td class="muted">—</td><td class="muted">—</td><td class="muted">待投 128.5 万</td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="phases">
+  <h2>阶段计划</h2>
+  <p class="hint">打底 + 红利 4 期。估值：中证红利（000922） PE 8.94 · 分位 84.9%（2016-01-04 起，n=2661，数据 2026-12-16）</p>
+  <div class="phases"><div class="ph"><h4><span>打底</span><span class="pill progress">进行中</span></h4><div class="due">最晚 2026-12-17 · 还差 22.51 万</div><ul><li><span>自建固收+（90% 债 + 10% A500）</span><span class="num">2.5 / 14.0 万</span></li><li><span>黄金（上海金）</span><span class="num">0.0 / 11.0 万</span></li></ul></div><div class="ph"><h4><span>红利第 1 期</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-02-17 · 还差 26.50 万</div><ul><li><span>港股通高股息（930914）</span><span class="num">0.0 / 16.1 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 10.4 万</span></li></ul></div><div class="ph"><h4><span>红利第 2 期</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-04-17 · 还差 53.00 万</div><ul><li><span>港股通高股息（930914）</span><span class="num">0.0 / 32.2 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 20.8 万</span></li></ul><div class="pe">提前条件：PE 分位 &lt; 70% · 当前 84.9% · 未满足</div></div><div class="ph"><h4><span>红利第 3 期</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-06-17 · 还差 79.50 万</div><ul><li><span>港股通高股息（930914）</span><span class="num">0.0 / 48.3 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 31.2 万</span></li></ul><div class="pe">提前条件：PE 分位 &lt; 60% · 当前 84.9% · 未满足</div></div><div class="ph"><h4><span>红利第 4 期</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-08-17 · 还差 106.00 万</div><ul><li><span>港股通高股息（930914）</span><span class="num">0.0 / 64.4 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 41.6 万</span></li></ul><div class="pe">提前条件：PE 分位 &lt; 50% · 当前 84.9% · 未满足</div></div></div>
+</section>
+
+<section id="rebalance">
+  <h2>再平衡</h2>
+  <p class="hint">规则：季末最后 5 个自然日偏离 ±5pp 触发；非季末 ±8pp；单笔 ≥ 1 万；单一指数上限 45%。当前模式：建仓期。</p>
+  <div class="card"><table><thead><tr><th>标的</th><th>方向</th><th>金额（万元）</th><th>所属阶段</th></tr></thead><tbody><tr><td>自建固收+（90% 债 + 10% A500）</td><td>买入</td><td class="num">11.51</td><td>打底</td></tr><tr><td>黄金（上海金）</td><td>买入</td><td class="num">11.00</td><td>打底</td></tr></tbody></table><div class="notes"><div>建仓期：下一阶段「打底」，最晚 2026-12-17</div></div></div>
+  <div class="card"><h3>目标与偏离</h3>
+    <table><thead><tr><th>标的</th><th>目标权重</th><th>目标金额</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
+    <tbody><tr><td>国证自由现金流（980092）<span class=frozen>冻结</span></td><td>40.45%</td><td>88.99</td><td>88.71</td><td>40.38%</td><td class="neg">-0.07pp</td><td>112.4%</td><td class="muted">冻结，不新增</td></tr><tr><td>港股通高股息（930914）</td><td>29.28%</td><td>64.42</td><td>0.00</td><td>0.00%</td><td class="neg">-29.28pp</td><td>0.0%</td><td class="muted">待下一期</td></tr><tr><td>中证红利（000922）</td><td>18.90%</td><td>41.58</td><td>0.00</td><td>0.00%</td><td class="neg">-18.90pp</td><td>0.0%</td><td class="muted">待下一期</td></tr><tr><td>黄金（上海金）</td><td>5.00%</td><td>11.00</td><td>0.00</td><td>0.00%</td><td class="neg">-5.00pp</td><td>0.0%</td><td class="muted">买入 11.0 万</td></tr><tr><td>自建固收+（90% 债 + 10% A500）</td><td>6.36%</td><td>13.99</td><td>2.50</td><td>1.14%</td><td class="neg">-5.22pp</td><td>17.8%</td><td class="muted">买入 11.5 万</td></tr><tr><td>现金与货币基金</td><td>0.00%</td><td>0.00</td><td>128.50</td><td>58.49%</td><td class="muted">—</td><td>—</td><td class="muted">待投 128.5 万</td></tr></tbody></table>
+    <div class="notes" style="margin-top:10px">
+      <label style="font-size:11px;color:var(--mute)">目标总额（万元）</label>
+      <span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px">
+        <input id="targetTotal" type="number" step="1" value="220.0" style="width:110px">
+        <button class="sm" onclick="saveTarget()">保存</button>
+        <span id="targetMsg" class="msg"></span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<section id="trades">
+  <h2>交易记录</h2>
+  <p class="hint">买入填金额（万元）；卖出填份额（万份）。费用留空 = 按自动抓取的费率计算。日期取当日或之后的第一个净值。</p>
+  <div class="form">
+    <div><label>日期</label><input id="tDate" type="date" value="2026-12-17"></div>
+    <div><label>标的</label><select id="tCode"><option value="023917">023917 · 华夏国证自由现金流ETF发起式联接A</option><option value="023389">023389 · 易方达中证港股通高股息投资ETF联接发起式A</option><option value="009051">009051 · 易方达中证红利ETF联接发起式A</option><option value="000216">000216 · 华安黄金ETF联接A</option><option value="004042">004042 · 华夏鼎茂债券A</option><option value="006645">006645 · 银华安丰中短期政策性金融债A</option><option value="002301">002301 · 兴业短债A</option><option value="022430">022430 · 华夏中证A500ETF联接A</option></select></div>
+    <div><label>方向</label><select id="tSide"><option value="buy">买入</option><option value="sell">卖出</option></select></div>
+    <div><label>金额（万元）</label><input id="tAmt" type="number" step="0.01" placeholder="买入必填"></div>
+    <div><label>份额（万份）</label><input id="tShares" type="number" step="0.0001" placeholder="卖出必填"></div>
+    <div><label>费用（万元，可空）</label><input id="tFee" type="number" step="0.0001"></div>
+    <div><label>备注</label><input id="tNote" type="text"></div>
+    <div><button onclick="saveTrade()">保存交易</button></div>
+  </div>
+  <p id="tradeMsg" class="msg"></p>
+  <div class="card">
+    <table><thead><tr><th>日期</th><th>标的</th><th>方向</th><th>金额</th><th>份额</th><th>净值</th><th>费用</th><th>备注</th><th></th></tr></thead>
+    <tbody><tr><td>2026-12-14</td><td>022430 · 华夏中证A500ETF联接A</td><td>买入</td><td class="num">0.25</td><td class="num">0.2400</td><td class="num">1.0498</td><td class="num">0.00</td><td class="muted">固收+ 首笔（2,500 元）</td><td><button class="sm ghost" onclick="delTrade('t20261214d')">删除</button></td></tr><tr><td>2026-12-14</td><td>002301 · 兴业短债A</td><td>买入</td><td class="num">0.62</td><td class="num">0.5900</td><td class="num">1.0585</td><td class="num">0.00</td><td class="muted">固收+ 首笔（6,250 元）</td><td><button class="sm ghost" onclick="delTrade('t20261214c')">删除</button></td></tr><tr><td>2026-12-14</td><td>006645 · 银华安丰中短期政策性金融债A</td><td>买入</td><td class="num">0.62</td><td class="num">0.5800</td><td class="num">1.0678</td><td class="num">0.00</td><td class="muted">固收+ 首笔（6,250 元）</td><td><button class="sm ghost" onclick="delTrade('t20261214b')">删除</button></td></tr><tr><td>2026-12-14</td><td>004042 · 华夏鼎茂债券A</td><td>买入</td><td class="num">1.00</td><td class="num">0.6800</td><td class="num">1.4640</td><td class="num">0.00</td><td class="muted">固收+ 首笔（10,000 元）</td><td><button class="sm ghost" onclick="delTrade('t20261214a')">删除</button></td></tr><tr><td>2026-01-19</td><td>023917 · 华夏国证自由现金流ETF发起式联接A</td><td>买入</td><td class="num">100.00</td><td class="num">78.0000</td><td class="num">1.2807</td><td class="num">0.10</td><td class="muted">首笔（日期按净值反推，待确认）</td><td><button class="sm ghost" onclick="delTrade('t20260119a')">删除</button></td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="cashflows">
+  <h2>资金流水</h2>
+  <p class="hint">入金填正数，出金填负数。累计净投入 = 入金 − 出金。</p>
+  <div class="form">
+    <div><label>日期</label><input id="cDate" type="date" value="2026-12-17"></div>
+    <div><label>金额（万元，正=入金）</label><input id="cAmt" type="number" step="0.01"></div>
+    <div><label>备注</label><input id="cNote" type="text"></div>
+    <div><button onclick="saveCashflow()">保存流水</button></div>
+  </div>
+  <p id="cfMsg" class="msg"></p>
+  <div class="card">
+    <table><thead><tr><th>日期</th><th>金额（万元）</th><th>备注</th><th></th></tr></thead>
+    <tbody><tr><td>2026-12-17</td><td class="num">11.00</td><td class="muted">补浮亏（ADR-0012 备注，估计）</td><td><button class="sm ghost" onclick="delCashflow('c20261217a')">删除</button></td></tr><tr><td>2026-12-15</td><td class="num">20.00</td><td class="muted">补至 220 万方案（估计）</td><td><button class="sm ghost" onclick="delCashflow('c20261215a')">删除</button></td></tr><tr><td>2026-01-19</td><td class="num">200.00</td><td class="muted">本金（估计）</td><td><button class="sm ghost" onclick="delCashflow('c20260119a')">删除</button></td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="data">
+  <h2>分红与数据</h2>
+  <div class="card"><h3>分红再投记录</h3>
+    <table><thead><tr><th>除息日</th><th>基金</th><th>每 10 份分红</th><th>净值</th><th>新增份额（万份）</th><th>折合金额（万元）</th></tr></thead>
+    <tbody><tr><td colspan="6" class="muted">暂无分红记录</td></tr></tbody></table>
+  </div>
+  <div class="card"><h3>口径</h3>
+    <div class="notes">
+      <div>市值 = Σ(份额 × 最新单位净值) + 待投现金；待投现金 = 累计净入金 − 已买成本 + 卖出净额。</div>
+      <div>盈亏 = 市值 − 累计净投入；盈亏% = 盈亏 ÷ 累计净投入。</div>
+      <div>达成比例 = 累计投入成本 ÷ 目标金额；目标金额 = 目标权重 × 目标总额（默认 220 万）。</div>
+      <div>资金加权年化（XIRR）：按每笔出入金的实际日期与现金流求解。</div>
+    </div>
+  </div>
+  <div class="card"><h3>数据来源</h3>
+    <div class="notes">
+      <div>净值：akshare `fund_open_fund_info_em`（单位净值走势），最新 2026-12-16。</div>
+      <div>分红：同上，「分红送配详情」，按除息日再投为份额。</div>
+      <div>费率：天天基金 `jjfl_{code}.html`，申购费取「天天基金优惠费率」，赎回按持有天数取档。</div>
+      <div>PE 分位：本地 `index_fundamental_daily`（中证红利（000922），自 2016-01-04）。</div>
+      <div>快照：`data/portfolio/live.json`；历史：`data/portfolio/live_history.jsonl`。</div>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  数据日期 2026-12-17 · 净值日期 2026-12-16 · 金额单位万元。<br>
+  本页由 scripts/portfolio_live_update.py 生成，交易与流水在页面录入后自动重算。
+  <a href="../index.html">← 返回首页</a>
+</div>
+</div>
+
+<script src="../shared/js/echarts.min.js"></script>
+<script>
+const HIST = [{"date": "2026-01-19", "value_wan": 199.9, "net_in_wan": 200.0, "pnl_wan": -0.1}, {"date": "2026-01-20", "value_wan": 200.64, "net_in_wan": 200.0, "pnl_wan": 0.64}, {"date": "2026-01-21", "value_wan": 201.1, "net_in_wan": 200.0, "pnl_wan": 1.1}, {"date": "2026-01-22", "value_wan": 202.01, "net_in_wan": 200.0, "pnl_wan": 2.01}, {"date": "2026-01-23", "value_wan": 202.5, "net_in_wan": 200.0, "pnl_wan": 2.5}, {"date": "2026-01-26", "value_wan": 203.32, "net_in_wan": 200.0, "pnl_wan": 3.32}, {"date": "2026-01-27", "value_wan": 202.65, "net_in_wan": 200.0, "pnl_wan": 2.65}, {"date": "2026-01-28", "value_wan": 204.84, "net_in_wan": 200.0, "pnl_wan": 4.84}, {"date": "2026-01-29", "value_wan": 205.91, "net_in_wan": 200.0, "pnl_wan": 5.91}, {"date": "2026-01-30", "value_wan": 203.93, "net_in_wan": 200.0, "pnl_wan": 3.93}, {"date": "2026-02-02", "value_wan": 199.5, "net_in_wan": 200.0, "pnl_wan": -0.5}, {"date": "2026-02-03", "value_wan": 201.37, "net_in_wan": 200.0, "pnl_wan": 1.37}, {"date": "2026-02-04", "value_wan": 202.84, "net_in_wan": 200.0, "pnl_wan": 2.84}, {"date": "2026-02-05", "value_wan": 201.51, "net_in_wan": 200.0, "pnl_wan": 1.51}, {"date": "2026-02-06", "value_wan": 201.3, "net_in_wan": 200.0, "pnl_wan": 1.3}, {"date": "2026-02-09", "value_wan": 202.72, "net_in_wan": 200.0, "pnl_wan": 2.72}, {"date": "2026-02-10", "value_wan": 202.77, "net_in_wan": 200.0, "pnl_wan": 2.77}, {"date": "2026-02-11", "value_wan": 203.46, "net_in_wan": 200.0, "pnl_wan": 3.46}, {"date": "2026-02-12", "value_wan": 203.85, "net_in_wan": 200.0, "pnl_wan": 3.85}, {"date": "2026-02-13", "value_wan": 201.97, "net_in_wan": 200.0, "pnl_wan": 1.97}, {"date": "2026-02-24", "value_wan": 205.21, "net_in_wan": 200.0, "pnl_wan": 5.21}, {"date": "2026-02-25", "value_wan": 205.89, "net_in_wan": 200.0, "pnl_wan": 5.89}, {"date": "2026-02-26", "value_wan": 206.18, "net_in_wan": 200.0, "pnl_wan": 6.18}, {"date": "2026-02-27", "value_wan": 206.65, "net_in_wan": 200.0, "pnl_wan": 6.65}, {"date": "2026-03-02", "value_wan": 208.43, "net_in_wan": 200.0, "pnl_wan": 8.43}, {"date": "2026-03-03", "value_wan": 207.79, "net_in_wan": 200.0, "pnl_wan": 7.79}, {"date": "2026-03-04", "value_wan": 206.89, "net_in_wan": 200.0, "pnl_wan": 6.89}, {"date": "2026-03-05", "value_wan": 207.83, "net_in_wan": 200.0, "pnl_wan": 7.83}, {"date": "2026-03-06", "value_wan": 208.18, "net_in_wan": 200.0, "pnl_wan": 8.18}, {"date": "2026-03-09", "value_wan": 208.46, "net_in_wan": 200.0, "pnl_wan": 8.46}, {"date": "2026-03-10", "value_wan": 208.19, "net_in_wan": 200.0, "pnl_wan": 8.19}, {"date": "2026-03-11", "value_wan": 209.12, "net_in_wan": 200.0, "pnl_wan": 9.12}, {"date": "2026-03-12", "value_wan": 209.54, "net_in_wan": 200.0, "pnl_wan": 9.54}, {"date": "2026-03-13", "value_wan": 208.67, "net_in_wan": 200.0, "pnl_wan": 8.67}, {"date": "2026-03-16", "value_wan": 207.06, "net_in_wan": 200.0, "pnl_wan": 7.06}, {"date": "2026-03-17", "value_wan": 206.06, "net_in_wan": 200.0, "pnl_wan": 6.06}, {"date": "2026-03-18", "value_wan": 205.58, "net_in_wan": 200.0, "pnl_wan": 5.58}, {"date": "2026-03-19", "value_wan": 203.89, "net_in_wan": 200.0, "pnl_wan": 3.89}, {"date": "2026-03-20", "value_wan": 202.93, "net_in_wan": 200.0, "pnl_wan": 2.93}, {"date": "2026-03-23", "value_wan": 199.95, "net_in_wan": 200.0, "pnl_wan": -0.05}, {"date": "2026-03-24", "value_wan": 201.67, "net_in_wan": 200.0, "pnl_wan": 1.67}, {"date": "2026-03-25", "value_wan": 202.85, "net_in_wan": 200.0, "pnl_wan": 2.85}, {"date": "2026-03-26", "value_wan": 202.11, "net_in_wan": 200.0, "pnl_wan": 2.11}, {"date": "2026-03-27", "value_wan": 202.48, "net_in_wan": 200.0, "pnl_wan": 2.48}, {"date": "2026-03-30", "value_wan": 202.91, "net_in_wan": 200.0, "pnl_wan": 2.91}, {"date": "2026-03-31", "value_wan": 202.05, "net_in_wan": 200.0, "pnl_wan": 2.05}, {"date": "2026-04-01", "value_wan": 202.72, "net_in_wan": 200.0, "pnl_wan": 2.72}, {"date": "2026-04-02", "value_wan": 202.22, "net_in_wan": 200.0, "pnl_wan": 2.22}, {"date": "2026-04-03", "value_wan": 201.1, "net_in_wan": 200.0, "pnl_wan": 1.1}, {"date": "2026-04-07", "value_wan": 201.35, "net_in_wan": 200.0, "pnl_wan": 1.35}, {"date": "2026-04-08", "value_wan": 203.22, "net_in_wan": 200.0, "pnl_wan": 3.22}, {"date": "2026-04-09", "value_wan": 203.11, "net_in_wan": 200.0, "pnl_wan": 3.11}, {"date": "2026-04-10", "value_wan": 203.62, "net_in_wan": 200.0, "pnl_wan": 3.62}, {"date": "2026-04-13", "value_wan": 203.24, "net_in_wan": 200.0, "pnl_wan": 3.24}, {"date": "2026-04-14", "value_wan": 203.06, "net_in_wan": 200.0, "pnl_wan": 3.06}, {"date": "2026-04-15", "value_wan": 202.61, "net_in_wan": 200.0, "pnl_wan": 2.61}, {"date": "2026-04-16", "value_wan": 203.39, "net_in_wan": 200.0, "pnl_wan": 3.39}, {"date": "2026-04-17", "value_wan": 202.69, "net_in_wan": 200.0, "pnl_wan": 2.69}, {"date": "2026-04-20", "value_wan": 202.22, "net_in_wan": 200.0, "pnl_wan": 2.22}, {"date": "2026-04-21", "value_wan": 202.26, "net_in_wan": 200.0, "pnl_wan": 2.26}, {"date": "2026-04-22", "value_wan": 202.28, "net_in_wan": 200.0, "pnl_wan": 2.28}, {"date": "2026-04-23", "value_wan": 202.23, "net_in_wan": 200.0, "pnl_wan": 2.23}, {"date": "2026-04-24", "value_wan": 201.83, "net_in_wan": 200.0, "pnl_wan": 1.83}, {"date": "2026-04-27", "value_wan": 201.62, "net_in_wan": 200.0, "pnl_wan": 1.62}, {"date": "2026-04-28", "value_wan": 202.08, "net_in_wan": 200.0, "pnl_wan": 2.08}, {"date": "2026-04-29", "value_wan": 203.71, "net_in_wan": 200.0, "pnl_wan": 3.71}, {"date": "2026-04-30", "value_wan": 203.01, "net_in_wan": 200.0, "pnl_wan": 3.01}, {"date": "2026-05-06", "value_wan": 203.46, "net_in_wan": 200.0, "pnl_wan": 3.46}, {"date": "2026-05-07", "value_wan": 202.64, "net_in_wan": 200.0, "pnl_wan": 2.64}, {"date": "2026-05-08", "value_wan": 202.32, "net_in_wan": 200.0, "pnl_wan": 2.32}, {"date": "2026-05-11", "value_wan": 202.86, "net_in_wan": 200.0, "pnl_wan": 2.86}, {"date": "2026-05-12", "value_wan": 202.01, "net_in_wan": 200.0, "pnl_wan": 2.01}, {"date": "2026-05-13", "value_wan": 202.61, "net_in_wan": 200.0, "pnl_wan": 2.61}, {"date": "2026-05-14", "value_wan": 201.3, "net_in_wan": 200.0, "pnl_wan": 1.3}, {"date": "2026-05-15", "value_wan": 200.16, "net_in_wan": 200.0, "pnl_wan": 0.16}, {"date": "2026-05-18", "value_wan": 198.78, "net_in_wan": 200.0, "pnl_wan": -1.22}, {"date": "2026-05-19", "value_wan": 198.96, "net_in_wan": 200.0, "pnl_wan": -1.04}, {"date": "2026-05-20", "value_wan": 198.53, "net_in_wan": 200.0, "pnl_wan": -1.47}, {"date": "2026-05-21", "value_wan": 196.64, "net_in_wan": 200.0, "pnl_wan": -3.36}, {"date": "2026-05-22", "value_wan": 197.04, "net_in_wan": 200.0, "pnl_wan": -2.96}, {"date": "2026-05-25", "value_wan": 196.47, "net_in_wan": 200.0, "pnl_wan": -3.53}, {"date": "2026-05-26", "value_wan": 197.1, "net_in_wan": 200.0, "pnl_wan": -2.9}, {"date": "2026-05-27", "value_wan": 195.81, "net_in_wan": 200.0, "pnl_wan": -4.19}, {"date": "2026-05-28", "value_wan": 195.39, "net_in_wan": 200.0, "pnl_wan": -4.61}, {"date": "2026-05-29", "value_wan": 195.83, "net_in_wan": 200.0, "pnl_wan": -4.17}, {"date": "2026-06-01", "value_wan": 196.26, "net_in_wan": 200.0, "pnl_wan": -3.74}, {"date": "2026-06-02", "value_wan": 196.21, "net_in_wan": 200.0, "pnl_wan": -3.79}, {"date": "2026-06-03", "value_wan": 195.91, "net_in_wan": 200.0, "pnl_wan": -4.09}, {"date": "2026-06-04", "value_wan": 194.47, "net_in_wan": 200.0, "pnl_wan": -5.53}, {"date": "2026-06-05", "value_wan": 193.97, "net_in_wan": 200.0, "pnl_wan": -6.03}, {"date": "2026-06-08", "value_wan": 192.42, "net_in_wan": 200.0, "pnl_wan": -7.58}, {"date": "2026-06-09", "value_wan": 192.22, "net_in_wan": 200.0, "pnl_wan": -7.78}, {"date": "2026-06-10", "value_wan": 191.41, "net_in_wan": 200.0, "pnl_wan": -8.59}, {"date": "2026-06-11", "value_wan": 191.47, "net_in_wan": 200.0, "pnl_wan": -8.53}, {"date": "2026-06-12", "value_wan": 192.21, "net_in_wan": 200.0, "pnl_wan": -7.79}, {"date": "2026-06-15", "value_wan": 191.97, "net_in_wan": 200.0, "pnl_wan": -8.03}, {"date": "2026-06-16", "value_wan": 190.24, "net_in_wan": 200.0, "pnl_wan": -9.76}, {"date": "2026-06-17", "value_wan": 189.92, "net_in_wan": 200.0, "pnl_wan": -10.08}, {"date": "2026-06-18", "value_wan": 188.85, "net_in_wan": 200.0, "pnl_wan": -11.15}, {"date": "2026-06-22", "value_wan": 189.73, "net_in_wan": 200.0, "pnl_wan": -10.27}, {"date": "2026-06-23", "value_wan": 187.75, "net_in_wan": 200.0, "pnl_wan": -12.25}, {"date": "2026-06-24", "value_wan": 186.76, "net_in_wan": 200.0, "pnl_wan": -13.24}, {"date": "2026-06-25", "value_wan": 186.0, "net_in_wan": 200.0, "pnl_wan": -14.0}, {"date": "2026-06-26", "value_wan": 184.04, "net_in_wan": 200.0, "pnl_wan": -15.96}, {"date": "2026-06-29", "value_wan": 184.6, "net_in_wan": 200.0, "pnl_wan": -15.4}, {"date": "2026-06-30", "value_wan": 183.94, "net_in_wan": 200.0, "pnl_wan": -16.06}, {"date": "2026-07-01", "value_wan": 185.14, "net_in_wan": 200.0, "pnl_wan": -14.86}, {"date": "2026-07-02", "value_wan": 185.11, "net_in_wan": 200.0, "pnl_wan": -14.89}, {"date": "2026-07-03", "value_wan": 186.42, "net_in_wan": 200.0, "pnl_wan": -13.58}, {"date": "2026-07-06", "value_wan": 187.58, "net_in_wan": 200.0, "pnl_wan": -12.42}, {"date": "2026-07-07", "value_wan": 186.31, "net_in_wan": 200.0, "pnl_wan": -13.69}, {"date": "2026-07-08", "value_wan": 185.79, "net_in_wan": 200.0, "pnl_wan": -14.21}, {"date": "2026-07-09", "value_wan": 185.25, "net_in_wan": 200.0, "pnl_wan": -14.75}, {"date": "2026-07-10", "value_wan": 186.05, "net_in_wan": 200.0, "pnl_wan": -13.95}, {"date": "2026-07-13", "value_wan": 185.59, "net_in_wan": 200.0, "pnl_wan": -14.41}, {"date": "2026-07-14", "value_wan": 187.52, "net_in_wan": 200.0, "pnl_wan": -12.48}, {"date": "2026-07-15", "value_wan": 188.76, "net_in_wan": 200.0, "pnl_wan": -11.24}, {"date": "2026-07-16", "value_wan": 188.06, "net_in_wan": 200.0, "pnl_wan": -11.94}, {"date": "2026-07-17", "value_wan": 187.33, "net_in_wan": 200.0, "pnl_wan": -12.67}, {"date": "2026-07-20", "value_wan": 190.29, "net_in_wan": 200.0, "pnl_wan": -9.71}, {"date": "2026-07-21", "value_wan": 190.06, "net_in_wan": 200.0, "pnl_wan": -9.94}, {"date": "2026-07-22", "value_wan": 190.68, "net_in_wan": 200.0, "pnl_wan": -9.32}, {"date": "2026-07-23", "value_wan": 191.92, "net_in_wan": 200.0, "pnl_wan": -8.08}, {"date": "2026-07-24", "value_wan": 190.28, "net_in_wan": 200.0, "pnl_wan": -9.72}, {"date": "2026-07-27", "value_wan": 190.79, "net_in_wan": 200.0, "pnl_wan": -9.21}, {"date": "2026-07-28", "value_wan": 190.81, "net_in_wan": 200.0, "pnl_wan": -9.19}, {"date": "2026-07-29", "value_wan": 192.12, "net_in_wan": 200.0, "pnl_wan": -7.88}, {"date": "2026-07-30", "value_wan": 193.16, "net_in_wan": 200.0, "pnl_wan": -6.84}, {"date": "2026-07-31", "value_wan": 193.1, "net_in_wan": 200.0, "pnl_wan": -6.9}, {"date": "2026-08-03", "value_wan": 192.99, "net_in_wan": 200.0, "pnl_wan": -7.01}, {"date": "2026-08-04", "value_wan": 191.97, "net_in_wan": 200.0, "pnl_wan": -8.03}, {"date": "2026-08-05", "value_wan": 191.87, "net_in_wan": 200.0, "pnl_wan": -8.13}, {"date": "2026-08-06", "value_wan": 191.73, "net_in_wan": 200.0, "pnl_wan": -8.27}, {"date": "2026-08-07", "value_wan": 191.67, "net_in_wan": 200.0, "pnl_wan": -8.33}, {"date": "2026-08-10", "value_wan": 193.13, "net_in_wan": 200.0, "pnl_wan": -6.87}, {"date": "2026-08-11", "value_wan": 193.14, "net_in_wan": 200.0, "pnl_wan": -6.86}, {"date": "2026-08-12", "value_wan": 193.09, "net_in_wan": 200.0, "pnl_wan": -6.91}, {"date": "2026-08-13", "value_wan": 192.18, "net_in_wan": 200.0, "pnl_wan": -7.82}, {"date": "2026-08-14", "value_wan": 192.04, "net_in_wan": 200.0, "pnl_wan": -7.96}, {"date": "2026-08-17", "value_wan": 192.83, "net_in_wan": 200.0, "pnl_wan": -7.17}, {"date": "2026-08-18", "value_wan": 193.18, "net_in_wan": 200.0, "pnl_wan": -6.82}, {"date": "2026-08-19", "value_wan": 192.43, "net_in_wan": 200.0, "pnl_wan": -7.57}, {"date": "2026-08-20", "value_wan": 192.83, "net_in_wan": 200.0, "pnl_wan": -7.17}, {"date": "2026-08-21", "value_wan": 192.66, "net_in_wan": 200.0, "pnl_wan": -7.34}, {"date": "2026-08-24", "value_wan": 192.72, "net_in_wan": 200.0, "pnl_wan": -7.28}, {"date": "2026-08-25", "value_wan": 192.86, "net_in_wan": 200.0, "pnl_wan": -7.14}, {"date": "2026-08-26", "value_wan": 193.15, "net_in_wan": 200.0, "pnl_wan": -6.85}, {"date": "2026-08-27", "value_wan": 193.22, "net_in_wan": 200.0, "pnl_wan": -6.78}, {"date": "2026-08-28", "value_wan": 193.8, "net_in_wan": 200.0, "pnl_wan": -6.2}, {"date": "2026-08-31", "value_wan": 193.92, "net_in_wan": 200.0, "pnl_wan": -6.08}, {"date": "2026-09-01", "value_wan": 193.93, "net_in_wan": 200.0, "pnl_wan": -6.07}, {"date": "2026-09-02", "value_wan": 192.42, "net_in_wan": 200.0, "pnl_wan": -7.58}, {"date": "2026-09-03", "value_wan": 192.61, "net_in_wan": 200.0, "pnl_wan": -7.39}, {"date": "2026-09-04", "value_wan": 193.16, "net_in_wan": 200.0, "pnl_wan": -6.84}, {"date": "2026-09-07", "value_wan": 192.81, "net_in_wan": 200.0, "pnl_wan": -7.19}, {"date": "2026-09-08", "value_wan": 193.46, "net_in_wan": 200.0, "pnl_wan": -6.54}, {"date": "2026-09-09", "value_wan": 194.14, "net_in_wan": 200.0, "pnl_wan": -5.86}, {"date": "2026-09-10", "value_wan": 193.7, "net_in_wan": 200.0, "pnl_wan": -6.3}, {"date": "2026-09-11", "value_wan": 192.72, "net_in_wan": 200.0, "pnl_wan": -7.28}, {"date": "2026-09-14", "value_wan": 192.66, "net_in_wan": 200.0, "pnl_wan": -7.34}, {"date": "2026-09-15", "value_wan": 191.98, "net_in_wan": 200.0, "pnl_wan": -8.02}, {"date": "2026-09-16", "value_wan": 191.47, "net_in_wan": 200.0, "pnl_wan": -8.53}, {"date": "2026-09-17", "value_wan": 191.26, "net_in_wan": 200.0, "pnl_wan": -8.74}, {"date": "2026-09-18", "value_wan": 191.62, "net_in_wan": 200.0, "pnl_wan": -8.38}, {"date": "2026-09-21", "value_wan": 192.28, "net_in_wan": 200.0, "pnl_wan": -7.72}, {"date": "2026-09-22", "value_wan": 192.04, "net_in_wan": 200.0, "pnl_wan": -7.96}, {"date": "2026-09-23", "value_wan": 191.05, "net_in_wan": 200.0, "pnl_wan": -8.95}, {"date": "2026-09-24", "value_wan": 190.58, "net_in_wan": 200.0, "pnl_wan": -9.42}, {"date": "2026-09-28", "value_wan": 190.38, "net_in_wan": 200.0, "pnl_wan": -9.62}, {"date": "2026-09-29", "value_wan": 190.54, "net_in_wan": 200.0, "pnl_wan": -9.46}, {"date": "2026-09-30", "value_wan": 191.26, "net_in_wan": 200.0, "pnl_wan": -8.74}, {"date": "2026-10-08", "value_wan": 191.76, "net_in_wan": 200.0, "pnl_wan": -8.24}, {"date": "2026-10-09", "value_wan": 192.22, "net_in_wan": 200.0, "pnl_wan": -7.78}, {"date": "2026-10-12", "value_wan": 192.31, "net_in_wan": 200.0, "pnl_wan": -7.69}, {"date": "2026-10-13", "value_wan": 192.36, "net_in_wan": 200.0, "pnl_wan": -7.64}, {"date": "2026-10-14", "value_wan": 192.72, "net_in_wan": 200.0, "pnl_wan": -7.28}, {"date": "2026-10-15", "value_wan": 191.3, "net_in_wan": 200.0, "pnl_wan": -8.7}, {"date": "2026-10-16", "value_wan": 192.12, "net_in_wan": 200.0, "pnl_wan": -7.88}, {"date": "2026-10-19", "value_wan": 192.56, "net_in_wan": 200.0, "pnl_wan": -7.44}, {"date": "2026-10-20", "value_wan": 192.01, "net_in_wan": 200.0, "pnl_wan": -7.99}, {"date": "2026-10-21", "value_wan": 190.65, "net_in_wan": 200.0, "pnl_wan": -9.35}, {"date": "2026-10-22", "value_wan": 189.47, "net_in_wan": 200.0, "pnl_wan": -10.53}, {"date": "2026-10-23", "value_wan": 190.35, "net_in_wan": 200.0, "pnl_wan": -9.65}, {"date": "2026-10-26", "value_wan": 191.35, "net_in_wan": 200.0, "pnl_wan": -8.65}, {"date": "2026-10-27", "value_wan": 191.19, "net_in_wan": 200.0, "pnl_wan": -8.81}, {"date": "2026-10-28", "value_wan": 191.07, "net_in_wan": 200.0, "pnl_wan": -8.93}, {"date": "2026-10-29", "value_wan": 191.21, "net_in_wan": 200.0, "pnl_wan": -8.79}, {"date": "2026-10-30", "value_wan": 191.54, "net_in_wan": 200.0, "pnl_wan": -8.46}, {"date": "2026-11-02", "value_wan": 191.81, "net_in_wan": 200.0, "pnl_wan": -8.19}, {"date": "2026-11-03", "value_wan": 192.78, "net_in_wan": 200.0, "pnl_wan": -7.22}, {"date": "2026-11-04", "value_wan": 192.42, "net_in_wan": 200.0, "pnl_wan": -7.58}, {"date": "2026-11-05", "value_wan": 191.24, "net_in_wan": 200.0, "pnl_wan": -8.76}, {"date": "2026-11-06", "value_wan": 191.09, "net_in_wan": 200.0, "pnl_wan": -8.91}, {"date": "2026-11-09", "value_wan": 190.56, "net_in_wan": 200.0, "pnl_wan": -9.44}, {"date": "2026-11-10", "value_wan": 189.7, "net_in_wan": 200.0, "pnl_wan": -10.3}, {"date": "2026-11-11", "value_wan": 189.27, "net_in_wan": 200.0, "pnl_wan": -10.73}, {"date": "2026-11-12", "value_wan": 188.47, "net_in_wan": 200.0, "pnl_wan": -11.53}, {"date": "2026-11-13", "value_wan": 188.58, "net_in_wan": 200.0, "pnl_wan": -11.42}, {"date": "2026-11-16", "value_wan": 189.62, "net_in_wan": 200.0, "pnl_wan": -10.38}, {"date": "2026-11-17", "value_wan": 189.76, "net_in_wan": 200.0, "pnl_wan": -10.24}, {"date": "2026-11-18", "value_wan": 190.3, "net_in_wan": 200.0, "pnl_wan": -9.7}, {"date": "2026-11-19", "value_wan": 189.95, "net_in_wan": 200.0, "pnl_wan": -10.05}, {"date": "2026-11-20", "value_wan": 189.69, "net_in_wan": 200.0, "pnl_wan": -10.31}, {"date": "2026-11-23", "value_wan": 188.79, "net_in_wan": 200.0, "pnl_wan": -11.21}, {"date": "2026-11-24", "value_wan": 187.97, "net_in_wan": 200.0, "pnl_wan": -12.03}, {"date": "2026-11-25", "value_wan": 187.72, "net_in_wan": 200.0, "pnl_wan": -12.28}, {"date": "2026-11-26", "value_wan": 187.97, "net_in_wan": 200.0, "pnl_wan": -12.03}, {"date": "2026-11-27", "value_wan": 189.05, "net_in_wan": 200.0, "pnl_wan": -10.95}, {"date": "2026-11-30", "value_wan": 188.95, "net_in_wan": 200.0, "pnl_wan": -11.05}, {"date": "2026-12-01", "value_wan": 189.09, "net_in_wan": 200.0, "pnl_wan": -10.91}, {"date": "2026-12-02", "value_wan": 188.56, "net_in_wan": 200.0, "pnl_wan": -11.44}, {"date": "2026-12-03", "value_wan": 188.49, "net_in_wan": 200.0, "pnl_wan": -11.51}, {"date": "2026-12-04", "value_wan": 187.7, "net_in_wan": 200.0, "pnl_wan": -12.3}, {"date": "2026-12-07", "value_wan": 188.72, "net_in_wan": 200.0, "pnl_wan": -11.28}, {"date": "2026-12-08", "value_wan": 189.24, "net_in_wan": 200.0, "pnl_wan": -10.76}, {"date": "2026-12-09", "value_wan": 188.77, "net_in_wan": 200.0, "pnl_wan": -11.23}, {"date": "2026-12-10", "value_wan": 188.68, "net_in_wan": 200.0, "pnl_wan": -11.32}, {"date": "2026-12-11", "value_wan": 187.95, "net_in_wan": 200.0, "pnl_wan": -12.05}, {"date": "2026-12-14", "value_wan": 189.16, "net_in_wan": 200.0, "pnl_wan": -10.84}, {"date": "2026-12-15", "value_wan": 209.11, "net_in_wan": 220.0, "pnl_wan": -10.89}, {"date": "2026-12-16", "value_wan": 208.71, "net_in_wan": 220.0, "pnl_wan": -11.29}, {"date": "2026-12-17", "value_wan": 219.71, "net_in_wan": 231.0, "pnl_wan": -11.29}];
+(function(){
+  const el = document.getElementById('chart');
+  if (!el || typeof echarts === 'undefined') return;
+  const dates = HIST.map(d => d.date);
+  const c = echarts.init(el, null, {renderer:'canvas'});
+  c.setOption({
+    backgroundColor: 'transparent',
+    tooltip: {trigger:'axis'},
+    legend: {data:['市值','累计投入','累计盈亏'], textStyle:{color:'#8a8175'}, top:0},
+    grid: {left:56,right:20,top:34,bottom:30},
+    xAxis: {type:'category', data:dates, axisLabel:{color:'#8a8175',fontSize:10}, axisLine:{lineStyle:{color:'#e4dccd'}}},
+    yAxis: {type:'value', axisLabel:{color:'#8a8175',fontSize:10}, splitLine:{lineStyle:{color:'#efe8db'}}},
+    series: [
+      {name:'市值', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.value_wan), lineStyle:{width:2,color:'#0f6656'}, itemStyle:{color:'#0f6656'}},
+      {name:'累计投入', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.net_in_wan), lineStyle:{width:2,color:'#2f4d86'}, itemStyle:{color:'#2f4d86'}},
+      {name:'累计盈亏', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.pnl_wan), lineStyle:{width:2,color:'#a35f14'}, itemStyle:{color:'#a35f14'}}
+    ]
+  });
+  window.addEventListener('resize', ()=>c.resize());
+})();
+
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function saveTrade() {
+  const msg = document.getElementById('tradeMsg');
+  try {
+    const side = document.getElementById('tSide').value;
+    const body = {
+      date: document.getElementById('tDate').value,
+      code: document.getElementById('tCode').value,
+      side: side,
+      amount_wan: side === 'buy' ? parseFloat(document.getElementById('tAmt').value) : null,
+      shares_wan: side === 'sell' ? parseFloat(document.getElementById('tShares').value) : null,
+      fee_wan: document.getElementById('tFee').value === '' ? null : parseFloat(document.getElementById('tFee').value),
+      note: document.getElementById('tNote').value
+    };
+    if (side === 'buy' && !(body.amount_wan > 0)) throw new Error('请填写买入金额');
+    if (side === 'sell' && !(body.shares_wan > 0)) throw new Error('请填写卖出份额');
+    await post('/api/portfolio/live/trades', body);
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+async function delTrade(id) {
+  if (!confirm('删除这条交易？')) return;
+  try { await fetch('/api/portfolio/live/trades/' + encodeURIComponent(id), {method:'DELETE'}); location.reload(); }
+  catch (e) { alert(e.message); }
+}
+async function saveCashflow() {
+  const msg = document.getElementById('cfMsg');
+  try {
+    const body = {
+      date: document.getElementById('cDate').value,
+      amount_wan: parseFloat(document.getElementById('cAmt').value),
+      note: document.getElementById('cNote').value
+    };
+    if (!(Math.abs(body.amount_wan) > 0)) throw new Error('请填写金额');
+    await post('/api/portfolio/live/cashflows', body);
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+async function delCashflow(id) {
+  if (!confirm('删除这条流水？')) return;
+  try { await fetch('/api/portfolio/live/cashflows/' + encodeURIComponent(id), {method:'DELETE'}); location.reload(); }
+  catch (e) { alert(e.message); }
+}
+async function saveTarget() {
+  const msg = document.getElementById('targetMsg');
+  try {
+    const v = parseFloat(document.getElementById('targetTotal').value);
+    if (!(v > 0)) throw new Error('请填写正数');
+    await post('/api/portfolio/live/target', {total_wan: v});
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+</script>
+</body></html>
