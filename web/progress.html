@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
   <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
+        <div class="pg-title">补齐 931052 全收益与 SPCLHCP、515450 数据到本地库</div>
+        <div class="pg-item done"><b>931052（国信价值）</b>　理杏仁支持全收益，加入 <code>scripts/fetch_index_full_return.py</code> 的 INDICES，落库 3,389 条（2012-12-31 ~ 2026-12-16）。</div>
+        <div class="pg-item done"><b>SPCLHCP（标普中国A股大盘红利低波50）</b>　理杏仁、标普官网（403）、东财、新浪、akshare 全球指数、yfinance 全部不通。改从南方基金「红利温度计」页面接口取数（Playwright 点「全部」拦截 response），落库价格指数 1,684 条（2020-01-02 ~ 2026-12-16）。新增 <code>scripts/fetch_spclhcp.py</code>，接入日更第 2c 步；<code>config/index_style.yaml</code> 登记。</div>
+        <div class="pg-item warn"><b>缺口</b>　SPCLHCP 全收益序列无免费源（理杏仁不支持、南方基金接口只给价格点位）→ 只能算价格口径，排名时须注明。</div>
+        <div class="pg-item done"><b>515450（红利低波50ETF南方）</b>　加入 <code>scripts/fetch_hk_etf.py</code>：日线 1,653 条（2020-02-26 起），腾讯后复权 640 条（2024-04-29 起）。抽检 2024-10-29~2026-12-02：价格指数 +13.21%、ETF 全收益 +16.92%。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">357. 免费源取不到指数时，先试「跟踪该指数的产品页接口」</div><div class="ld">标普、理杏仁、东财、新浪都不给 SPCLHCP。但基金公司官网的「红利温度计」页面直接返回指数点位序列。<b>产品页的数据通常来自基金公司已购买的数据授权</b>，比通用行情接口更可能覆盖冷门指数。抓法：用 Playwright 打开页面、点击「全部」按钮、监听 response 找最大数组。</div></div>
+      <div class="lesson-card"><div class="ln">358. 腾讯后复权 hfq 只给最近 640 根 K 线</div><div class="ld">515450 的全收益序列起点是 2024-04-29，而日线起点是 2020-02-26。<b>用 hfq 做长窗口回测，起点会被悄悄截断，年化会失真。</b>取数后必须检查「全收益序列的起点是否早于目标窗口起点」，不能只看行数。</div></div>
+
+  <div class="pg-section">
+        <div class="pg-date">2026-12-17</div>
         <div class="pg-title">index-research 升级 v1.1.0：可比性框架（分层 / 最大公约数窗口 / ETF 执行拆解）</div>
         <div class="pg-item done"><b>来源</b>　用户 m19550 要求把《换个角度来看看红利价值类ETF》作者的研究方法写进指数研究技能。该文用 L1/L2/L3/L4 分层、T1/T4 最大公约数窗口、回测落差、ETF 偏离拆解，比较了 931052 / 980081 / SPCLHCP / 932305 四只指数。</div>
         <div class="pg-item done"><b>新增 §3.12</b>　3.12.1 数据性质分层表（L1 旧规则真实 / L2 现行规则实盘 / L3 回溯模拟 / L4 ETF 实盘）；3.12.2 T1/T4 公式与「窗口 &lt; 3 年只能写线索」；3.12.3 回测落差表（−5.98 / −5.06 / −6.30pp）；3.12.4 ETF 执行层：累计偏离 = 费率拖累 + 执行残差、TE 公式、禁用季报跟踪偏离度、前三大负偏离日；3.12.5 重叠矩阵判据；3.12.6 结论分级 + 复核触发线；3.12.7 与 §〇 的分工表。</div>

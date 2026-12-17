@@ -830,6 +830,8 @@ categories:
     name: 价值100
   - code: '980092'
     name: 国证自由现金流
+  - code: SPCLLHCP
+    name: 标普中国A股大盘红利低波50
   etf:
   - code: '513120'
     name: 港股创新药ETF广发

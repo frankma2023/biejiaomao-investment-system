@@ -338,6 +338,8 @@ TASKS = [
                           today_str, "--lookback", "7"]),
     # 2b. 理杏仁停更的指数（399673 创业板50 自 2026-04-16 停更），用新浪续上
     ("2b.新浪补拉指数",   [PYTHON_EXE, "scripts/fetch_index_kline_sina.py"]),
+    # 2c. 标普中国A股大盘红利低波50（SPCLLHCP）：理杏仁不覆盖，取南方基金温度计接口
+    ("2c.标普红利低波50", [PYTHON_EXE, "scripts/fetch_spclhcp.py"]),
     ("3.指数估值PE/PB",    [PYTHON_EXE, "scripts/fetch_index_fundamental.py", "--incremental", "--end", today_str]),
     # 4. 通达信补K线（ETF + 个股，本地文件读取）
     ("4.通达信ETF+K线",   [PYTHON_EXE, "scripts/fetch_tdx_kline.py"]),
