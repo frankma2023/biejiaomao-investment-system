@@ -29,3 +29,27 @@ trades:
   side: buy
   amount_wan: 0.25
   note: 固收+ 首笔（2,500 元）
+- id: t20261218a
+  date: '2026-12-18'
+  code: '004042'
+  side: buy
+  amount_wan: 4.6
+  note: 申购费用0.08%，管理费率0.3%，托管费率0.1%
+- id: t20261218b
+  date: '2026-12-18'
+  code: '002301'
+  side: buy
+  amount_wan: 2.88
+  note: 申购费用0.04%，管理费率0.25%，托管费率0.05%
+- id: t20261218c
+  date: '2026-12-18'
+  code: '006645'
+  side: buy
+  amount_wan: 2.88
+  note: 申购费用0.06%，管理费率0.3%，托管费率0.1%
+- id: t20261218d
+  date: '2026-12-18'
+  code: '022430'
+  side: buy
+  amount_wan: 1.15
+  note: 申购费用0.12%，管理费率0.15%，托管费率0.05%

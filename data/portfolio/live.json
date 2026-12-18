@@ -1,16 +1,16 @@
 {
- "asof": "2026-12-17",
+ "asof": "2026-12-18",
  "nav_date": "2026-12-17",
  "target_total_wan": 220.0,
  "kpi": {
-  "value_wan": 208.58,
+  "value_wan": 208.56,
   "net_in_wan": 220.0,
-  "cost_wan": 102.49,
-  "cash_wan": 117.5,
-  "pnl_wan": -11.42,
-  "pnl_pct": -5.19,
-  "xirr_pct": -5.71,
-  "progress_pct": 46.59,
+  "cost_wan": 114.0,
+  "cash_wan": 105.99,
+  "pnl_wan": -11.44,
+  "pnl_pct": -5.2,
+  "xirr_pct": -5.7,
+  "progress_pct": 51.82,
   "realized_wan": 0.0
  },
  "targets": [
@@ -71,7 +71,7 @@
    "value_wan": 0.0,
    "shares_wan": 0.0,
    "nav": null,
-   "nav_date": "2026-12-16",
+   "nav_date": "2026-12-17",
    "pnl_wan": 0.0,
    "pnl_pct": 0.0,
    "realized_wan": 0.0,
@@ -111,18 +111,18 @@
    "frozen": false,
    "weight_target": 6.36,
    "target_wan": 13.99,
-   "cost_wan": 2.49,
-   "value_wan": 2.5,
-   "shares_wan": 2.0956,
+   "cost_wan": 14.0,
+   "value_wan": 13.99,
+   "shares_wan": 11.7469,
    "nav": null,
    "nav_date": "2026-12-17",
-   "pnl_wan": 0.01,
-   "pnl_pct": 0.4,
+   "pnl_wan": -0.01,
+   "pnl_pct": -0.07,
    "realized_wan": 0.0,
-   "progress_pct": 17.8,
-   "weight_now": 1.2,
-   "drift_pp": -5.16,
-   "suggest": "买入 11.5 万"
+   "progress_pct": 100.06,
+   "weight_now": 6.71,
+   "drift_pp": 0.35,
+   "suggest": "已到位"
   },
   {
    "id": "cash",
@@ -133,8 +133,8 @@
    "frozen": false,
    "weight_target": 0.0,
    "target_wan": 0.0,
-   "cost_wan": 117.5,
-   "value_wan": 117.5,
+   "cost_wan": 105.99,
+   "value_wan": 105.99,
    "shares_wan": null,
    "nav": null,
    "nav_date": "",
@@ -142,9 +142,9 @@
    "pnl_pct": 0.0,
    "realized_wan": 0.0,
    "progress_pct": null,
-   "weight_now": 56.33,
+   "weight_now": 50.82,
    "drift_pp": null,
-   "suggest": "待投 117.5 万"
+   "suggest": "待投 106.0 万"
   }
  ],
  "funds": [
@@ -198,8 +198,8 @@
    "weight_target": 18.9,
    "target_wan": 41.58,
    "shares_wan": 0.0,
-   "nav": 1.245,
-   "nav_date": "2026-12-16",
+   "nav": 1.2362,
+   "nav_date": "2026-12-17",
    "cost_wan": 0.0,
    "value_wan": 0.0,
    "pnl_wan": 0.0,
@@ -239,19 +239,19 @@
    "class": "fixed",
    "weight_target": 2.54,
    "target_wan": 5.6,
-   "shares_wan": 0.6825,
+   "shares_wan": 3.8251,
    "nav": 1.4626,
    "nav_date": "2026-12-17",
-   "cost_wan": 1.0,
-   "value_wan": 1.0,
-   "pnl_wan": -0.0,
-   "pnl_pct": -0.18,
+   "cost_wan": 5.6,
+   "value_wan": 5.59,
+   "pnl_wan": -0.01,
+   "pnl_pct": -0.1,
    "realized_wan": 0.0,
    "frozen": false,
    "share_pct": 40.0,
-   "weight_now": 0.48,
-   "drift_pp": -2.06,
-   "progress_pct": 17.86
+   "weight_now": 2.68,
+   "drift_pp": 0.14,
+   "progress_pct": 100.0
   },
   {
    "code": "006645",
@@ -260,19 +260,19 @@
    "class": "fixed",
    "weight_target": 1.59,
    "target_wan": 3.5,
-   "shares_wan": 0.585,
+   "shares_wan": 3.2782,
    "nav": 1.0687,
    "nav_date": "2026-12-17",
-   "cost_wan": 0.62,
-   "value_wan": 0.63,
-   "pnl_wan": 0.0,
-   "pnl_pct": 0.02,
+   "cost_wan": 3.5,
+   "value_wan": 3.5,
+   "pnl_wan": -0.0,
+   "pnl_pct": -0.04,
    "realized_wan": 0.0,
    "frozen": false,
    "share_pct": 25.0,
-   "weight_now": 0.3,
-   "drift_pp": -1.29,
-   "progress_pct": 17.71
+   "weight_now": 1.68,
+   "drift_pp": 0.09,
+   "progress_pct": 100.0
   },
   {
    "code": "002301",
@@ -281,19 +281,19 @@
    "class": "fixed",
    "weight_target": 1.59,
    "target_wan": 3.5,
-   "shares_wan": 0.5902,
+   "shares_wan": 3.3113,
    "nav": 1.058,
    "nav_date": "2026-12-17",
-   "cost_wan": 0.62,
-   "value_wan": 0.62,
+   "cost_wan": 3.5,
+   "value_wan": 3.5,
    "pnl_wan": -0.0,
-   "pnl_pct": -0.09,
+   "pnl_pct": -0.05,
    "realized_wan": 0.0,
    "frozen": false,
    "share_pct": 25.0,
-   "weight_now": 0.3,
-   "drift_pp": -1.29,
-   "progress_pct": 17.71
+   "weight_now": 1.68,
+   "drift_pp": 0.09,
+   "progress_pct": 100.0
   },
   {
    "code": "022430",
@@ -302,19 +302,19 @@
    "class": "fixed",
    "weight_target": 0.64,
    "target_wan": 1.4,
-   "shares_wan": 0.2379,
+   "shares_wan": 1.3323,
    "nav": 1.0495,
    "nav_date": "2026-12-17",
-   "cost_wan": 0.25,
-   "value_wan": 0.25,
+   "cost_wan": 1.4,
+   "value_wan": 1.4,
    "pnl_wan": -0.0,
-   "pnl_pct": -0.15,
+   "pnl_pct": -0.13,
    "realized_wan": 0.0,
    "frozen": false,
    "share_pct": 10.0,
-   "weight_now": 0.12,
-   "drift_pp": -0.52,
-   "progress_pct": 17.86
+   "weight_now": 0.67,
+   "drift_pp": 0.03,
+   "progress_pct": 100.0
   }
  ],
  "classes": [
@@ -343,12 +343,12 @@
    ],
    "weight_target": 6.36,
    "target_wan": 13.99,
-   "cost_wan": 2.49,
-   "value_wan": 2.5,
-   "pnl_wan": 0.01,
-   "progress_pct": 17.8,
-   "weight_now": 1.2,
-   "drift_pp": -5.16
+   "cost_wan": 14.0,
+   "value_wan": 13.99,
+   "pnl_wan": -0.01,
+   "progress_pct": 100.07,
+   "weight_now": 6.71,
+   "drift_pp": 0.35
   },
   {
    "id": "gold",
@@ -373,11 +373,11 @@
    ],
    "weight_target": 0.0,
    "target_wan": 0.0,
-   "cost_wan": 117.5,
-   "value_wan": 117.5,
+   "cost_wan": 105.99,
+   "value_wan": 105.99,
    "pnl_wan": 0.0,
    "progress_pct": null,
-   "weight_now": 56.33,
+   "weight_now": 50.82,
    "drift_pp": null
   }
  ],
@@ -388,15 +388,15 @@
    "due": "2026-12-17",
    "pe_below": null,
    "pe_ok": false,
-   "status": "progress",
+   "status": "overdue",
    "items": [
     {
      "target": "fixed_plus",
      "name": "自建固收+（90% 债 + 10% A500）",
      "need_wan": 14.0,
-     "cost_wan": 2.49,
-     "ok": false,
-     "gap_wan": 11.51
+     "cost_wan": 14.0,
+     "ok": true,
+     "gap_wan": 0.0
     },
     {
      "target": "gold",
@@ -408,7 +408,7 @@
     }
    ],
    "need_wan": 25.0,
-   "gap_wan": 22.51
+   "gap_wan": 11.0
   },
   {
    "id": "t1",
@@ -533,13 +533,6 @@
   "single_index_cap_pct": 45.0,
   "orders": [
    {
-    "target": "fixed_plus",
-    "name": "自建固收+（90% 债 + 10% A500）",
-    "side": "buy",
-    "amount_wan": 11.51,
-    "phase": "打底"
-   },
-   {
     "target": "gold",
     "name": "黄金（上海金）",
     "side": "buy",
@@ -561,6 +554,58 @@
   "start": "2016-01-04"
  },
  "trades": [
+  {
+   "id": "t20261218d",
+   "date": "2026-12-18",
+   "code": "022430",
+   "name": "华夏中证A500ETF联接A",
+   "side": "buy",
+   "amount_wan": 1.15,
+   "shares_wan": 1.09,
+   "fee_wan": 0.0,
+   "nav": 1.0495,
+   "nav_date": "2026-12-17",
+   "note": "申购费用0.12%，管理费率0.15%，托管费率0.05%"
+  },
+  {
+   "id": "t20261218c",
+   "date": "2026-12-18",
+   "code": "006645",
+   "name": "银华安丰中短期政策性金融债A",
+   "side": "buy",
+   "amount_wan": 2.88,
+   "shares_wan": 2.69,
+   "fee_wan": 0.0,
+   "nav": 1.0687,
+   "nav_date": "2026-12-17",
+   "note": "申购费用0.06%，管理费率0.3%，托管费率0.1%"
+  },
+  {
+   "id": "t20261218b",
+   "date": "2026-12-18",
+   "code": "002301",
+   "name": "兴业短债A",
+   "side": "buy",
+   "amount_wan": 2.88,
+   "shares_wan": 2.72,
+   "fee_wan": 0.0,
+   "nav": 1.058,
+   "nav_date": "2026-12-17",
+   "note": "申购费用0.04%，管理费率0.25%，托管费率0.05%"
+  },
+  {
+   "id": "t20261218a",
+   "date": "2026-12-18",
+   "code": "004042",
+   "name": "华夏鼎茂债券A",
+   "side": "buy",
+   "amount_wan": 4.6,
+   "shares_wan": 3.14,
+   "fee_wan": 0.0,
+   "nav": 1.4626,
+   "nav_date": "2026-12-17",
+   "note": "申购费用0.08%，管理费率0.3%，托管费率0.1%"
+  },
   {
    "id": "t20261214d",
    "date": "2026-12-14",
@@ -1980,14 +2025,25 @@
    "value_wan": 208.58,
    "net_in_wan": 220.0,
    "pnl_wan": -11.42
+  },
+  {
+   "date": "2026-12-18",
+   "value_wan": 208.57,
+   "net_in_wan": 220.0,
+   "pnl_wan": -11.43
   }
  ],
- "warnings": [],
- "updated": "2026-12-17 22:07",
+ "warnings": [
+  "买入待确认：004042 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
+  "买入待确认：002301 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
+  "买入待确认：006645 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
+  "买入待确认：022430 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估"
+ ],
+ "updated": "2026-12-18 09:44",
  "data_sources": {
   "nav_file": "data/portfolio/live_nav.json",
   "div_file": "data/portfolio/live_div.json",
   "fee_file": "data/portfolio/live_fee.json",
-  "fee_asof": "2026-12-17"
+  "fee_asof": "2026-12-18"
  }
 }

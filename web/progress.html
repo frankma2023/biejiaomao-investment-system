@@ -964,6 +964,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-18</div>
+        <div class="pg-title">固收+ 满仓：12-18 四笔买入入账，当日净值未发布时按上一净值暂估</div>
+        <div class="pg-item done"><b>数据</b>　用户在实盘组合页录入 12-18 四笔固收+ 买入：004042 4.60 万、006645 2.88 万、002301 2.88 万、022430 1.15 万，累计 14.01 万，达到目标 14.0 万（100.06%）。</div>
+        <div class="pg-item warn"><b>问题</b>　原先买入日无净值时直接跳过并报「买入跳过」，当日录入的交易不计入持仓。改为：净值未发布时取最近上一个净值暂估，并报「买入待确认」，待次日净值发布后自动按实际净值重算。</div>
+        <div class="pg-item done"><b>结果</b>　市值 208.56 万、累计投入 220.00 万、盈亏 −11.44 万（−5.20%）、XIRR −5.70%、达成 51.82%、现金 105.99 万；再平衡只剩 1 笔：黄金 11.0 万。</div>
+        <div class="pg-item done"><b>验证</b>　新增 <code>test_buy_without_day_nav_uses_last_nav</code>；<code>pytest tests/test_live_engine.py -q</code> 19 passed；Playwright 截图 200、0 个 pageerror。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">371. 当天买入、净值未发布时，不能直接跳过</div><div class="ld">晚间录入当日交易，若当日净值还没出，按 <code>on_or_after</code> 找不到净值就报「跳过」，交易被静默丢弃。应回退到最近上一个净值暂估份额，并明确标注「待确认」，等净值发布后自动重算。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-18</div>
         <div class="pg-title">实盘组合页改用 hanako-glass，默认浅色，净值图可缩放</div>
         <div class="pg-item done"><b>需求</b>　用户指出实盘组合页样式与其它页面不一致，要求用 hanako-glass 重写、默认浅色、保留旧版备份，图表加缩放。</div>
         <div class="pg-item done"><b>备份</b>　旧版 page 备份到 <code>web/portfolio/live_2026-12-18_before_glass.html</code>；旧渲染器备份到 <code>.scratch/live_page_2026-12-18_before_glass.py</code>。</div>

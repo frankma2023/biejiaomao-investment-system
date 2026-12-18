@@ -246,9 +246,15 @@ def _replay(events, navs, fee_cfg, cashflows, up_to=None, warnings=None, exec_lo
             fee = _f(fv) if fv not in (None, '') else buy_fee_wan(code, amt, fee_cfg)
             net = amt - max(0.0, fee)
             nd, nv = rec.on_or_after(str(d)[:10]) if rec else (None, None)
+            provisional = False
+            if not nv and rec:
+                nd, nv = rec.asof(str(d)[:10])
+                provisional = bool(nv)
             if not nv or net <= 0:
                 warnings.append(f'买入跳过：{code} {d} 无净值或净额<=0')
                 continue
+            if provisional:
+                warnings.append(f'买入待确认：{code} {d} 当日净值未发布，按 {nd} 净值暂估')
             sh = net / nv
             s['shares'] += sh
             s['cost'] += amt

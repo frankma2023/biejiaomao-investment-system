@@ -276,6 +276,19 @@ def test_trade_rows_show_executed_shares_fee_nav():
     assert rows['t2']['nav'] == 1.0
 
 
+def test_buy_without_day_nav_uses_last_nav():
+    nav = {
+        '000001': {'date': ['2026-01-01', '2026-01-05'], 'nav': [1.0, 1.0]},
+        '000002': {'date': ['2026-01-01', '2026-01-05'], 'nav': [1.0, 1.0]},
+    }
+    s = _snap(trades=[{'id': 't1', 'date': '2026-01-10', 'code': '000001',
+                       'side': 'buy', 'amount_wan': 10.0}],
+              cashflows=[{'date': '2026-01-10', 'amount_wan': 10.0}], nav=nav)
+    f = next(r for r in s['funds'] if r['code'] == '000001')
+    assert abs(f['shares_wan'] - 10.0) < 1e-6
+    assert any('待确认' in w for w in s['warnings'])
+
+
 def test_fixed_plus_expands_to_subfunds():
     cfg = _cfg()
     cfg['targets'] = [{'id': 'fixed_plus', 'name': '固收+', 'fund': 'FIXED_PLUS',
