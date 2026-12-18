@@ -5,12 +5,12 @@
  "kpi": {
   "value_wan": 208.56,
   "net_in_wan": 220.0,
-  "cost_wan": 114.0,
-  "cash_wan": 105.99,
+  "cost_wan": 119.5,
+  "cash_wan": 100.49,
   "pnl_wan": -11.44,
   "pnl_pct": -5.2,
   "xirr_pct": -5.7,
-  "progress_pct": 51.82,
+  "progress_pct": 54.32,
   "realized_wan": 0.0
  },
  "targets": [
@@ -89,18 +89,18 @@
    "frozen": false,
    "weight_target": 5.0,
    "target_wan": 11.0,
-   "cost_wan": 0.0,
-   "value_wan": 0.0,
-   "shares_wan": 0.0,
+   "cost_wan": 5.5,
+   "value_wan": 5.5,
+   "shares_wan": 1.9971,
    "nav": null,
    "nav_date": "2026-12-17",
    "pnl_wan": 0.0,
    "pnl_pct": 0.0,
    "realized_wan": 0.0,
-   "progress_pct": 0.0,
-   "weight_now": 0.0,
-   "drift_pp": -5.0,
-   "suggest": "买入 11.0 万"
+   "progress_pct": 50.0,
+   "weight_now": 2.64,
+   "drift_pp": -2.36,
+   "suggest": "买入 5.5 万"
   },
   {
    "id": "fixed_plus",
@@ -133,8 +133,8 @@
    "frozen": false,
    "weight_target": 0.0,
    "target_wan": 0.0,
-   "cost_wan": 105.99,
-   "value_wan": 105.99,
+   "cost_wan": 100.49,
+   "value_wan": 100.49,
    "shares_wan": null,
    "nav": null,
    "nav_date": "",
@@ -142,9 +142,9 @@
    "pnl_pct": 0.0,
    "realized_wan": 0.0,
    "progress_pct": null,
-   "weight_now": 50.82,
+   "weight_now": 48.18,
    "drift_pp": null,
-   "suggest": "待投 106.0 万"
+   "suggest": "待投 100.5 万"
   }
  ],
  "funds": [
@@ -218,19 +218,19 @@
    "class": "gold",
    "weight_target": 5.0,
    "target_wan": 11.0,
-   "shares_wan": 0.0,
+   "shares_wan": 1.9971,
    "nav": 2.7523,
    "nav_date": "2026-12-17",
-   "cost_wan": 0.0,
-   "value_wan": 0.0,
-   "pnl_wan": 0.0,
-   "pnl_pct": 0.0,
+   "cost_wan": 5.5,
+   "value_wan": 5.5,
+   "pnl_wan": -0.0,
+   "pnl_pct": -0.06,
    "realized_wan": 0.0,
    "frozen": false,
    "share_pct": 100.0,
-   "weight_now": 0.0,
-   "drift_pp": -5.0,
-   "progress_pct": 0.0
+   "weight_now": 2.64,
+   "drift_pp": -2.36,
+   "progress_pct": 50.0
   },
   {
    "code": "004042",
@@ -358,12 +358,12 @@
    ],
    "weight_target": 5.0,
    "target_wan": 11.0,
-   "cost_wan": 0.0,
-   "value_wan": 0.0,
+   "cost_wan": 5.5,
+   "value_wan": 5.5,
    "pnl_wan": 0.0,
-   "progress_pct": 0.0,
-   "weight_now": 0.0,
-   "drift_pp": -5.0
+   "progress_pct": 50.0,
+   "weight_now": 2.64,
+   "drift_pp": -2.36
   },
   {
    "id": "cash",
@@ -373,11 +373,11 @@
    ],
    "weight_target": 0.0,
    "target_wan": 0.0,
-   "cost_wan": 105.99,
-   "value_wan": 105.99,
+   "cost_wan": 100.49,
+   "value_wan": 100.49,
    "pnl_wan": 0.0,
    "progress_pct": null,
-   "weight_now": 50.82,
+   "weight_now": 48.18,
    "drift_pp": null
   }
  ],
@@ -402,13 +402,13 @@
      "target": "gold",
      "name": "黄金（上海金）",
      "need_wan": 11.0,
-     "cost_wan": 0.0,
+     "cost_wan": 5.5,
      "ok": false,
-     "gap_wan": 11.0
+     "gap_wan": 5.5
     }
    ],
    "need_wan": 25.0,
-   "gap_wan": 11.0
+   "gap_wan": 5.5
   },
   {
    "id": "t1",
@@ -536,7 +536,7 @@
     "target": "gold",
     "name": "黄金（上海金）",
     "side": "buy",
-    "amount_wan": 11.0,
+    "amount_wan": 5.5,
     "phase": "打底"
    }
   ],
@@ -554,6 +554,19 @@
   "start": "2016-01-04"
  },
  "trades": [
+  {
+   "id": "t20261218e",
+   "date": "2026-12-18",
+   "code": "000216",
+   "name": "华安黄金ETF联接A",
+   "side": "buy",
+   "amount_wan": 5.5,
+   "shares_wan": 2.0,
+   "fee_wan": 0.0,
+   "nav": 2.7523,
+   "nav_date": "2026-12-17",
+   "note": "申购费率0.06%，管理费率0.5%，托管费率0.1%"
+  },
   {
    "id": "t20261218d",
    "date": "2026-12-18",
@@ -2037,9 +2050,10 @@
   "买入待确认：004042 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
   "买入待确认：002301 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
   "买入待确认：006645 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
-  "买入待确认：022430 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估"
+  "买入待确认：022430 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估",
+  "买入待确认：000216 2026-12-18 当日净值未发布，按 2026-12-17 净值暂估"
  ],
- "updated": "2026-12-18 09:44",
+ "updated": "2026-12-18 13:47",
  "data_sources": {
   "nav_file": "data/portfolio/live_nav.json",
   "div_file": "data/portfolio/live_div.json",

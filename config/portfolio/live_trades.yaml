@@ -53,3 +53,9 @@ trades:
   side: buy
   amount_wan: 1.15
   note: 申购费用0.12%，管理费率0.15%，托管费率0.05%
+- id: t20261218e
+  date: '2026-12-18'
+  code: '000216'
+  side: buy
+  amount_wan: 5.5
+  note: 申购费率0.06%，管理费率0.5%，托管费率0.1%

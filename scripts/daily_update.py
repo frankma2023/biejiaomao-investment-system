@@ -59,6 +59,7 @@
 
 import subprocess
 import sys
+import threading
 import time
 import os
 import sqlite3
@@ -123,11 +124,16 @@ def resolve_python_exe(configured, cli_override, current):
 SKIP_RS = "--skip-rs" in sys.argv
 TARGET_DATE = None
 CLI_PYTHON_EXE = None
+# --only 34,35a,46：只跑指定步骤（编号取标签里第一个点之前的部分）。
+# 用于长流程中断后补跑剩余步骤，不必从头重跑整轮。
+_ONLY = set()
 for i, arg in enumerate(sys.argv):
     if arg == "--date" and i + 1 < len(sys.argv):
         TARGET_DATE = sys.argv[i + 1]
     if arg == "--python-exe" and i + 1 < len(sys.argv):
         CLI_PYTHON_EXE = sys.argv[i + 1]
+    if arg == "--only" and i + 1 < len(sys.argv):
+        _ONLY = {s.strip() for s in sys.argv[i + 1].split(",") if s.strip()}
 
 if TARGET_DATE:
     today_str = TARGET_DATE
@@ -203,6 +209,27 @@ if not acquire_lock():
         sys.exit(0)
     log("[WARN] --force：忽略单实例锁继续执行")
 
+def _kill_tree(p):
+    """强杀子进程及其全部后代。
+
+    2026-12-18 教训：Windows 上只 kill 直接子进程时，孙进程（ProcessPoolExecutor
+    的 worker）仍持有 stdout 管道 → communicate() 永远等不到 EOF，整个 daily_update
+    卡死。超时后必须 taskkill /T 杀整棵进程树。
+    """
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)],
+                           capture_output=True, timeout=30)
+        else:
+            p.kill()
+    except Exception:
+        pass
+    try:
+        p.kill()
+    except Exception:
+        pass
+
+
 def run_task(label, cmd, timeout=3600, stream=False):
     """执行一个子任务，返回 (label, success, elapsed, output)
 
@@ -223,27 +250,47 @@ def run_task(label, cmd, timeout=3600, stream=False):
                 cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, encoding="utf-8", errors="replace", env=env, bufsize=1,
             )
-            buf, t_start = [], time.time()
-            for line in p.stdout:
-                s = line.rstrip()
-                buf.append(s)
-                if s.strip():
-                    log(f"    {s.strip()}")
-                if time.time() - t_start > timeout:
-                    p.kill()
-                    raise subprocess.TimeoutExpired(cmd, timeout)
-            p.wait()
+            timed_out = {"hit": False}
+
+            def _watchdog():
+                timed_out["hit"] = True
+                _kill_tree(p)
+
+            timer = threading.Timer(timeout, _watchdog)
+            timer.start()
+            buf = []
+            try:
+                for line in p.stdout:
+                    s = line.rstrip()
+                    buf.append(s)
+                    if s.strip():
+                        log(f"    {s.strip()}")
+            finally:
+                timer.cancel()
+            try:
+                p.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                _kill_tree(p)
+                p.wait()
+            if timed_out["hit"]:
+                raise subprocess.TimeoutExpired(cmd, timeout)
             r = subprocess.CompletedProcess(cmd, p.returncode, "\n".join(buf), "")
         else:
-            r = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                encoding="utf-8",
-                errors="replace",
-                env=env,
+            p = subprocess.Popen(
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", errors="replace", env=env,
             )
+            try:
+                out, err = p.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                _kill_tree(p)
+                try:
+                    p.communicate(timeout=15)
+                except subprocess.TimeoutExpired:
+                    p.stdout.close()
+                    p.stderr.close()
+                raise
+            r = subprocess.CompletedProcess(cmd, p.returncode, out, err)
         elapsed = time.time() - t0
         stdout = r.stdout.strip()
         stderr = r.stderr.strip()
@@ -511,7 +558,8 @@ TASKS.append(("33.微盘股指数", [PYTHON_EXE, "scripts/build_microcap_index.p
 # 进程降到 BELOW_NORMAL，不再抢占前台工作。
 # 实际耗时：全量重建约 29 分钟；每日追加约 24 分钟（剩余瓶颈是每股读 28MB 缠论笔 JSON，
 # 全池约 173GB I/O，非 CPU）。见 progress.html 教训 191。
-TASKS.append(("34.CPA阶段判定", [PYTHON_EXE, "src/scanners/cpa_stage.py", "--incremental"]))
+TASKS.append(("34.CPA阶段判定", [PYTHON_EXE, "src/scanners/cpa_stage.py", "--incremental"],
+              {"timeout": 7200, "stream": True}))
 
 # 步骤 35：周K线缠论笔快照（依赖日线K线就位；ISO 真周线口径，周末/周五盘后才有新周，
 # week_is_complete 保证周五盘中跑自动跳过本周；幂等：已有快照的周不重写）
@@ -647,6 +695,16 @@ if "--force" not in sys.argv and WEEKDAY >= 5:
     sys.exit(0)
 
 _checked_today = False      # 是否已做过「当日是否交易日」判定
+
+if _ONLY:
+    _total = len(TASKS)
+    TASKS[:] = [it for it in TASKS
+                if str(it[0]).split(".")[0].strip() in _ONLY]
+    log(f"[ONLY] 只执行 {len(TASKS)}/{_total} 个步骤："
+        f"{', '.join(str(it[0]) for it in TASKS)}")
+    if not TASKS:
+        log("[ONLY] 没有匹配的步骤编号，结束")
+        sys.exit(0)
 
 for item in TASKS:
     label, cmd = item[0], item[1]

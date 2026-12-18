@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-18</div>
+        <div class="pg-title">日更卡死修复：超时只杀父进程，孤儿 worker 占住 stdout 管道</div>
+        <div class="pg-item done"><b>症状</b>　12-17 21:00 的 Hanako-daily_update 卡在 34.CPA阶段判定，日志 23:30:22 后无任何输出，46.实盘组合 没跑，实盘组合页停在旧日期，用户 12-18 买入 5.5 万黄金后系统没有自动反映。</div>
+        <div class="pg-item done"><b>根因</b>　subprocess.run(timeout=3600) 超时只 kill 直接子进程；8 个 ProcessPoolExecutor worker 继承了 stdout 写端，管道永不 EOF，communicate() 永久阻塞。日更进程停在 34 步，35~46 全部未执行。</div>
+        <div class="pg-item done"><b>修复</b>　run_task 加 _kill_tree（Windows taskkill /F /T）；stream 分支改用 threading.Timer 看门狗，避免无输出时永不超时；34 步改为 stream=True、timeout=7200；新增 --only 参数，可只补跑指定步骤。</div>
+        <div class="pg-item done"><b>补跑</b>　13:36 起 CPA 增量补完 12-17（新增 1601 行、迁移 367、失效标记 670，369s）；随后 --only 35a…46 共 17 步全部 OK（322s），46 实盘组合 更新到 12-18，市值 208.56 万，累计投入 220.00 万，黄金 5.5 万暂按 12-17 净值估值，5 条「买入待确认」。</div>
+        <div class="pg-item done"><b>验证</b>　<code>py_compile scripts/daily_update.py</code> 通过；12-17 剩余步骤 <code>--only 35a…46</code> 全部 [OK]（322s），46.实盘组合 更新到 12-18。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">372. 子进程超时要杀进程树，无输出时段也要有看门狗</div><div class="ld">subprocess.run(timeout) 只 kill 直接子进程。Windows 上 ProcessPoolExecutor 的 worker 继承了 stdout 管道，管道永不 EOF，communicate() 永久阻塞。超时后必须 <code>taskkill /F /T</code>；stream 模式用 <code>threading.Timer</code> 看门狗，否则子进程不输出时超时永远不会触发。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-18</div>
         <div class="pg-title">固收+ 满仓：12-18 四笔买入入账，当日净值未发布时按上一净值暂估</div>
         <div class="pg-item done"><b>数据</b>　用户在实盘组合页录入 12-18 四笔固收+ 买入：004042 4.60 万、006645 2.88 万、002301 2.88 万、022430 1.15 万，累计 14.01 万，达到目标 14.0 万（100.06%）。</div>
         <div class="pg-item warn"><b>问题</b>　原先买入日无净值时直接跳过并报「买入跳过」，当日录入的交易不计入持仓。改为：净值未发布时取最近上一个净值暂估，并报「买入待确认」，待次日净值发布后自动按实际净值重算。</div>
