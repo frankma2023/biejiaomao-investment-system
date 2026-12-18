@@ -159,8 +159,12 @@ def render(snap):
     hold_rows = []
     for c in classes:
         cr = [t for t in targets if t['id'] in (c.get('targets') or [])]
+        cname = c.get('name') or ''
+        fp = next((t for t in cr if t.get('id') == 'fixed_plus'), None)
+        if fp and fp.get('name'):
+            cname = f'{cname} {fp.get("name")}'
         hold_rows.append(
-            f'<tr class="tot"><td>{_e(c.get("name"))}</td><td>{_n(c.get("weight_target"), 2)}%</td>'
+            f'<tr class="tot"><td>{_e(cname)}</td><td>{_n(c.get("weight_target"), 2)}%</td>'
             f'<td>{_n(c.get("target_wan"))}</td><td>—</td><td>—</td><td>{_n(c.get("value_wan"))}</td>'
             f'<td>{_n(c.get("cost_wan"))}</td>'
             f'<td class="{_cls(c.get("pnl_wan"))}">{_sign(c.get("pnl_wan"))}</td>'
@@ -183,18 +187,6 @@ def render(snap):
                     f'<td class="muted">{_e(t.get("suggest") or "")}</td></tr>')
                 continue
             fr = [f for f in funds if f.get('target_id') == t['id']]
-            if t['id'] == 'fixed_plus':
-                hold_rows.append(
-                    f'<tr class="sub"><td>{_e(t.get("name"))}（合计）</td>'
-                    f'<td>{_n(t.get("weight_target"), 2)}%</td><td>{_n(t.get("target_wan"))}</td>'
-                    f'<td>{_n(t.get("shares_wan"), 4)}</td><td>—</td>'
-                    f'<td>{_n(t.get("value_wan"))}</td><td>{_n(t.get("cost_wan"))}</td>'
-                    f'<td class="{_cls(t.get("pnl_wan"))}">{_sign(t.get("pnl_wan"))}</td>'
-                    f'<td class="{_cls(t.get("pnl_pct"))}">{_sign(t.get("pnl_pct"), 2, "%")}</td>'
-                    f'<td>{_n(t.get("weight_now"), 2)}%</td>'
-                    f'<td class="{_cls(t.get("drift_pp"))}">{_sign(t.get("drift_pp"), 2, "pp")}</td>'
-                    f'<td>{_pct(t.get("progress_pct"), 1)}</td>'
-                    f'<td class="muted">{_e(t.get("suggest") or "")}</td></tr>')
             for f in fr:
                 fund_sug = '—' if t['id'] == 'fixed_plus' else (t.get('suggest') or '')
                 hold_rows.append(
