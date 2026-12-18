@@ -963,6 +963,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
     <div class="pg-section">
+        <div class="pg-date">2026-12-18</div>
+        <div class="pg-title">实盘组合页改用 hanako-glass，默认浅色，净值图可缩放</div>
+        <div class="pg-item done"><b>需求</b>　用户指出实盘组合页样式与其它页面不一致，要求用 hanako-glass 重写、默认浅色、保留旧版备份，图表加缩放。</div>
+        <div class="pg-item done"><b>备份</b>　旧版 page 备份到 <code>web/portfolio/live_2026-12-18_before_glass.html</code>；旧渲染器备份到 <code>.scratch/live_page_2026-12-18_before_glass.py</code>。</div>
+        <div class="pg-item done"><b>实现</b>　<code>src/portfolio/live_page.py</code> 删掉自定义米色 CSS，改用 <code>../shared/css/hanako-glass.css</code> + <code>../shared/js/nav.js</code>；新增 <code>data-theme="light"</code> 默认、<code>toggleTheme()</code>、<code>#bg-canvas</code> 粒子背景、<code>.app-container</code> / <code>.page-header</code> / <code>.pill-tab</code> / <code>.stat-card</code> / <code>.glass-card</code> / <code>.table-shell</code> / <code>.data-table</code>；表格改 <code>data-table</code>，表单改 <code>glass-input/glass-select</code>，按钮改 <code>btn-glass</code>。</div>
+        <div class="pg-item done"><b>图表</b>　新增 <code>dataZoom</code>（inside + 底部 slider）与 <code>renderChart()</code> 主题重绘；legend 移到底部，grid 留 92px 给滑块；`#chart` 高度 450px。</div>
+        <div class="pg-item done"><b>验证</b>　<code>python scripts/portfolio_live_update.py --no-fetch</code> 通过；<code>pytest tests/test_live_engine.py -q</code> 18 passed；Playwright 1440 截图 200、0 个 pageerror。</div>
+      </div>
+
+      <div class="lesson-card"><div class="ln">369. 换主题只能换 CSS 变量，不能写第二套颜色</div><div class="ld">旧页把米色系直接写死在 CSS 里，导致切主题不生效、也与其它页面不一致。改为引用共享的 <code>hanako-glass.css</code> 变量，页面只保留本页布局。</div></div>
+      <div class="lesson-card"><div class="ln">370. 图表在主题切换后必须 dispose 再 init</div><div class="ld">ECharts 初始化时把颜色读进配置，切换主题后旧实例仍是旧配色。做法是保留 <code>chartEl</code> 引用，切换时先 <code>dispose()</code> 再 <code>init()</code> 重画。</div></div>
+
+    <div class="pg-section">
         <div class="pg-date">2026-12-17</div>
         <div class="pg-title">实盘组合页面上线：/portfolio/live.html，PRD 先行 + 代码复核 10 处修复</div>
         <div class="pg-item done"><b>需求</b>　用户 m20406 要求 plan.html 提供买入录入、每日净值算盈亏、再平衡建议；m21418 给出完整信息结构后中止旧版；m21583 要求先 PRD、再写代码、最后 code-review 复核。旧 plan.html 保留为 <code>web/portfolio/plan-200w.html</code>，新卡「实盘组合」挂在知行系统首页。</div>

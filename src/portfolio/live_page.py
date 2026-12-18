@@ -9,105 +9,70 @@ import html
 import json
 
 CSS = """
-:root{
-  --bg:#f7f4ee; --card:#fffefb; --ink:#1b1916; --ink2:#4a443c; --mute:#8a8175;
-  --line:#e4dccd; --line2:#efe8db;
-  --teal:#0f6656; --teal-bg:#e6f2ee; --amber:#a35f14; --amber-bg:#fbf0e0;
-  --red:#9e2b25; --red-bg:#fbeae8; --blue:#2f4d86; --blue-bg:#e9eef7;
-  --shadow:0 1px 2px rgba(27,25,22,.04),0 8px 24px rgba(27,25,22,.06);
-  --r:14px; --maxw:1120px;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#14120f;--card:#1c1916;--ink:#f2eee6;--ink2:#cfc7b9;--mute:#9a9184;
-        --line:#332e26;--line2:#272320;--teal:#63c3ae;--teal-bg:#16302b;--amber:#e0a05a;
-        --amber-bg:#33260f;--red:#e7827c;--red-bg:#331a18;--blue:#96b2e6;--blue-bg:#1a2438;
-        --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);}
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  -webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em;line-height:1.25}
-p{margin:0}
-a{color:var(--teal);text-decoration:none}
-code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
-  background:var(--line2);padding:1px 5px;border-radius:5px}
-.num{font-variant-numeric:tabular-nums}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top-in{max-width:var(--maxw);margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
-.brand b{font-size:14px;letter-spacing:.02em;white-space:nowrap}
-.brand span{font-size:12px;color:var(--mute);white-space:nowrap}
-.nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
-.nav a{font-size:12.5px;color:var(--ink2);padding:5px 9px;border-radius:8px}
-.nav a:hover{background:var(--line2);color:var(--ink)}
-section{padding:26px 0 6px;scroll-margin-top:64px}
-section > h2{font-size:19px;margin-bottom:4px}
-section > .hint{font-size:13px;color:var(--mute);margin-bottom:14px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+/* 实盘组合页 —— 只放本页独有布局；全局组件由 hanako-glass.css 提供 */
+section{padding:22px 0 2px;scroll-margin-top:70px}
+section > h2{font-family:var(--font-display);font-size:1.05rem;font-weight:400;color:var(--text-primary);letter-spacing:-.01em;margin-bottom:4px}
+section > .hint{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:300;line-height:1.6}
+.meta{font-size:11px;color:var(--muted);font-weight:300}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+a.pill-tab{text-decoration:none;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:4px}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:var(--shadow);padding:14px 14px 12px}
-.kpi .k{font-size:11.5px;letter-spacing:.04em;color:var(--mute)}
-.kpi .v{font-size:21px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi .s{font-size:11.5px;color:var(--mute);margin-top:3px}
-.pos{color:var(--teal)} .neg{color:var(--red)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:var(--shadow);padding:16px 16px 12px;margin-top:14px;overflow-x:auto}
-.card h3{font-size:13px;color:var(--ink2);margin-bottom:8px}
-table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
-th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line2);vertical-align:middle}
-th{color:var(--mute);font-weight:600;font-size:12px;text-align:right}
-th:first-child,td:first-child{text-align:left}
-tr:last-child td{border-bottom:0}
-tr.sub td{background:transparent;color:var(--ink2);font-size:12.5px}
-tr.sub td:first-child{padding-left:20px}
-tr.tot td{font-weight:650;border-top:1px solid var(--line)}
-td .muted,.muted{color:var(--mute)}
-.frozen{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:6px;
-  padding:0 4px;color:var(--mute);margin-left:4px;vertical-align:1px}
-.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;font-weight:600}
-.pill.done{background:var(--teal-bg);color:var(--teal)}
-.pill.ready{background:var(--blue-bg);color:var(--blue)}
-.pill.progress{background:var(--line2);color:var(--ink)}
-.pill.overdue{background:var(--red-bg);color:var(--red)}
-.pill.waiting{background:var(--line2);color:var(--ink2)}
-.bar{height:6px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
-.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:6px}
+.stat-card{padding:12px 8px}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:3px;font-weight:300}
+.stat-card .val.pos{color:var(--fall)}
+.stat-card .val.neg{color:var(--rise)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.pos{color:var(--fall)} .neg{color:var(--rise)} .muted{color:var(--muted)}
+.glass-card h3{font-family:var(--font-display);font-size:14px;font-weight:400;color:var(--text-primary);margin-bottom:6px}
+.table-shell{overflow-x:auto}
+.table-scroll{overflow-x:auto}
+.data-table th,.data-table td{text-align:right;white-space:nowrap;padding:7px 6px;font-size:11.5px}
+.data-table th{text-transform:none;letter-spacing:0;font-size:10.5px}
+.data-table th:first-child,.data-table td:first-child{text-align:left}
+.data-table td{font-family:var(--font-mono);font-weight:400}
+.data-table td:first-child{font-family:var(--font-body)}
+tr.sub td{color:var(--text-secondary)}
+tr.sub td:first-child{padding-left:18px}
+tr.tot td{font-weight:600;border-top:1px solid var(--border)}
+tr.tot td:first-child{font-family:var(--font-body)}
+.frozen{display:inline-block;font-size:9px;border:1px solid var(--border);border-radius:4px;
+  padding:0 4px;color:var(--muted);margin-left:4px;vertical-align:1px}
+.pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:6px;font-weight:500;border:1px solid transparent}
+.pill.done{background:rgba(16,185,129,.12);color:var(--rise);border-color:rgba(16,185,129,.2)}
+.pill.ready{background:var(--accent-subtle);color:var(--accent);border-color:var(--accent-border)}
+.pill.progress{background:var(--bg-surface);color:var(--text-secondary);border-color:var(--border)}
+.pill.overdue{background:rgba(239,68,68,.12);color:var(--fall);border-color:rgba(239,68,68,.2)}
+.pill.waiting{background:transparent;color:var(--muted);border-color:var(--border)}
+.bar{height:5px;border-radius:3px;background:var(--bg-surface);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
 @media (max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.phases{grid-template-columns:1fr}}
-.ph{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px}
-.ph h4{font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.ph .due{font-size:11.5px;color:var(--mute);margin-top:2px}
-.ph ul{list-style:none;margin:9px 0 0;padding:0;font-size:12.5px}
+.ph{padding:12px;margin-bottom:0}
+.ph h4{font-family:var(--font-display);font-size:12.5px;font-weight:400;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ph .due{font-size:10.5px;color:var(--muted);margin-top:2px}
+.ph ul{list-style:none;margin:8px 0 0;padding:0;font-size:11px}
 .ph li{display:flex;justify-content:space-between;gap:6px;padding:2px 0}
-.ph .g{color:var(--mute)}
-.ph .pe{font-size:11px;color:var(--ink2);margin-top:8px}
-.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 12px;align-items:end}
+.ph .g{color:var(--muted)}
+.ph .pe{font-size:10.5px;color:var(--text-secondary);margin-top:7px}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 10px;align-items:end}
 @media (max-width:900px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.form label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
-input,select,textarea{width:100%;font:13px/1.4 inherit;padding:7px 8px;border:1px solid var(--line);
-  border-radius:8px;background:var(--card);color:var(--ink)}
-textarea{min-height:34px;resize:vertical}
-button{font:13px/1.4 inherit;padding:8px 13px;border-radius:9px;border:1px solid var(--teal);
-  background:var(--teal);color:#fff;cursor:pointer;font-weight:600}
-button.ghost{background:transparent;color:var(--teal)}
-button.sm{padding:4px 8px;font-size:11.5px;border-radius:7px}
-.msg{font-size:12.5px;margin:6px 0 0}
-.notes{font-size:12.5px;color:var(--ink2);margin-top:8px}
+.form label{display:block;font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:500;letter-spacing:.03em;text-transform:uppercase}
+.form .glass-input,.form .glass-select{width:100%}
+.msg{font-size:11px;margin:6px 0 0;color:var(--muted)}
+.notes{font-size:11.5px;color:var(--text-secondary);margin-top:8px;line-height:1.65}
 .notes div{padding:2px 0}
 #chart{width:100%;height:450px}
-.foot{font-size:12px;color:var(--mute);padding:30px 0 46px;line-height:1.7}
-.warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;
-  font-size:12.5px;margin-top:10px}
+.foot{font-size:10.5px;color:var(--muted);padding:26px 0 40px;line-height:1.7}
+.warn{background:var(--accent-subtle);color:var(--accent);border:1px solid var(--accent-border);
+  border-radius:10px;padding:9px 12px;font-size:11.5px;margin-top:10px}
 .warn ul{margin:0;padding-left:18px}
 """
+
+PARTICLE_JS = """(function(){var c=document.getElementById("bg-canvas"),w=c.width=window.innerWidth,h=c.height=window.innerHeight;var ctx=c.getContext("2d"),N=60;var p=[];for(var i=0;i<N;i++)p.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,o:Math.random()*.4+.1});function draw(){ctx.clearRect(0,0,w,h);for(var i=0;i<N;i++){var P=p[i];P.x+=P.vx;P.y+=P.vy;if(P.x<0)P.x=w;if(P.x>w)P.x=0;if(P.y<0)P.y=h;if(P.y>h)P.y=0;ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,Math.PI*2);ctx.fillStyle="rgba(245,158,11,"+P.o+")";ctx.fill()}for(var i=0;i<N;i++){for(var j=i+1;j<N;j++){var dx=p[i].x-p[j].x,dy=p[i].y-p[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<100){ctx.beginPath();ctx.moveTo(p[i].x,p[i].y);ctx.lineTo(p[j].x,p[j].y);ctx.strokeStyle="rgba(245,158,11,"+((100-dist)/100*.06)+")";ctx.stroke()}}}requestAnimationFrame(draw)}draw();window.addEventListener("resize",function(){w=c.width=window.innerWidth;h=c.height=window.innerHeight})})();"""
 
 
 def _e(v):
@@ -187,8 +152,8 @@ def render(snap):
         ('待投现金', _n(k.get('cash_wan')), '万元待投'),
     ]
     kpi_html = ''.join(
-        f'<div class="kpi"><div class="k">{t}</div><div class="v {_cls(v) if t == "累计盈亏" else ""}">{_e(v)}</div>'
-        f'<div class="s">{_e(s)}</div></div>' for t, v, s in kpi_cards)
+        f'<div class="stat-card"><div class="val {_cls(v) if t == "累计盈亏" else ""}">{_e(v)}</div>'
+        f'<div class="lbl">{_e(t)}</div><div class="kpi-sub">{_e(s)}</div></div>' for t, v, s in kpi_cards)
 
     # ── 持仓明细：类别 → 目标 → 子基金 ──
     hold_rows = []
@@ -267,7 +232,7 @@ def render(snap):
             pe_txt = (f'<div class="pe">提前条件：PE 分位 &lt; {p["pe_below"]:.0f}% · '
                       f'当前 {_n(pe.get("pct"), 1)}% · {"满足" if p.get("pe_ok") else "未满足"}</div>')
         phase_cards.append(
-            f'<div class="ph"><h4><span>{_e(p.get("name"))}</span><span class="pill {cls}">{_e(label)}</span></h4>'
+            f'<div class="glass-card ph"><h4><span>{_e(p.get("name"))}</span><span class="pill {cls}">{_e(label)}</span></h4>'
             f'<div class="due">最晚 {_e(p.get("due"))}{" · 还差 " + _n(p.get("gap_wan")) + " 万" if float(p.get("gap_wan") or 0) > 0 else ""}</div>'
             f'<ul>{items}</ul>{pe_txt}</div>')
 
@@ -277,8 +242,8 @@ def render(snap):
         order_rows = ''.join(
             f'<tr><td>{_e(o.get("name"))}</td><td>{"买入" if o.get("side") == "buy" else "卖出"}</td>'
             f'<td class="num">{_n(o.get("amount_wan"))}</td><td>{_e(o.get("phase"))}</td></tr>' for o in orders)
-        order_tbl = ('<table><thead><tr><th>标的</th><th>方向</th><th>金额（万元）</th><th>所属阶段</th></tr></thead>'
-                     f'<tbody>{order_rows}</tbody></table>')
+        order_tbl = ('<div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>方向</th><th>金额（万元）</th><th>所属阶段</th></tr></thead>'
+                     f'<tbody>{order_rows}</tbody></table></div>')
     else:
         order_tbl = '<p class="muted" style="font-size:13px">当前没有触发再平衡或建仓指令。</p>'
     rb_notes = ''.join(f'<div>{_e(n)}</div>' for n in (rb.get('notes') or []))
@@ -301,12 +266,12 @@ def render(snap):
         f'<td class="num">{_n(t.get("shares_wan"), 4) if t.get("shares_wan") is not None else "—"}</td>'
         f'<td class="num">{_n(t.get("nav"), 4)}</td><td class="num">{_n(t.get("fee_wan"))}</td>'
         f'<td class="muted">{_e(t.get("note") or "")}</td>'
-        f'<td><button class="sm ghost" onclick="delTrade(\'{_e(t.get("id"))}\')">删除</button></td></tr>'
+        f'<td><button class="btn-glass" onclick="delTrade(\'{_e(t.get("id"))}\')">删除</button></td></tr>'
         for t in trades)
     cf_tr = ''.join(
         f'<tr><td>{_e(c.get("date"))}</td><td class="num">{_n(c.get("amount_wan"))}</td>'
         f'<td class="muted">{_e(c.get("note") or "")}</td>'
-        f'<td><button class="sm ghost" onclick="delCashflow(\'{_e(c.get("id"))}\')">删除</button></td></tr>'
+        f'<td><button class="btn-glass" onclick="delCashflow(\'{_e(c.get("id"))}\')">删除</button></td></tr>'
         for c in cashflows)
     div_tr = ''.join(
         f'<tr><td>{_e(d.get("ex_date"))}</td><td>{_e(d.get("code"))} · {_e(d.get("name"))}</td>'
@@ -336,27 +301,37 @@ def render(snap):
     history_json = json.dumps(hist, ensure_ascii=False)
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<script>(function(){{try{{var s=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=s}}catch(e){{}}}})();</script>
 <title>实盘组合 · {_e(target_total)} 万</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/hanako-glass.css">
 <style>{CSS}</style>
 </head><body>
-<div class="top"><div class="top-in">
-  <div class="brand"><b>实盘组合</b><span>场外 {_n(target_total, 0)} 万 · 数据 {asof} · 刷新 {_e(snap.get('updated') or '')}</span></div>
-  <div class="nav">
-    <a href="#overview">总览</a><a href="#holdings">持仓</a><a href="#phases">阶段</a>
-    <a href="#rebalance">再平衡</a><a href="#trades">交易</a><a href="#cashflows">流水</a><a href="#data">数据</a>
-  </div>
-</div></div>
-<div class="wrap">
+<canvas id="bg-canvas"></canvas>
+<script>{PARTICLE_JS}</script>
+<div class="app-container">
+<nav id="top-nav"></nav>
+<div class="page-header">
+  <h1>实盘组合</h1>
+  <span class="meta">场外 {_n(target_total, 0)} 万 · 数据 {asof} · 刷新 {_e(snap.get('updated') or '')}</span>
+</div>
+<div class="tabs">
+  <a class="pill-tab" href="#overview">总览</a><a class="pill-tab" href="#holdings">持仓</a><a class="pill-tab" href="#phases">阶段</a>
+  <a class="pill-tab" href="#rebalance">再平衡</a><a class="pill-tab" href="#trades">交易</a><a class="pill-tab" href="#cashflows">流水</a><a class="pill-tab" href="#data">数据</a>
+</div>
 
 <section id="overview">
   <h2>总览</h2>
   <p class="hint">市值 = Σ(份额 × 最新净值) + 待投现金；盈亏 = 市值 − 累计净投入。净值日期 {_e(snap.get('nav_date'))}。</p>
   <div class="kpis">{kpi_html}</div>
   {warn_html}
-  <div class="card"><h3>净值走势（市值 / 累计投入 / 累计盈亏，单位：万元）</h3>
+  <div class="chart-card"><div class="chart-title">净值走势（市值 / 累计投入 / 累计盈亏，单位：万元）</div>
     <div id="chart"></div>
   </div>
 </section>
@@ -364,8 +339,8 @@ def render(snap):
 <section id="holdings">
   <h2>持仓明细</h2>
   <p class="hint">{_e(hold_hint)}</p>
-  <div class="card">
-    <table><thead><tr>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr>
       <th>标的</th><th>目标权重</th><th>目标金额</th><th>份额</th><th>净值</th>
       <th>市值</th><th>成本</th><th>盈亏</th><th>盈亏%</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th>
     </tr></thead><tbody>{''.join(hold_rows)}</tbody></table>
@@ -381,15 +356,15 @@ def render(snap):
 <section id="rebalance">
   <h2>再平衡</h2>
   <p class="hint">{_e(rb_rule)}</p>
-  <div class="card">{order_tbl}<div class="notes">{rb_notes}</div></div>
-  <div class="card"><h3>目标与偏离</h3>
-    <table><thead><tr><th>标的</th><th>目标权重</th><th>目标金额</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
-    <tbody>{targets_tbl}</tbody></table>
+  <div class="glass-card">{order_tbl}<div class="notes">{rb_notes}</div></div>
+  <div class="glass-card"><h3>目标与偏离</h3>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>目标权重</th><th>目标金额</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
+    <tbody>{targets_tbl}</tbody></table></div>
     <div class="notes" style="margin-top:10px">
-      <label style="font-size:11px;color:var(--mute)">目标总额（万元）</label>
+      <label style="font-size:10px;color:var(--muted)">目标总额（万元）</label>
       <span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px">
-        <input id="targetTotal" type="number" step="1" value="{_e(target_total)}" style="width:110px">
-        <button class="sm" onclick="saveTarget()">保存</button>
+        <input id="targetTotal" class="glass-input" type="number" step="1" value="{_e(target_total)}" style="width:110px">
+        <button class="btn-glass btn-accent" onclick="saveTarget()">保存</button>
         <span id="targetMsg" class="msg"></span>
       </span>
     </div>
@@ -400,18 +375,18 @@ def render(snap):
   <h2>交易记录</h2>
   <p class="hint">买入填金额（万元）；卖出填份额（万份）。费用留空 = 按自动抓取的费率计算。日期取当日或之后的第一个净值。</p>
   <div class="form">
-    <div><label>日期</label><input id="tDate" type="date" value="{asof}"></div>
-    <div><label>标的</label><select id="tCode">{opts}</select></div>
-    <div><label>方向</label><select id="tSide"><option value="buy">买入</option><option value="sell">卖出</option></select></div>
-    <div><label>金额（万元）</label><input id="tAmt" type="number" step="0.01" placeholder="买入必填"></div>
-    <div><label>份额（万份）</label><input id="tShares" type="number" step="0.0001" placeholder="卖出必填"></div>
-    <div><label>费用（万元，可空）</label><input id="tFee" type="number" step="0.0001"></div>
-    <div><label>备注</label><input id="tNote" type="text"></div>
-    <div><button onclick="saveTrade()">保存交易</button></div>
+    <div><label>日期</label><input id="tDate" class="glass-input" type="date" value="{asof}"></div>
+    <div><label>标的</label><select id="tCode" class="glass-select">{opts}</select></div>
+    <div><label>方向</label><select id="tSide" class="glass-select"><option value="buy">买入</option><option value="sell">卖出</option></select></div>
+    <div><label>金额（万元）</label><input id="tAmt" class="glass-input" type="number" step="0.01" placeholder="买入必填"></div>
+    <div><label>份额（万份）</label><input id="tShares" class="glass-input" type="number" step="0.0001" placeholder="卖出必填"></div>
+    <div><label>费用（万元，可空）</label><input id="tFee" class="glass-input" type="number" step="0.0001"></div>
+    <div><label>备注</label><input id="tNote" class="glass-input" type="text"></div>
+    <div><button class="btn-glass btn-accent" onclick="saveTrade()">保存交易</button></div>
   </div>
   <p id="tradeMsg" class="msg"></p>
-  <div class="card">
-    <table><thead><tr><th>日期</th><th>标的</th><th>方向</th><th>金额</th><th>份额</th><th>净值</th><th>费用</th><th>备注</th><th></th></tr></thead>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr><th>日期</th><th>标的</th><th>方向</th><th>金额</th><th>份额</th><th>净值</th><th>费用</th><th>备注</th><th></th></tr></thead>
     <tbody>{trade_tr}</tbody></table>
   </div>
 </section>
@@ -420,25 +395,25 @@ def render(snap):
   <h2>资金流水</h2>
   <p class="hint">入金填正数，出金填负数。累计净投入 = 入金 − 出金。</p>
   <div class="form">
-    <div><label>日期</label><input id="cDate" type="date" value="{asof}"></div>
-    <div><label>金额（万元，正=入金）</label><input id="cAmt" type="number" step="0.01"></div>
-    <div><label>备注</label><input id="cNote" type="text"></div>
-    <div><button onclick="saveCashflow()">保存流水</button></div>
+    <div><label>日期</label><input id="cDate" class="glass-input" type="date" value="{asof}"></div>
+    <div><label>金额（万元，正=入金）</label><input id="cAmt" class="glass-input" type="number" step="0.01"></div>
+    <div><label>备注</label><input id="cNote" class="glass-input" type="text"></div>
+    <div><button class="btn-glass btn-accent" onclick="saveCashflow()">保存流水</button></div>
   </div>
   <p id="cfMsg" class="msg"></p>
-  <div class="card">
-    <table><thead><tr><th>日期</th><th>金额（万元）</th><th>备注</th><th></th></tr></thead>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr><th>日期</th><th>金额（万元）</th><th>备注</th><th></th></tr></thead>
     <tbody>{cf_tr}</tbody></table>
   </div>
 </section>
 
 <section id="data">
   <h2>分红与数据</h2>
-  <div class="card"><h3>分红再投记录</h3>
-    <table><thead><tr><th>除息日</th><th>基金</th><th>每 10 份分红</th><th>净值</th><th>新增份额（万份）</th><th>折合金额（万元）</th></tr></thead>
-    <tbody>{div_tr or '<tr><td colspan="6" class="muted">暂无分红记录</td></tr>'}</tbody></table>
+  <div class="glass-card"><h3>分红再投记录</h3>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>除息日</th><th>基金</th><th>每 10 份分红</th><th>净值</th><th>新增份额（万份）</th><th>折合金额（万元）</th></tr></thead>
+    <tbody>{div_tr or '<tr><td colspan="6" class="muted">暂无分红记录</td></tr>'}</tbody></table></div>
   </div>
-  <div class="card"><h3>口径</h3>
+  <div class="glass-card"><h3>口径</h3>
     <div class="notes">
       <div>市值 = Σ(份额 × 最新单位净值) + 待投现金；待投现金 = 累计净入金 − 已买成本 + 卖出净额。</div>
       <div>盈亏 = 市值 − 累计净投入；盈亏% = 盈亏 ÷ 累计净投入。</div>
@@ -446,7 +421,7 @@ def render(snap):
       <div>资金加权年化（XIRR）：按每笔出入金的实际日期与现金流求解。</div>
     </div>
   </div>
-  <div class="card"><h3>数据来源</h3>
+  <div class="glass-card"><h3>数据来源</h3>
     <div class="notes">
       <div>净值：akshare `fund_open_fund_info_em`（单位净值走势），最新 {_e(snap.get('nav_date'))}。</div>
       <div>分红：同上，「分红送配详情」，按除息日再投为份额。</div>
@@ -467,27 +442,54 @@ def render(snap):
 <script src="../shared/js/echarts.min.js"></script>
 <script>
 const HIST = {history_json};
-(function(){{
+let chartEl = null;
+function renderChart() {{
   const el = document.getElementById('chart');
   if (!el || typeof echarts === 'undefined') return;
+  if (chartEl) chartEl.dispose();
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const tx = isDark ? '#999' : '#6E6E6E';
+  const sp = isDark ? 'rgba(200,200,200,0.08)' : 'rgba(128,128,128,0.1)';
+  const chartBg = isDark ? 'rgba(26,26,31,.6)' : 'rgba(255,255,255,.75)';
   const dates = HIST.map(d => d.date);
-  const c = echarts.init(el, null, {{renderer:'canvas'}});
-  c.setOption({{
-    backgroundColor: 'transparent',
+  chartEl = echarts.init(el, null, {{renderer:'canvas'}});
+  chartEl.setOption({{
+    backgroundColor: chartBg,
     tooltip: {{trigger:'axis'}},
-    legend: {{data:['市值','累计投入','累计盈亏'], textStyle:{{color:'#8a8175'}}, top:0}},
-    grid: {{left:56,right:20,top:34,bottom:30}},
-    xAxis: {{type:'category', data:dates, axisLabel:{{color:'#8a8175',fontSize:10}}, axisLine:{{lineStyle:{{color:'#e4dccd'}}}}}},
-    yAxis: {{type:'value', axisLabel:{{color:'#8a8175',fontSize:10}}, splitLine:{{lineStyle:{{color:'#efe8db'}}}}}},
+    legend: {{data:['市值','累计投入','累计盈亏'], bottom:0, textStyle:{{color:tx,fontSize:9}}}},
+    grid: {{left:'8%',right:'4%',top:12,bottom:92}},
+    xAxis: {{type:'category', data:dates, axisLabel:{{color:tx,fontSize:9}}, axisLine:{{lineStyle:{{color:sp}}}}}},
+    yAxis: {{type:'value', axisLabel:{{color:tx,fontSize:9}}, splitLine:{{lineStyle:{{color:sp}}}}}},
+    dataZoom: [
+      {{type:'inside'}},
+      {{type:'slider', height:10, bottom:52,
+        dataBackground:{{lineStyle:{{opacity:0}}, areaStyle:{{opacity:0}}}},
+        selectedDataBackground:{{lineStyle:{{opacity:0}}, areaStyle:{{opacity:0}}}},
+        borderColor:'rgba(139,139,144,.25)', fillerColor:'rgba(139,139,144,.12)',
+        handleSize:'80%', showDetail:false}}
+    ],
     series: [
-      {{name:'市值', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.value_wan), lineStyle:{{width:2,color:'#0f6656'}}, itemStyle:{{color:'#0f6656'}}}},
-      {{name:'累计投入', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.net_in_wan), lineStyle:{{width:2,color:'#2f4d86'}}, itemStyle:{{color:'#2f4d86'}}}},
-      {{name:'累计盈亏', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.pnl_wan), lineStyle:{{width:2,color:'#a35f14'}}, itemStyle:{{color:'#a35f14'}}}}
+      {{name:'市值', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.value_wan), lineStyle:{{width:2,color:'#E8A838'}}, itemStyle:{{color:'#E8A838'}}}},
+      {{name:'累计投入', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.net_in_wan), lineStyle:{{width:2,color:'#539BF5'}}, itemStyle:{{color:'#539BF5'}}}},
+      {{name:'累计盈亏', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.pnl_wan), lineStyle:{{width:2,color:'#FF6B6B'}}, itemStyle:{{color:'#FF6B6B'}}}}
     ]
   }});
-  window.addEventListener('resize', ()=>c.resize());
-}})();
-
+}}
+renderChart();
+window.addEventListener('resize', () => {{ if (chartEl) chartEl.resize(); }});
+function toggleTheme() {{
+  var h = document.documentElement;
+  h.setAttribute('data-theme-switching', '');
+  var n = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  h.dataset.theme = n;
+  localStorage.setItem('theme', n);
+  requestAnimationFrame(function() {{ requestAnimationFrame(function() {{ h.removeAttribute('data-theme-switching'); }}); }});
+  renderChart();
+}}
+</script>
+<script src="../shared/js/nav.js"></script>
+<script>Nav.init({{brandIcon:'💼', brandText:'实盘组合', currentPage:'portfolio'}});</script>
+<script>
 async function post(url, body) {{
   const r = await fetch(url, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(body)}});
   const j = await r.json().catch(()=>({{}}));
