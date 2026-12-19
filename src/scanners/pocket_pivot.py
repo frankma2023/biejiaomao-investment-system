@@ -4,7 +4,7 @@
 五步规则：
   1. 趋势基础: close > SMA50, SMA50斜率>0, close > SMA10
   2. 日内行为: 收盘位置≥50%, 阳线
-  3. 成交量: vol > 过去10日最大阴线量
+  3. 成交量: vol > 过去10日最大下跌日量（下跌日 = close < 前日收盘）
   4. 延伸区: 距65日低点≤50%
   5. RS确认: RPS_20≥80 或 RPS_250≥80
 
@@ -116,8 +116,9 @@ def detect(klines, params=None, rs_info=None):
         vol_ratio = 0
         max_down_vol = 0
         has_down = False
-        for j in range(max(0, i-VOL_LB), i):
-            if klines[j].get('close') and klines[j].get('open') and klines[j]['close'] < klines[j]['open']:
+        for j in range(max(1, i-VOL_LB), i):
+            prev_close = klines[j-1].get('close')
+            if klines[j].get('close') and prev_close and klines[j]['close'] < prev_close:
                 v = klines[j].get('volume') or 0
                 if v > max_down_vol: max_down_vol = v
                 has_down = True
@@ -125,7 +126,7 @@ def detect(klines, params=None, rs_info=None):
             vol_ratio = k['volume'] / max_down_vol if max_down_vol > 0 else 0
             if k['volume'] <= max_down_vol: continue
         elif VOL_FB:
-            # 无阴线退化为50日均量
+            # 无下跌日退化为50日均量
             if i >= 50:
                 vs = [klines[j]['volume'] for j in range(i-50,i) if klines[j].get('volume') is not None]
                 ma50v = sum(vs)/len(vs) if vs else 0

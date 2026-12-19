@@ -963,6 +963,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
     <div class="pg-section">
+        <div class="pg-date">2026-12-19</div>
+        <div class="pg-title">口袋支点 V1：下跌日定义修正为 close &lt; 前日收盘，历史信号重算</div>
+        <div class="pg-item done"><b>问题</b>　600309 在 2026-12-01 被 V1 判为口袋支点。V1 用「close &lt; open」找下跌日，规则是「close &lt; 前日收盘」。当天收盘 70.02 高于前日 69.19，不是下跌日；前 10 日下跌日最大量 3,184.97 万股，当日 2,464.10 万股，量不够。</div>
+        <div class="pg-item done"><b>修复</b>　<code>src/scanners/pocket_pivot.py</code> 下跌日改为 <code>close &lt; 前日收盘</code>；<code>docs/product/口袋支点识别引擎_产品需求书.md</code> 同步 8 处定义与公式。</div>
+        <div class="pg-item done"><b>验证</b>　600309 2026-12-01 信号消失；<code>.scratch/verify_vec.py</code> 40 只股票全历史对比 detect 与 detect_vec 均为 0 差异。</div>
+        <div class="pg-item done"><b>重算</b>　<code>scripts/fix_pocket_pivot_v1_history.py --apply</code> 重算 V1 2016-01-05..2026-09-11：旧 421,919 行，新 529,008 行，删除 46,825、新增 153,914、字段变化 82,235；重算前旧行备份到 <code>.scratch/pp_v1_backup_20261219.csv</code>。</div>
+        <div class="pg-item done"><b>校验</b>　随机 25 条 V1 行用引擎 <code>detect_for_stock</code> 复核，0 不一致；V1 rps 空值 420,994 → 0；V2 77,714 行未动。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">373. 规则口径先写进引擎测试，再重算历史</div><div class="ld">V1 用 <code>close &lt; open</code> 找下跌日，规则要求 <code>close &lt; 前日收盘</code>。这个差异不会报错，只会让历史信号悄悄偏多或偏少。修法：先改 PRD 定义，再改引擎，用向量化脚本与引擎逐只对比，最后才重算并抽样复核。</div></div>
+
+    <div class="pg-section">
         <div class="pg-date">2026-12-18</div>
         <div class="pg-title">日更卡死修复：超时只杀父进程，孤儿 worker 占住 stdout 管道</div>
         <div class="pg-item done"><b>症状</b>　12-17 21:00 的 Hanako-daily_update 卡在 34.CPA阶段判定，日志 23:30:22 后无任何输出，46.实盘组合 没跑，实盘组合页停在旧日期，用户 12-18 买入 5.5 万黄金后系统没有自动反映。</div>
