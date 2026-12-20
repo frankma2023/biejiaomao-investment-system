@@ -963,6 +963,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
     <div class="pg-section">
+        <div class="pg-date">2026-12-20</div>
+        <div class="pg-title">国证自由现金流（980092）成分调整：低买高卖是规则，未证明是收益来源</div>
+        <div class="pg-item done"><b>问题</b>　用户 m24874、m25149 要求：解释换股规则；说明纳入股与剔除股的比较规则；实盘 9 期与回溯 41 期对比；拉长持有期到今天；回答换手权重是否影响指数。</div>
+        <div class="pg-item done"><b>实现</b>　<code>docs/report/自由现金流成分调整/build_snapshot.py</code> 现算 10 次实盘与 41 次回溯调样，<code>make_report.py</code> 生成报告（8 章 + 附录 A–E，3 张 SVG 图），数据截至 2026-12-17。</div>
+        <div class="pg-item done"><b>结论</b>　调样前 250 日纳入股 2.92%、剔除股 9.45%（−6.53pp，95% CI [−11.87,−1.18]，唯一显著）→ 规则确实卖强买弱；调样后完整一期回溯 −0.78pp、实盘 −3.78pp，均不显著；拉长到 12-17 方向反转（回溯 +4.35pp、实盘 −2.68pp）；按权重计内部效应每季 −0.14pp / +0.23pp，与零无法区分。</div>
+        <div class="pg-item done"><b>发现</b>　2026-09-14 那期只换 5 进 5 出，但理杏仁成分接口要到 09-30 才更新（晚 11 个交易日），实盘该期用 09-29 快照当「调样前」，把 09-14 已生效的变化算进了后一期。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">374. 样本量够大不等于差异显著；显著性要布尔化后写进表</div><div class="ld">回溯 41 期均值差 −0.78pp，看起来有方向，但 95% CI [−2.72, 1.15] 跨零，不能说纳入股跑输。另：<code>np.bool_</code> 经 <code>json.dump(default=str)</code> 变成字符串 <code>"False"</code>，报告里 <code>if s.get('sig')</code> 恒真，「显著」列曾全部显示「是」。修法是在快照里显式 <code>bool()</code>。</div></div>
+
+    <div class="pg-section">
         <div class="pg-date">2026-12-19</div>
         <div class="pg-title">口袋支点 V1：下跌日定义修正为 close &lt; 前日收盘，历史信号重算</div>
         <div class="pg-item done"><b>问题</b>　600309 在 2026-12-01 被 V1 判为口袋支点。V1 用「close &lt; open」找下跌日，规则是「close &lt; 前日收盘」。当天收盘 70.02 高于前日 69.19，不是下跌日；前 10 日下跌日最大量 3,184.97 万股，当日 2,464.10 万股，量不够。</div>
