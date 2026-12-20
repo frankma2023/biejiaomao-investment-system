@@ -970,6 +970,7 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
         <div class="pg-item done"><b>结论</b>　调样前 250 日纳入股 2.92%、剔除股 9.45%（−6.53pp，95% CI [−11.87,−1.18]，唯一显著）→ 规则确实卖强买弱；调样后完整一期回溯 −0.78pp、实盘 −3.78pp，均不显著；拉长到 12-17 方向反转（回溯 +4.35pp、实盘 −2.68pp）；按权重计内部效应每季 −0.14pp / +0.23pp，与零无法区分。</div>
         <div class="pg-item done"><b>发现</b>　2026-09-14 那期只换 5 进 5 出，但理杏仁成分接口要到 09-30 才更新（晚 11 个交易日），实盘该期用 09-29 快照当「调样前」，把 09-14 已生效的变化算进了后一期。</div>
         <div class="pg-item done"><b>通俗版</b>　新增 <code>docs/report/自由现金流成分调整_通俗版/</code>（生成器 + index.html），原报告不动。新增第 3 章「什么是企业价值」与第 5 章「怎么判断纳入股和剔除股哪个更强」，用日常语言重写换股规则与比较方法。</div>
+        <div class="pg-item done"><b>方法论入库</b>　<code>index-research</code> 升到 v1.2.0，新增 §3.13「成分调整（换股）事件研究」：事件与基准日口径、等权与权重两套口径、delta + kept = internal 分解、权重合计恒等式的正确表述、已知口径坑与交付清单；已加入 §3.10 核对表、§八 自检清单、§九 最短路径。</div>
         <div class="pg-item done"><b>按权重口径</b>　补充 <code>build_weighted.py</code> → <code>data/weighted.json</code>；第 8 章改为按权重对比：组内归一化收益实盘 −1.17pp、换仓贡献 +1.22pp、留仓贡献 −0.98pp、合计 +0.23pp（95% CI [−0.49, +0.95]）；回溯合计 −0.14pp（CI [−0.84, +0.56]）。背景说明已更正：新股权重不必从留存股票出让；实盘 9 期有 6 期新纳入权重大于换出（平均 +5.16pp），回溯 41 期有 21 期（平均 −0.67pp）。</div>
     </div>
 
