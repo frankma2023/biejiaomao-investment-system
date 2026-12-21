@@ -963,6 +963,16 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
     <div class="pg-section">
+        <div class="pg-date">2026-12-21</div>
+        <div class="pg-title">报告样式统一：report-style.css 升级为「报告版 hanako-glass」</div>
+        <div class="pg-item done"><b>根因</b>　旧《红利回撤投资研究报告-V1.0》走 hanako-glass.css + 专属 CSS（Instrument Serif、玻璃卡、双列目录、左强调条）；新报告生成器内联的 <code>_shared/report-style.css</code> 是早期扁平浅色样式，无字体引入、无 TOC / figure / 阴影，且 <code>.rise/.fall</code> 颜色与规范相反。</div>
+        <div class="pg-item done"><b>修复</b>　重写 <code>report-style.css</code> 为报告版 hanako-glass（同一套 token、字体、玻璃卡与语义色：正向绿 / 风险红），新增 <code>.toc/.kpi/figure/figcaption/.disclaimer</code>；通俗版生成器补自动目录锚点、KPI 卡、figure 包装与 Google Fonts；7 份报告重新生成，Playwright 检查无报错。</div>
+        <div class="pg-item done"><b>技能</b>　<code>hanako-report</code> §6.1 改为：新报告统一读取并内联 <code>_shared/report-style.css</code>，不得复制 CSS 或混用两套；TOC / KPI / figure 结构写入规范。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">375. 报告样式先查「用的哪份 CSS」，再谈审美</div><div class="ld">旧报告好看不是因为审美多做了，而是走了 hanako-glass（字体、玻璃卡、目录、左强调条）；新报告生成器内联的是另一份扁平 CSS。统一到一份来源后，7 份报告一起变好。另：语义色 <code>.rise</code> 绿 / <code>.fall</code> 红曾在旧 CSS 里写反（按涨跌惯例），与报告规范冲突。</div></div>
+
+    <div class="pg-section">
         <div class="pg-date">2026-12-20</div>
         <div class="pg-title">国证自由现金流（980092）成分调整：低买高卖是规则，未证明是收益来源</div>
         <div class="pg-item done"><b>问题</b>　用户 m24874、m25149 要求：解释换股规则；说明纳入股与剔除股的比较规则；实盘 9 期与回溯 41 期对比；拉长持有期到今天；回答换手权重是否影响指数。</div>
