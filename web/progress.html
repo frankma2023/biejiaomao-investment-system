@@ -964,6 +964,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-21</div>
+        <div class="pg-title">小红书笔记「成分股换血笔记」三篇：沪深300、中证红利、国证自由现金流</div>
+        <div class="pg-item done"><b>需求</b>　用户 m27543 要求对比三个指数的成分股更新，解释为什么红利与自由现金流值得长期持有、沪深300 为何在 2007–2026 宽幅震荡。</div>
+        <div class="pg-item done"><b>产出</b>　<code>docs/article/成分股换血笔记/</code>：<code>build_data.py</code> + <code>make_notes.py</code> + <code>data/snapshot.json</code> + 三篇 <code>index.html</code>（01 沪深300十九年原地踏步 / 02 三大指数换股实测 / 03 为什么红利和现金流能赢），每篇 5 张图（PNG+SVG，240 dpi），约 2,700 字，数据截至 2026-12-18。</div>
+        <div class="pg-item done"><b>关键数字</b>　沪深300 2007-10-16 的 5877.2 点到 2026-12-18 的 3990.7 点（−32.1%，年化 −2.00%），市盈率 50.5→13.2 倍，隐含盈利年化 +5.1%；2013–2026 全收益年化 5.75% / 10.35% / 15.79%（回溯）。沪深300 40 次调样：纳入组事前 +60.8%、剔除组 −9.3%，事后完整一期 −6.8pp（CI −11.8~−1.7）；换出权重 1.11%，中证红利 16.3%，现金流实盘 20.7%、回溯 29.0%。</div>
+        <div class="pg-item done"><b>修复</b>　事件图与起点图共用 <code>p4.png</code> 互相覆盖，事件图改 <code>p5</code>；两处脚注与红底提醒文字被右裁，已缩短或改两行；负值标签改亮色；<code>range_2007</code> 已是百分数再乘 100 的溢出；三篇正文从 2,085/2,059/2,250 字补到 2,759/2,744/2,645 字，封面同步改为「约 2,700 字」。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">378. 封面写「全文约 N 字」，收尾前必须脚本数一遍</div><div class="ld">三篇笔记先图后文，封面写「全文约 3,000 字」，去掉 HTML 标签实际只有 2,085 / 2,059 / 2,250 字。补写与删减之后声明和实际又对不上。做法：交付前用 <code>re.sub(r'<[^>]+>','',html)</code> 去标签计数，再把封面文字改到同一量级；图表里的每个数字直接取快照，不手写。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-21</div>
         <div class="pg-title">中证红利（000922）子样本稳健性：只看 2020 年以来</div>
         <div class="pg-item done"><b>问题</b>　用户 m27380 问：只用 2020 年以后的数据，成分调整研究的结论会不会变。</div>
         <div class="pg-item done"><b>口径</b>　2020 年以来的 7 次调样（2020-12-14 至 2026-12-14），差值 = 纳入股 − 剔除股（等权），差值的 t 分布 95% 置信区间。</div>
