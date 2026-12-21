@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-21</div>
+        <div class="pg-title">中证红利（000922）子样本稳健性：只看 2020 年以来</div>
+        <div class="pg-item done"><b>问题</b>　用户 m27380 问：只用 2020 年以后的数据，成分调整研究的结论会不会变。</div>
+        <div class="pg-item done"><b>口径</b>　2020 年以来的 7 次调样（2020-12-14 至 2026-12-14），差值 = 纳入股 − 剔除股（等权），差值的 t 分布 95% 置信区间。</div>
+        <div class="pg-item done"><b>结果</b>　完整一期 +0.55pp（CI [−5.22, 6.32]，n=7）、250 日 −1.19pp（CI [−5.99, 3.61]，n=5）、指数 − 等权旧成分 +1.19pp（CI [−0.72, 3.11]，n=7），均不显著，主结论不变。</div>
+        <div class="pg-item done"><b>变化</b>　120 日 +10.69pp（CI [4.81, 16.57]，n=6）、调样前 250 日 +21.24pp（CI [15.65, 26.83]，n=7）变为显著，方向指向纳入股更强，与「低买高卖」相反。n 小且 6 个口径并看，不据此改写结论。</div>
+        <div class="pg-item done"><b>报告</b>　在 <code>docs/report/中证红利成分调整_通俗版/</code> 新增 5.2 节与表 1b，生成器与快照加入 <code>sub2020</code>、<code>sub2020_ex2026</code>、<code>val_2020</code>；估值特征仍成立（股息率 7/7 更高）。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">377. 子样本稳健性要一并报告「哪些原本不显著的变显著」</div><div class="ld">只看 2020 年以来的 7 次调样，中证红利完整一期仍不显著，但 120 日（n=6）与调样前 250 日（n=7）变得显著。写「结论不变」之前必须先数一遍有多少个口径变了，并说明小样本与多口径并看；只报主结论会掩盖方向变化。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-21</div>
         <div class="pg-title">中证红利（000922）成分调整：换股不产生显著超额，保留高股息与低市盈率特征</div>
         <div class="pg-item done"><b>问题</b>　用户 m26566 要求把 980092 的成分更迭研究套到中证红利上。</div>
         <div class="pg-item done"><b>数据</b>　用理杏仁历史成分接口重建 19 次调样（2009-01-05 至 2026-12-14，每次换 20 只，2019 年 21 只）。</div>
