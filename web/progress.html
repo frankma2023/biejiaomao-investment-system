@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-21</div>
+        <div class="pg-title">中证红利（000922）成分调整：换股不产生显著超额，保留高股息与低市盈率特征</div>
+        <div class="pg-item done"><b>问题</b>　用户 m26566 要求把 980092 的成分更迭研究套到中证红利上。</div>
+        <div class="pg-item done"><b>数据</b>　用理杏仁历史成分接口重建 19 次调样（2009-01-05 至 2026-12-14，每次换 20 只，2019 年 21 只）。</div>
+        <div class="pg-item done"><b>结果</b>　完整一期（n=19）纳入 9.31% vs 剔除 9.50%，差 −0.19pp，95% CI [−7.52, 7.14]；60/120/250 日与「拿到今天」全部跨 0。指数全收益 vs 等权旧成分（n=15）10.41% vs 7.38%，差 +3.03pp，CI [−1.94, 8.00]。按权重（n=5）换股净影响 +0.06pp，CI [−2.44, 2.57]。</div>
+        <div class="pg-item done"><b>特征</b>　调样前纳入股股息率中位 6.05% vs 剔除股 2.01%，11 期全部更高；市盈率 13.03 vs 18.43，9 期更低、2 期更高。当前指数 PE 8.98（2016 年以来 85.3% 分位），股息率 4.08%（23.4% 分位）。</div>
+        <div class="pg-item done"><b>报告</b>　新增 <code>docs/report/中证红利成分调整_通俗版/</code>（build_snapshot.py + make_report.py + index.html），章节结构与 980092 通俗版一致，附录 A–E。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">376. 「复利累计差距大」不等于「每期都赢」</div><div class="ld">中证红利 19 期累计：纳入股 231.95% vs 剔除股 177.62%，看似差距明显；逐期看纳入股只赢 10 期、输 9 期，每期均值差全都不显著。报告里写「这个差距来自前期」时要先跑逐期累计表，否则措辞会与数据矛盾。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-21</div>
         <div class="pg-title">报告样式统一：report-style.css 升级为「报告版 hanako-glass」</div>
         <div class="pg-item done"><b>根因</b>　旧《红利回撤投资研究报告-V1.0》走 hanako-glass.css + 专属 CSS（Instrument Serif、玻璃卡、双列目录、左强调条）；新报告生成器内联的 <code>_shared/report-style.css</code> 是早期扁平浅色样式，无字体引入、无 TOC / figure / 阴影，且 <code>.rise/.fall</code> 颜色与规范相反。</div>
         <div class="pg-item done"><b>修复</b>　重写 <code>report-style.css</code> 为报告版 hanako-glass（同一套 token、字体、玻璃卡与语义色：正向绿 / 风险红），新增 <code>.toc/.kpi/figure/figcaption/.disclaimer</code>；通俗版生成器补自动目录锚点、KPI 卡、figure 包装与 Google Fonts；7 份报告重新生成，Playwright 检查无报错。</div>
