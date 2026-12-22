@@ -163,6 +163,43 @@ function renderWide(da, date) {
   if (el) el.innerHTML = h;
 }
 
+function redSummaryTable(list, rmL, date) {
+  var fmt = function (v, d) { return (v == null || isNaN(v)) ? '—' : Number(v).toFixed(d); };
+  var pc = function (v) { return (v == null || isNaN(v)) ? '—' : (Math.round(v * 10) / 10) + '%'; };
+  var th = function (txt, span, align) {
+    return '<th' + (span ? ' colspan="' + span + '"' : '') + ' style="padding:4px 6px;border-bottom:1px solid var(--border);text-align:' + (align || 'right') + ';font-weight:600;color:var(--muted);white-space:nowrap">' + txt + '</th>';
+  };
+  var h = '';
+  h += '<div class="section-hdr">📋 红利指数全指标一览</div>';
+  h += '<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.62rem">';
+  h += '<tr>' + th('指数', 0, 'left') + th('情绪与位置', 4, 'center') + th('估值绝对值', 3, 'center') + th('近3年历史分位', 3, 'center') + th('近10年历史分位', 3, 'center') + '</tr>';
+  h += '<tr>' + th('拥挤度') + th('恐慌贪婪') + th('股债息差') + th('温度计') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + '</tr>';
+  list.forEach(function (x, i) {
+    var r = rmL[i] || {};
+    var m = x.metrics || {};
+    var cw = r.crowding || {}, fg = r.fear_greed || {}, sp = r.spread || {}, tp = r.temperature || {};
+    var short = x.pct_basis === 'since_listing';
+    var star = short ? '<sup style="color:#f59e0b">*</sup>' : '';
+    var td = function (txt) { return '<td style="padding:3px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap">' + txt + '</td>'; };
+    h += '<tr>';
+    h += '<td style="padding:3px 6px;border-bottom:1px solid var(--border);white-space:nowrap"><a href="../dividend-advice-detail.html?code=' + x.code + (date ? '&date=' + date : '') + '" style="color:var(--text-primary);text-decoration:none">' + x.name + '<span style="color:var(--muted);font-family:var(--font-mono);font-size:0.58rem"> ' + x.code + '</span></a>' + star + '</td>';
+    h += td(fmt(cw.score, 1) + (cw.level ? ' <span style="color:var(--muted)">' + cw.level + '</span>' : ''));
+    h += td(fmt(fg.score, 1) + (fg.level ? ' <span style="color:var(--muted)">' + fg.level + '</span>' : ''));
+    h += td(sp.value != null ? fmt(sp.value, 2) + 'pp' : '—');
+    h += td(tp.value != null ? fmt(tp.value, 0) + ' <span style="color:var(--muted)">' + String(tp.label || '').split('（')[0] + '</span>' : '—');
+    h += td(fmt(m.pe && m.pe.current != null ? m.pe.current : (x.valuation && x.valuation.pe), 2));
+    h += td(fmt(m.pb && m.pb.current != null ? m.pb.current : (x.valuation && x.valuation.pb), 2));
+    h += td((m.dyr && m.dyr.current != null ? m.dyr.current : (x.valuation && x.valuation.dyr)) != null ? fmt(m.dyr && m.dyr.current != null ? m.dyr.current : x.valuation.dyr, 2) + '%' : '—');
+    h += td(pc(m.pe && m.pe['3y_pct'])) + td(pc(m.pb && m.pb['3y_pct'])) + td(pc(m.dyr && m.dyr['3y_pct']));
+    h += td(pc(m.pe && m.pe['10y_pct'])) + td(pc(m.pb && m.pb['10y_pct'])) + td(pc(m.dyr && m.dyr['10y_pct']));
+    h += '</tr>';
+  });
+  h += '</table>';
+  h += '<div style="font-size:0.6rem;color:var(--muted);margin-top:6px;line-height:1.8">口径：分位为窗口内 ≤ 当前值的占比（3 年 = 750 个交易日，10 年 = 2,440 个交易日）；PE/PB 分位越高越贵，股息率分位越高说明股息率相对历史越高。带 <sup style="color:#f59e0b">*</sup> 的指数上市不足 3 年，3 年与 10 年分位均为上市以来口径。数据日期：' + (date || '—') + '。</div>';
+  h += '</div>';
+  return h;
+}
+
 // 指数投资 tab 切换
 function switchIvTab(tab) {
   ['ov','red','wide','fcf','coal','hk','broker','bean','color'].forEach(function(t) {
@@ -206,6 +243,11 @@ async function load() {
     ovHtml += '<div style="color:var(--muted);margin-top:4px">⚠️ 无效信号：PB分位择时（53%≈随机）、息差 &lt;2.5% 买入（51%≈随机）、估值分位短线择时——别用</div>';
     ovHtml += '</div>';
     ovHtml += '<div class="card"><div class="ct">📈 红利标的全收益对比（起点=100 · 含分红再投）</div><div id="chart-fr" style="height:360px"></div><div style="font-size:0.6rem;color:var(--muted);margin-top:4px" id="fr-note"></div></div>';
+    // 红利指数全指标一览：并行取每个指数的情绪/估值明细
+    const rmList = await Promise.all((da.indices || []).map(x =>
+      fetch(API_BASE + '/api/market-scan/red-metrics?code=' + x.code + (date ? '&date=' + date : ''))
+        .then(r => r.json()).catch(() => null)));
+    redHtml += redSummaryTable(da.indices || [], rmList, date);
     // 红利指数
     redHtml += '<div class="section-hdr">📌 红利指数（回撤+估值规则）</div><div class="sector-grid">';
     (da.indices || []).forEach(x => {

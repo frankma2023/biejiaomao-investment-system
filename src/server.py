@@ -2007,7 +2007,7 @@ def _rolling_pct(db, code, target_date, field, window=750, min_obs=250):
 def _pct_and_quantiles(db, code, target_date, field):
     """返回该指标在 3 年 / 10 年窗口内的分位与关键分位点。
 
-    field: 'dyr' | 'pe_ttm' | 'spread'
+    field: 'dyr' | 'pe_ttm' | 'pb' | 'spread'
     spread 由 dyr − 10 年国债现算，其余直接读表。
     分位定义与模型一致：窗口内 <= 当前值的占比。
     """
@@ -2322,6 +2322,7 @@ def api_market_dividend_advice():
         metrics = {
             'dyr': _pct_and_quantiles(db, code, target_date, 'dyr'),
             'pe': _pct_and_quantiles(db, code, target_date, 'pe_ttm'),
+            'pb': _pct_and_quantiles(db, code, target_date, 'pb'),
             'spread': _pct_and_quantiles(db, code, target_date, 'spread'),
         }
         # 分位口径：三个指标同源同窗口，取 pe 的标记即可；

@@ -964,6 +964,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-22</div>
+        <div class="pg-title">红利指数页新增「全指标一览」表（拥挤度/恐慌/息差/温度计/PE·PB·股息率分位）</div>
+        <div class="pg-item done"><b>需求</b>　用户 m28949 要求在 <code>web/market-scan/red-dividend/index.html</code> 的「红利指数（回撤+估值规则）」栏目前增加一张表，列出各红利指数的拥挤度、恐慌、股债息差、温度计、PE/PB/股息率绝对值，以及近 3 年、近 10 年历史分位。</div>
+        <div class="pg-item done"><b>接口</b>　<code>src/server.py</code> 的 <code>api_market_dividend_advice</code> 的 <code>metrics</code> 增加 <code>pb</code>（<code>_pct_and_quantiles(db, code, target_date, 'pb')</code>），使 PE/PB/股息率三项都有当前值与 3 年、10 年分位。</div>
+        <div class="pg-item done"><b>实现</b>　页面 <code>load()</code> 并行请求每个指数的 <code>/api/market-scan/red-metrics?code=</code>（取拥挤度、恐慌贪婪、股债息差、温度计），<code>redSummaryTable()</code> 生成 14 列两层表头（指数 / 情绪与位置 4 列 / 估值绝对值 3 列 / 近 3 年分位 3 列 / 近 10 年分位 3 列），插入在红利指数卡片之前。</div>
+        <div class="pg-item done"><b>口径</b>　分位 = 窗口内 ≤ 当前值的占比，3 年 = 750 个交易日、10 年 = 2,440 个交易日。980081、932305、931848 上市不足 3 年，3 年与 10 年分位均为上市以来口径，表内用 <sup>*</sup> 标注并在表下注明。指数名可点击进入详情页。</div>
+        <div class="pg-item done"><b>验证</b>　API 已重启（<code>dividend-advice</code> 返回 200，metrics 含 pb）；Playwright 截图：9 行指数、0 控制台错误，表格位于「红利指数（回撤+估值规则）」之前。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">382. 表格里的分位必须注明窗口与「上市以来」替代</div><div class="ld">同一张表的 3 年 / 10 年分位，对上市不足 3 年的指数（980081、932305、931848）无法用窗口口径，只能用全部历史。若不标注，读者会把「上市以来分位」当成「10 年分位」。表头写清窗口长度（750 / 2,440 个交易日），对替代口径加 <sup>*</sup> 并在表下说明。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-22</div>
         <div class="pg-title">红利指数详情页新增「价格 / 全收益 / 年线」走势图</div>
         <div class="pg-item done"><b>需求</b>　用户 m28626 要求在各红利指数详情页「操作建议」tab 的「历史回撤曲线」下方加一张图，展示价格曲线、全收益曲线和年线（250 日均线）的走势。</div>
         <div class="pg-item done"><b>实现</b>　<code>web/market-scan/dividend-advice-detail.html</code> 新增 <code>chart-ma</code> 图；<code>src/server.py</code> 的 <code>/api/market-scan/dividend-advice-detail</code> 新增 <code>ma250_long</code>（价格指数收盘价 250 日简单均线，用 2016 年前的 250 个交易日预热）。API 已重启。</div>
