@@ -2694,6 +2694,27 @@ def api_market_dividend_detail():
                 (tri_code, target_date)).fetchall())
             tri_long = [tri_map.get(d) for d in dates_long]
 
+    # ── 年线（250 日均线），价格指数收盘价口径（与《年线之下买红利》报告一致）──
+    # dates_long 起点固定 2016-01-01；年线需要此前 250 个交易日预热，
+    # 否则 2016 年整年的年线为空。这里取全量收盘价算 SMA，再对齐长轴。
+    ma250_long = []
+    if dates_long:
+        _rows_all = db.execute(
+            "SELECT date, close FROM index_daily_kline "
+            "WHERE stock_code=? AND kline_type='normal' AND date<=? "
+            "ORDER BY date", (code, target_date)).fetchall()
+        _vals = [r['close'] for r in _rows_all if r['close'] is not None]
+        _dates_all = [r['date'] for r in _rows_all if r['close'] is not None]
+        _ma_map = {}
+        _s = 0.0
+        for _i, _v in enumerate(_vals):
+            _s += _v
+            if _i >= 250:
+                _s -= _vals[_i - 250]
+            if _i >= 249:
+                _ma_map[_dates_all[_i]] = round(_s / 250.0, 2)
+        ma250_long = [_ma_map.get(d) for d in dates_long]
+
     # 近10年回撤曲线：与 RSI 图同一条时间轴（dates_long）。
     # 口径为「距运行最高点」（锚定）：参考高点一旦被突破就更新，否则保持不变。
     # 旧版用 250 日滚动窗口，分母随时间前移，同一轮下跌的起点与终点
@@ -2939,6 +2960,7 @@ def api_market_dividend_detail():
         'price_norm': price_norm, 'tri_norm': tri_norm, 'tri_diff': tri_diff, 'hs300_norm': hs300_norm,
         'annual_dd': annual_dd,
         'dates_long': dates_long, 'closes_long': closes_long, 'tri_long': tri_long,
+        'ma250_long': ma250_long,
         'dd_series_long': dd_series_long, 'dd_marks_long': dd_marks_long,
         'dd_tiers': list(DD_TIERS),
         'dd_source': 'full_return' if (tri_rows and len(tri_rows) >= 250) else 'price',

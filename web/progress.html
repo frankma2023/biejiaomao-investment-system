@@ -964,6 +964,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 
     <div class="pg-section">
         <div class="pg-date">2026-12-22</div>
+        <div class="pg-title">红利指数详情页新增「价格 / 全收益 / 年线」走势图</div>
+        <div class="pg-item done"><b>需求</b>　用户 m28626 要求在各红利指数详情页「操作建议」tab 的「历史回撤曲线」下方加一张图，展示价格曲线、全收益曲线和年线（250 日均线）的走势。</div>
+        <div class="pg-item done"><b>实现</b>　<code>web/market-scan/dividend-advice-detail.html</code> 新增 <code>chart-ma</code> 图；<code>src/server.py</code> 的 <code>/api/market-scan/dividend-advice-detail</code> 新增 <code>ma250_long</code>（价格指数收盘价 250 日简单均线，用 2016 年前的 250 个交易日预热）。API 已重启。</div>
+        <div class="pg-item done"><b>展示</b>　数据起点 2016-01-01，默认近 2 年；价格灰、年线琥珀虚线、全收益红；左轴价格与年线，右轴全收益（000922 全收益约为价格的 2 倍，共轴会压扁价格线）。</div>
+        <div class="pg-item done"><b>验证</b>　7 个代码（000922 / 000015 / H30269 / 930955 / 931468 / 930914 / 000300）图表存在、控制台无错误；<code>ma250_long</code> 与 <code>dates_long</code> 长度一致（2,664）。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">380. 均线类衍生序列要先取完整历史预热，再对齐到显示窗口</div><div class="ld">详情接口的 <code>dates_long</code> 固定从 2016-01-01 起。若在客户端对这段 <code>closes_long</code> 直接滚动 250 日，2016 年整年的年线为空。正确做法是服务端用全量收盘价算 SMA，再按 <code>dates_long</code> 对齐取值。另：两条量级差一倍的曲线（价格 5,529 对全收益 12,080）共用一个 y 轴时，低量级曲线会被压扁，需分设左右轴并在图注写明各轴含义。</div></div>
+
+    <div class="pg-section">
+        <div class="pg-date">2026-12-22</div>
         <div class="pg-title">年线之下买红利：回测报告（中证红利 000922 + 8 指数对照）</div>
         <div class="pg-item done"><b>需求</b>　用户 m28174 转来小红书说法「红利指数在年线下方买、年线上方不买」，要求验证是否有科学道理。</div>
         <div class="pg-item done"><b>实现</b>　<code>docs/report/年线之下买红利_回测/</code>：<code>build_snapshot.py</code> 现算，<code>make_report.py</code> 生成 HTML（11 章 + 附录 A–E、4 张 SVG 图），数据截至 2026-12-21。</div>
