@@ -970,9 +970,12 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
         <div class="pg-item done"><b>实现</b>　页面 <code>load()</code> 并行请求每个指数的 <code>/api/market-scan/red-metrics?code=</code>（取拥挤度、恐慌贪婪、股债息差、温度计），<code>redSummaryTable()</code> 生成 14 列两层表头（指数 / 情绪与位置 4 列 / 估值绝对值 3 列 / 近 3 年分位 3 列 / 近 10 年分位 3 列），插入在红利指数卡片之前。</div>
         <div class="pg-item done"><b>口径</b>　分位 = 窗口内 ≤ 当前值的占比，3 年 = 750 个交易日、10 年 = 2,440 个交易日。980081、932305、931848 上市不足 3 年，3 年与 10 年分位均为上市以来口径，表内用 <sup>*</sup> 标注并在表下注明。指数名可点击进入详情页。</div>
         <div class="pg-item done"><b>验证</b>　API 已重启（<code>dividend-advice</code> 返回 200，metrics 含 pb）；Playwright 截图：9 行指数、0 控制台错误，表格位于「红利指数（回撤+估值规则）」之前。</div>
+        <div class="pg-item done"><b>修复</b>　用户指认股债息差、温度计、PE 等列数值错位。根因：两层表头第一行的「指数」单元格缺 <code>rowspan="2"</code>，第二行 13 个 <code>th</code> 从第 1 列开始排，使每个数值落在左侧相邻列标题下。已改为 <code>&lt;th rowspan="2"&gt;指数&lt;/th&gt;</code>；Playwright 复核表头 <code>rowSpan=2</code>，截图确认列对齐。</div>
     </div>
 
     <div class="lesson-card"><div class="ln">382. 表格里的分位必须注明窗口与「上市以来」替代</div><div class="ld">同一张表的 3 年 / 10 年分位，对上市不足 3 年的指数（980081、932305、931848）无法用窗口口径，只能用全部历史。若不标注，读者会把「上市以来分位」当成「10 年分位」。表头写清窗口长度（750 / 2,440 个交易日），对替代口径加 <sup>*</sup> 并在表下说明。</div></div>
+
+    <div class="lesson-card"><div class="ln">383. 两层表头用 colspan 分组时，被跨行的首列必须加 rowspan</div><div class="ld">分组表头第一行有「指数」+ 4 个 colspan 分组共 5 个 th，第二行只有 13 个叶子 th。少了 <code>rowspan="2"</code> 时，第二行从第 1 列开始排，所有数值列标题整体左移一格，数据本身全对、但每列都对上了错标题。用 Playwright 读取表头单元格的 <code>colSpan</code>/<code>rowSpan</code> 核对列数。</div></div>
 
     <div class="pg-section">
         <div class="pg-date">2026-12-22</div>

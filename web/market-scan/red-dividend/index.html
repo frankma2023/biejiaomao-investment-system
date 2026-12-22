@@ -172,7 +172,7 @@ function redSummaryTable(list, rmL, date) {
   var h = '';
   h += '<div class="section-hdr">📋 红利指数全指标一览</div>';
   h += '<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.62rem">';
-  h += '<tr>' + th('指数', 0, 'left') + th('情绪与位置', 4, 'center') + th('估值绝对值', 3, 'center') + th('近3年历史分位', 3, 'center') + th('近10年历史分位', 3, 'center') + '</tr>';
+  h += '<tr><th rowspan="2" style="padding:4px 6px;border-bottom:1px solid var(--border);text-align:left;font-weight:600;color:var(--muted);white-space:nowrap">指数</th>' + th('情绪与位置', 4, 'center') + th('估值绝对值', 3, 'center') + th('近3年历史分位', 3, 'center') + th('近10年历史分位', 3, 'center') + '</tr>';
   h += '<tr>' + th('拥挤度') + th('恐慌贪婪') + th('股债息差') + th('温度计') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + '</tr>';
   list.forEach(function (x, i) {
     var r = rmL[i] || {};
