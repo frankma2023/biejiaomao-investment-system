@@ -327,6 +327,58 @@ async function load() {
         advHtml.push('</details>');
       }
     }
+    // 综合估值分（含股债息差）：独立于买卖建议模型，只做展示
+    if (advice.value_score && (
+        advice.value_score.v10 != null || advice.value_score.v3 != null ||
+        advice.value_score.s10 != null || advice.value_score.s3 != null ||
+        advice.value_score.c10 != null || advice.value_score.c3 != null)) {
+      const vv = advice.value_score;
+      const vm = advice.metrics || {};
+      const shortHist2 = !!((vm.pe && vm.pe.basis === 'since_listing') || (vm.dyr && vm.dyr.basis === 'since_listing'));
+      const bandColor = function (b) {
+        return ({'低估': '#10b981', '偏低': '#10b981', '中性': 'var(--text-secondary)', '偏高': '#f59e0b', '高估': '#ef4444'})[b] || 'var(--text-secondary)';
+      };
+      const f1 = function (v) { return v == null ? '—' : Number(v).toFixed(1); };
+      const valCell = function (v, band) {
+        if (band) {
+          return '<td style="text-align:right;padding:4px 6px"><b style="color:' + bandColor(band) + '">' + f1(v) + '</b> <span style="color:var(--text-secondary)">' + band + '</span></td>';
+        }
+        return '<td style="text-align:right;padding:4px 6px">' + f1(v) + '</td>';
+      };
+      const windowCells = function (v10, v3, band10, band3) {
+        if (shortHist2) return valCell(v10, band10);
+        return valCell(v10, band10) + valCell(v3, band3);
+      };
+      const heads = shortHist2
+        ? '<th style="text-align:right;padding:3px 6px;font-weight:500">上市以来</th>'
+        : '<th style="text-align:right;padding:3px 6px;font-weight:500">10年</th><th style="text-align:right;padding:3px 6px;font-weight:500">3年</th>';
+      advHtml.push('<div style="margin-top:12px;padding:8px 10px;border:1px solid var(--border);border-radius:6px">');
+      advHtml.push('<div style="font-weight:600;font-size:0.72rem;color:var(--text-primary)">📊 综合估值分（含股债息差）</div>');
+      advHtml.push('<table style="width:100%;border-collapse:collapse;font-size:0.68rem;margin-top:6px">');
+      advHtml.push('<tr style="color:var(--text-secondary)"><th style="text-align:left;padding:3px 6px;font-weight:500">项</th><th style="text-align:left;padding:3px 6px;font-weight:500">公式</th>' + heads + '</tr>');
+      advHtml.push('<tr style="border-top:1px solid var(--border)"><td style="padding:4px 6px">估值水位 V</td><td style="padding:4px 6px;color:var(--text-secondary)">0.30×PE分位 + 0.30×PB分位 + 0.40×(100−股息率分位)</td>' + windowCells(vv.v10, vv.v3, null, null) + '</tr>');
+      advHtml.push('<tr style="border-top:1px solid var(--border)"><td style="padding:4px 6px">息差估值分 S</td><td style="padding:4px 6px;color:var(--text-secondary)">100 − 股债息差分位</td>' + windowCells(vv.s10, vv.s3, null, null) + '</tr>');
+      advHtml.push('<tr style="border-top:1px solid var(--border)"><td style="padding:4px 6px;font-weight:600">综合估值分 C</td><td style="padding:4px 6px;color:var(--text-secondary)">0.60×V + 0.40×S</td>' + windowCells(vv.c10, vv.c3, vv.band10, vv.band3) + '</tr>');
+      advHtml.push('</table>');
+      // 息差起点与有效样本取自已返回的序列信息，不写死年份
+      const sp = vm.spread || {};
+      let spNote = '';
+      if (sp.start) {
+        let yrs = null;
+        if (d.date) {
+          const y = (new Date(d.date) - new Date(sp.start)) / (365.25 * 86400000);
+          if (isFinite(y) && y > 0) yrs = y.toFixed(1);
+        }
+        spNote = '股债息差序列自 ' + sp.start + ' 起，10 年窗口实为全部可得历史' + (yrs ? '（约 ' + yrs + ' 年）' : '') + '。';
+      } else {
+        spNote = '股债息差历史不足 10 年。';
+      }
+      const nNote = '有效样本：' + (shortHist2
+        ? '上市以来 ' + (vv.n10 != null ? vv.n10 : '—') + ' 日'
+        : '10 年 ' + (vv.n10 != null ? vv.n10 : '—') + ' 日 / 3 年 ' + (vv.n3 != null ? vv.n3 : '—') + ' 日') + '（取各分项最小）。';
+      advHtml.push('<div style="font-size:0.6rem;color:var(--text-secondary);margin-top:4px;line-height:1.7">分档（仅 C）：[0,20) 低估 / [20,40) 偏低 / [40,60) 中性 / [60,80) 偏高 / [80,100] 高估，分数越高越贵。' + spNote + nNote + '股息率同时进入 V 与 S（息差 = 股息率 − 10 年国债收益率），其实际权重高于表面权重；V/S 权重是固定约定，未做回测拟合。该分数不进入买卖建议。</div>');
+      advHtml.push('</div>');
+    }
     // 评分标准（可展开核对）
     advHtml.push('<details style="margin-top:10px"><summary style="cursor:pointer;font-size:0.7rem;color:var(--text-secondary);padding:4px 0">📋 评分标准（点击展开核对）</summary>');
     advHtml.push('<table style="width:100%;border-collapse:collapse;font-size:0.66rem;margin-top:4px">');

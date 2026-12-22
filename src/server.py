@@ -34,6 +34,7 @@ import contextlib
 import socket
 from werkzeug.serving import ThreadedWSGIServer
 from scanners.canslim_score import score_stock as canslim_score_stock, load_params as canslim_load_params
+from scanners.red_valuation_score import compute_value_score
 from discipline.trades_api import discipline_bp
 from portfolio.live_api import live_bp
 import numpy as np
@@ -2332,6 +2333,7 @@ def api_market_dividend_advice():
         pct_n = _pm.get('n')
         pct_start = _pm.get('start')
         advice, level = advice_of_v2(buy, risk, risk_breadth)
+        value_score = compute_value_score(metrics)
 
         results.append({
             'code': code, 'name': name, 'cat': cat,
@@ -2347,6 +2349,7 @@ def api_market_dividend_advice():
                 'dd': ad['anchored_dd'],
             },
             'metrics': metrics,
+            'value_score': value_score,
             'pct_basis': pct_basis,
             'pct_n': pct_n,
             'pct_start': pct_start,

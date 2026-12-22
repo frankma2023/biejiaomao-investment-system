@@ -155,6 +155,14 @@ function renderWide(da, date) {
     h += '<div class="tx">' + advText(x) + '</div>';
     h += '<div class="meta">回撤 ' + ddV + (x.dd_source === 'full_return' ? '（全收益）' : '') + peTxt +
          (noVal ? '' : ' · 股息率分位 ' + dyV) + '</div>';
+    const wvs = x.value_score || {};
+    if (wvs.c10 != null || wvs.c3 != null || wvs.v10 != null || wvs.v3 != null || wvs.s10 != null || wvs.s3 != null) {
+      const wf1 = function (v) { return v == null ? '—' : Number(v).toFixed(1); };
+      const wshort = x.pct_basis === 'since_listing';
+      h += '<div class="meta">综合估值分 ' + (wshort
+        ? (wvs.c10 != null ? wf1(wvs.c10) + '（' + wvs.band10 + '·上市以来）' : '—')
+        : ((wvs.c10 != null ? wf1(wvs.c10) + '（' + wvs.band10 + '·10年）' : '—') + ' / ' + (wvs.c3 != null ? wf1(wvs.c3) + '（' + wvs.band3 + '·3年）' : '—'))) + '</div>';
+    }
     h += '<div class="sig">信号: ' + (x.signals && x.signals.length ? x.signals.map(function (s) { return SIG_CN[s] || s; }).join(' · ') : '—') + '</div>';
     h += '</div>';
   });
@@ -169,11 +177,21 @@ function redSummaryTable(list, rmL, date) {
   var th = function (txt, span, align) {
     return '<th' + (span ? ' colspan="' + span + '"' : '') + ' style="padding:4px 6px;border-bottom:1px solid var(--border);text-align:' + (align || 'right') + ';font-weight:600;color:var(--muted);white-space:nowrap">' + txt + '</th>';
   };
+  var vsc = function (v) {
+    if (v == null || isNaN(v)) return 'var(--muted)';
+    if (v >= 80) return '#ef4444';
+    if (v >= 60) return '#f59e0b';
+    if (v >= 40) return 'var(--text-secondary)';
+    return '#10b981';
+  };
+  var bandTxt = function (b) {
+    return b ? ' <span style="color:var(--muted)">' + b + '</span>' : '';
+  };
   var h = '';
   h += '<div class="section-hdr">📋 红利指数全指标一览</div>';
   h += '<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.62rem">';
-  h += '<tr><th rowspan="2" style="padding:4px 6px;border-bottom:1px solid var(--border);text-align:left;font-weight:600;color:var(--muted);white-space:nowrap">指数</th>' + th('情绪与位置', 4, 'center') + th('估值绝对值', 3, 'center') + th('近3年历史分位', 3, 'center') + th('近10年历史分位', 3, 'center') + '</tr>';
-  h += '<tr>' + th('拥挤度') + th('恐慌贪婪') + th('股债息差') + th('温度计') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + '</tr>';
+  h += '<tr><th rowspan="2" style="padding:4px 6px;border-bottom:1px solid var(--border);text-align:left;font-weight:600;color:var(--muted);white-space:nowrap">指数</th>' + th('情绪与位置', 4, 'center') + th('估值绝对值', 3, 'center') + th('近3年历史分位', 3, 'center') + th('近10年历史分位', 3, 'center') + th('综合估值分', 4, 'center') + '</tr>';
+  h += '<tr>' + th('拥挤度') + th('恐慌贪婪') + th('股债息差') + th('温度计') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + th('PE') + th('PB') + th('股息率') + th('估值水位 V（10年）') + th('息差估值分 S（10年）') + th('C（10年）') + th('C（3年）') + '</tr>';
   list.forEach(function (x, i) {
     var r = rmL[i] || {};
     var m = x.metrics || {};
@@ -192,10 +210,15 @@ function redSummaryTable(list, rmL, date) {
     h += td((m.dyr && m.dyr.current != null ? m.dyr.current : (x.valuation && x.valuation.dyr)) != null ? fmt(m.dyr && m.dyr.current != null ? m.dyr.current : x.valuation.dyr, 2) + '%' : '—');
     h += td(pc(m.pe && m.pe['3y_pct'])) + td(pc(m.pb && m.pb['3y_pct'])) + td(pc(m.dyr && m.dyr['3y_pct']));
     h += td(pc(m.pe && m.pe['10y_pct'])) + td(pc(m.pb && m.pb['10y_pct'])) + td(pc(m.dyr && m.dyr['10y_pct']));
+    var vs = x.value_score || {};
+    h += td(vs.v10 != null ? fmt(vs.v10, 1) : '—');
+    h += td(vs.s10 != null ? fmt(vs.s10, 1) : '—');
+    h += td(vs.c10 != null ? '<span style="color:' + vsc(vs.c10) + ';font-weight:600">' + fmt(vs.c10, 1) + '</span>' + bandTxt(vs.band10) : '—');
+    h += td(vs.c3 != null ? '<span style="color:' + vsc(vs.c3) + ';font-weight:600">' + fmt(vs.c3, 1) + '</span>' + bandTxt(vs.band3) : '—');
     h += '</tr>';
   });
   h += '</table>';
-  h += '<div style="font-size:0.6rem;color:var(--muted);margin-top:6px;line-height:1.8">口径：分位为窗口内 ≤ 当前值的占比（3 年 = 750 个交易日，10 年 = 2,440 个交易日）；PE/PB 分位越高越贵，股息率分位越高说明股息率相对历史越高。带 <sup style="color:#f59e0b">*</sup> 的指数上市不足 3 年，3 年与 10 年分位均为上市以来口径。数据日期：' + (date || '—') + '。</div>';
+  h += '<div style="font-size:0.6rem;color:var(--muted);margin-top:6px;line-height:1.8">口径：分位为窗口内 ≤ 当前值的占比（3 年 = 750 个交易日，10 年 = 2,440 个交易日，样本不足则窗口取上市以来）。PE/PB 分位越高越贵，股息率分位越高说明股息率相对历史越高。带 <sup style="color:#f59e0b">*</sup> 的指数上市不足 3 年，3 年与 10 年分位均为上市以来口径，表中 V、S、C（10年）即上市以来值。综合估值分 C = 0.60×V + 0.40×S，其中 V = 0.30×PE分位 + 0.30×PB分位 + 0.40×(100−股息率分位)，S = 100 − 股债息差分位；分数越高越贵，分档 [0,20) 低估 / [20,40) 偏低 / [40,60) 中性 / [60,80) 偏高 / [80,100] 高估。V、S 先保留 1 位小数，C 用舍入后的 V、S 计算再保留 1 位小数。股息率同时进入 V 与 S（息差 = 股息率 − 10 年国债收益率），其实际权重高于表面权重；V/S 权重为固定约定，未做回测拟合。股债息差历史起点因指数而异，10 年分位实际取全部可得历史，起始日期与有效样本见详情页。数据日期：' + (date || '—') + '。</div>';
   h += '</div>';
   return h;
 }
@@ -263,6 +286,13 @@ async function load() {
       redHtml += '<div style="margin-top:6px"><span class="lv" style="color:' + lv[1] + '">' + lv[0] + '</span></div>';
       redHtml += '<div class="tx">' + advText(x) + '</div>';
       redHtml += '<div class="meta">回撤 ' + x.dd_250 + '%' + (x.dd_source === 'full_return' ? '（全收益）' : '') + ' · PE分位' + bt + ' ' + peV + ' · 股息率分位' + bt + ' ' + dyV + '</div>';
+      const vs = x.value_score || {};
+      const fmt1 = function (v) { return v == null ? '—' : Number(v).toFixed(1); };
+      if (vs.c10 != null || vs.c3 != null || vs.v10 != null || vs.v3 != null || vs.s10 != null || vs.s3 != null) {
+        redHtml += '<div class="meta">综合估值分 ' + (shortHist
+          ? (vs.c10 != null ? fmt1(vs.c10) + '（' + vs.band10 + '·上市以来）' : '—')
+          : ((vs.c10 != null ? fmt1(vs.c10) + '（' + vs.band10 + '·10年）' : '—') + ' / ' + (vs.c3 != null ? fmt1(vs.c3) + '（' + vs.band3 + '·3年）' : '—'))) + '</div>';
+      }
       if (shortHist) {
         redHtml += '<div class="meta" style="color:#f59e0b">⚠ 仅 ' + x.pct_n + ' 个交易日（' + x.pct_start + ' 起）不足 3 年，分位是上市以来口径</div>';
       }

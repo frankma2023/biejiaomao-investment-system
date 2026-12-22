@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-22 · 红利指数综合估值分（含股债息差）：PRD → 实现 → review</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>PRD</b>：<code>docs/product/红利指数综合估值分_产品需求书.md</code> v1.0；V = 0.30×PE + 0.30×PB + 0.40×(100−股息率)，S = 100 − 股债息差分位，C = 0.60×V + 0.40×S；分档 0–20 低估 / 20–40 偏低 / 40–60 中性 / 60–80 偏高 / 80–100 高估；C 由保留 1 位小数的 V、S 计算</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>后端</b>：新增 <code>src/scanners/red_valuation_score.py</code>（纯函数 <code>compute_value_score</code>）；<code>src/server.py</code> 的 <code>/api/market-scan/dividend-advice</code> 每个元素新增 <code>value_score</code>（v10/s10/c10/band10/v3/s3/c3/band3/n10/n3），不改买卖建议、风险分、温度计</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>前端</b>：<code>web/market-scan/red-dividend/index.html</code> 全指标表新增「综合估值分」列组（V（10年）、S（10年）、C（10年）、C（3年））+ 卡片与宽基卡片各一行；<code>dividend-advice-detail.html</code> 新增「综合估值分（含股债息差）」卡；息差起点与有效样本从接口字段读取，不写死年份</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>测试</b>：<code>tests/test_red_valuation_score.py</code> 12 条（公式、分档边界、按舍入分值判档、缺值、有效样本数与窗口上限、越界/NaN 视为缺值、舍入顺序）；pytest 全通过</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：API 重启后 9 只指数数值与 PRD 验收表一致（000922 C=63.3 偏高 / C3=85.0 高估）；Playwright 验证汇总表表头与 9 行数值、短序列指数（932305）卡片写「上市以来」、详情页卡片（000922 双列 / 932305 单列）渲染、无 pageerror</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>代码审查</b>：按 review 技能拆 Standards + Spec 两轴并行复核，1 个 blocker 已修（短序列指数详情卡曾硬编码 10年/3年 两列）；warning 已修：息差年份不写死、有效样本 n 显示、V/S 列名带窗口、说明改为「分位」、分档改半开区间、缺值与越界校验、测试补齐；PRD 升至 v1.1 并同步非目标（宽基详情页不显示）</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 282</b>：舍入顺序要写进 PRD 并用测试锁住。C 若用未舍入的 V、S 计算，000015 与 930914 会和页面显示的数字差 0.1；改为用已舍入的 V、S 后，读者可以拿页面数字手算复核</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 283</b>：窗口标签必须从数据口径来，不能硬编码「10 年 / 3 年」。上市不足 3 年的指数两个窗口都等于上市以来（932305 只有 539 个交易日），写死标签会把上市以来读成十年分位，已改为按 <code>pct_basis</code> 折叠成单列「上市以来」</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 主动基金没在跟踪微盘：1 元只拿到指数 23%~44%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户指出 14.2.1 里基金成立以来跑输指数 10~20 pp，且 15.2 的指数终值（+515.7%）无法落地，要求查基金是否改过跟踪标的</td></tr>
