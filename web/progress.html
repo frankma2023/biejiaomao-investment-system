@@ -963,6 +963,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
       <div class="lesson-card"><div class="ln">323. 纵轴不从零起的柱状图，必须标注「非零基线」</div><div class="ld">敏感性图的 y 轴从 100 万起（终值都在 140~200 万之间），不标注时读者会高估差异，也会误以为「纯档位制」接近零收益。图注写清「纵轴自 100 万起」之后，同样的柱子读起来就诚实了。同类要求：分位带图要标明哪条线是中位、重采样的密度图要说明「按各自峰值归一，不比较高度」。</div></div>
 
     <div class="pg-section">
+        <div class="pg-date">2026-12-22</div>
+        <div class="pg-title">年线之下买红利：回测报告（中证红利 000922 + 8 指数对照）</div>
+        <div class="pg-item done"><b>需求</b>　用户 m28174 转来小红书说法「红利指数在年线下方买、年线上方不买」，要求验证是否有科学道理。</div>
+        <div class="pg-item done"><b>实现</b>　<code>docs/report/年线之下买红利_回测/</code>：<code>build_snapshot.py</code> 现算，<code>make_report.py</code> 生成 HTML（11 章 + 附录 A–E、4 张 SVG 图），数据截至 2026-12-21。</div>
+        <div class="pg-item done"><b>条件收益</b>　中证红利（000922）2012-12-31 至 2026-12-21（3,392 个交易日）：年线下方 250 日前瞻收益 25.61% vs 上方 6.93%，差 +18.68pp（95% CI [6.58, 33.81]）；20/60/120 日不显著。</div>
+        <div class="pg-item done"><b>策略</b>　BELOW 年化 9.22% vs 买入持有 10.71%，最大回撤 −20.34% vs −45.66%，夏普 0.78 vs 0.60；带宽 ±5% 年化 10.29%、最大回撤 −20.34%、夏普 0.87。策略未计交易成本。</div>
+        <div class="pg-item done"><b>跨指数</b>　7 只红利指数中 5 只 250 日差异显著；红利质量（931468）、港股通高股息（930914）、沪深300（000300）不显著；BELOW 年化在 8 只中 7 只低于买入持有。</div>
+        <div class="pg-item done"><b>定投与等待</b>　每月 1 万定投 169 期：全投终值 331.98 万 vs 只在下方投入 330.68 万，XIRR 9.08% vs 9.03%；等待首次年线下方买入 5 个起点中 3 个更好、2 个更差。</div>
+        <div class="pg-item done"><b>修复</b>　月末取样取数时 <code>reset_index</code> 后用新索引去取净值数组，误取前 169 个交易日，已改为按原索引取月末行；MA 先在完整价格序列上计算再合并；置信区间改为按连续段自助；图 3 图注「对数刻度」改「线性刻度」；检验组数改为 36 组。</div>
+        <div class="pg-item done"><b>结论</b>　这条规则有降低回撤的统计依据，没有提高收益的稳定依据。</div>
+    </div>
+
+    <div class="lesson-card"><div class="ln">379. 「条件收益更高」不等于「策略总收益更高」，要按状态分解收益并检查成交延迟</div><div class="ld">中证红利年线下方 250 日前瞻收益高出 +18.68pp，但只在下持有时年化 9.22%，低于买入持有 10.71%。按对数收益分解，下方区间占 72.3%，上方仍占 27.7%，放弃上方就少赚；信号次日成交也会错失突破后的首日。另：月末取样先 <code>reset_index</code> 再用新索引取净值数组，会取到前 169 天而不是月末行，曲线终值与策略终值对不上（1.02× vs 3.93×），收图前必须用终值交叉校验。</div></div>
+
+    <div class="pg-section">
         <div class="pg-date">2026-12-21</div>
         <div class="pg-title">小红书笔记「成分股换血笔记」三篇：沪深300、中证红利、国证自由现金流</div>
         <div class="pg-item done"><b>需求</b>　用户 m27543 要求对比三个指数的成分股更新，解释为什么红利与自由现金流值得长期持有、沪深300 为何在 2007–2026 宽幅震荡。</div>
