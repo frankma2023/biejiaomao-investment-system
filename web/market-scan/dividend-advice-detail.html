@@ -400,8 +400,8 @@ async function load() {
       }
       c.setOption({
         backgroundColor:chartBg, tooltip:{trigger:'axis', formatter: p => p[0].name + '<br/>' + p.map(x => x.seriesName + ': ' + x.value).join('<br/>')},
-        legend:{data:legend,textStyle:{color:tx,fontSize:9},bottom:0},
-        grid:{left:'8%',right:'4%',top:12,bottom:36},
+        legend:{data:legend,textStyle:{color:tx,fontSize:9},top:4,right:12},
+        grid:{left:'8%',right:'4%',top:44,bottom:36},
         xAxis:{type:'category',data:d.dates,axisLabel:{color:tx,fontSize:9},axisLine:{lineStyle:{color:sp}}},
         yAxis:{type:'value',min:function(v){var lo=Math.min(v.min,v.max);var pad=(v.max-lo)*0.06||5;return Math.max(0,Math.floor((lo-pad)/10)*10)},name:'归一化(起点=100)',axisLabel:{color:tx,fontSize:9},splitLine:{lineStyle:{color:sp}}},
         dataZoom:[{type:'inside'}],
@@ -562,8 +562,8 @@ async function load() {
     const c = echarts.init(el);
     c.setOption({
       backgroundColor:chartBg, tooltip:{trigger:'axis'},
-      legend:{data:['PE分位','PB分位','股息率分位'],textStyle:{color:tx,fontSize:9},bottom:0},
-      grid:{left:'8%',right:'4%',top:12,bottom:36},
+      legend:{data:['PE分位','PB分位','股息率分位'],textStyle:{color:tx,fontSize:9},top:4,right:12},
+      grid:{left:'8%',right:'4%',top:44,bottom:36},
       xAxis:{type:'category',data:d.dates,axisLabel:{color:tx,fontSize:9},axisLine:{lineStyle:{color:sp}}},
       yAxis:{type:'value',max:100,axisLabel:{color:tx,fontSize:9,formatter:'{value}%'},splitLine:{lineStyle:{color:sp}}},
       dataZoom:[{type:'inside'}],
@@ -582,8 +582,8 @@ async function load() {
     const cur = d.spread_cur;
     c.setOption({
       backgroundColor: chartBg, tooltip: {trigger:'axis'},
-      legend: {data:['息差'], textStyle:{color:tx, fontSize:9}, bottom:0},
-      grid: {left:'8%', right:'4%', top:12, bottom:36},
+      legend: {data:['息差'], textStyle:{color:tx, fontSize:9}, top:4, right:12},
+      grid: {left:'8%', right:'4%', top:44, bottom:36},
       xAxis: {type:'category', data:d.dates, axisLabel:{color:tx, fontSize:9}, axisLine:{lineStyle:{color:sp}}},
       yAxis: {type:'value', axisLabel:{color:tx, fontSize:9, formatter:'{value}pp'}, splitLine:{lineStyle:{color:sp}}},
       dataZoom: [{type:'inside'}],
@@ -704,15 +704,13 @@ async function load() {
       c.setOption({
         backgroundColor: chartBg, tooltip: {trigger: 'axis'},
         legend: {data: ['价格'].concat(per.map(p => 'RSI' + p.period)), selected: sel,
-                 textStyle: {color: tx, fontSize: 9}, bottom: 0},
-        grid: {left: '8%', right: '9%', top: 14, bottom: 66},
+                 textStyle: {color: tx, fontSize: 9}, top: 4, right: 12},
+        grid: {left: '8%', right: '9%', top: 44, bottom: 66},
         xAxis: {type: 'category', data: rsiDates, axisLabel: {color: tx, fontSize: 9}, axisLine: {lineStyle: {color: sp}}},
         yAxis: [
-          {type: 'value', min: 0, max: 100, name: 'RSI',
-           nameTextStyle: {color: tx, fontSize: 9},
+          {type: 'value', min: 0, max: 100,
            axisLabel: {color: tx, fontSize: 9}, splitLine: {lineStyle: {color: sp}}},
-          {type: 'value', scale: true, name: '价格',
-           nameTextStyle: {color: tx, fontSize: 9},
+          {type: 'value', scale: true,
            axisLabel: {color: tx, fontSize: 9, formatter: v => (v / 1000).toFixed(1) + 'k'},
            splitLine: {show: false}, axisLine: {lineStyle: {color: sp}}}
         ],
@@ -821,13 +819,13 @@ async function load() {
         title: [
           {text: '价格 / 全收益（均以 ' + baseDate + ' = 100 归一化；默认视图左边缘不等于 100）\n'
                + '两线间距 = 累计分红再投贡献，主要在每个 5~7 月台阶式拉开（A股除息集中期，6+7 月占十年分红约 68%）',
-           left: '9%', top: 2,
+           left: '9%', top: 6,
            textStyle: {color: tx, fontSize: 10, fontWeight: 'normal', lineHeight: 14}},
           {text: 'RSI 副图（色带=买/卖三档区间，虚线=最浅档阈值；完整规则见图表下方）', left: '9%', top: 368,
            textStyle: {color: tx, fontSize: 10, fontWeight: 'normal'}}
         ],
         legend: {data: ['价格', '全收益'].concat(per2.map(p => 'RSI' + p.period)),
-                 selected: selAlt, textStyle: {color: tx, fontSize: 9}, bottom: 0},
+                 selected: selAlt, textStyle: {color: tx, fontSize: 9}, top: 4, right: 12},
         grid: [
           // 顶标题占两行，主图上边距相应下移
           Object.assign({top: 42, height: 320}, gridL),
@@ -913,7 +911,7 @@ async function load() {
     }
     c.setOption({
       backgroundColor:chartBg, tooltip:{trigger:'axis'},
-      legend:{data:pxTri?['价格','全收益']:['价格'],top:6,left:8,textStyle:{color:tx,fontSize:9}},
+      legend:{data:pxTri?['价格','全收益']:['价格'],top:4,right:12,textStyle:{color:tx,fontSize:9}},
       grid:{left:'8%',right:'4%',top:38,bottom:34},
       xAxis:{type:'category',data:pxDates,axisLabel:{color:tx,fontSize:9},axisLine:{lineStyle:{color:sp}}},
       yAxis:{type:'value',min:function(v){return Math.round(v.min*0.85)},axisLabel:{color:tx,fontSize:9},splitLine:{lineStyle:{color:sp}}},
@@ -1109,13 +1107,13 @@ function buildValChart(id, name, dates, vals, pcts, hsVals, lineColor, tx, sp) {
       });
       return s;
     }},
-    legend: {data: [name, '沪深300', '十年分位%'], bottom: 0, textStyle: {color: tx, fontSize: 10}},
-    grid: {left: '8%', right: '4%', top: 12, bottom: 92},
+    legend: {data: [name, '沪深300', '十年分位%'], top: 4, right: 12, textStyle: {color: tx, fontSize: 10}},
+    grid: {left: '8%', right: '4%', top: 44, bottom: 92},
     xAxis: {type: 'category', data: dates, axisLabel: {color: tx, fontSize: 9, formatter: v => v.slice(0, 7)}, axisLine: {lineStyle: {color: sp}}},
     dataZoom: [{type: 'inside', start: 0, end: 100}, {type: 'slider', start: 0, end: 100, height: 10, bottom: 52,dataBackground: {lineStyle: {opacity: 0}, areaStyle: {opacity: 0}},selectedDataBackground: {lineStyle: {opacity: 0}, areaStyle: {opacity: 0}},borderColor: 'rgba(139,139,144,.25)', fillerColor: 'rgba(139,139,144,.12)',handleSize: '80%', showDetail: false}],
     yAxis: [
-      {type: 'value', name: name, axisLabel: {color: tx, fontSize: 9}, splitLine: {lineStyle: {color: sp}}},
-      {type: 'value', name: '分位%', min: 0, max: 100, axisLabel: {color: tx, fontSize: 9, formatter: v => v + '%'}, splitLine: {show: false}}
+      {type: 'value', axisLabel: {color: tx, fontSize: 9}, splitLine: {lineStyle: {color: sp}}},
+      {type: 'value', min: 0, max: 100, axisLabel: {color: tx, fontSize: 9, formatter: v => v + '%'}, splitLine: {show: false}}
     ],
     series: [
       {name: name, type: 'line', data: vals, smooth: true, yAxisIndex: 0,
@@ -1163,8 +1161,8 @@ function renderHsCmp(me, hs, tx, sp) {
       return s;
     }},
     legend: {data: ['本指数 PE分位', '沪深300 PE分位', '本指数 PB分位', '沪深300 PB分位'],
-             bottom: 0, textStyle: {color: tx, fontSize: 9}},
-    grid: {left: '7%', right: '4%', top: 14, bottom: 58},
+             top: 4, right: 12, textStyle: {color: tx, fontSize: 9}},
+    grid: {left: '7%', right: '4%', top: 44, bottom: 58},
     xAxis: {type: 'category', data: axis, axisLabel: {color: tx, fontSize: 9,
             formatter: v => String(v).slice(0, 7)}, axisLine: {lineStyle: {color: sp}}},
     yAxis: {type: 'value', min: 0, max: 100, name: '分位%',
@@ -1286,8 +1284,8 @@ function renderTemp(m) {
   tempChart = echarts.init(document.getElementById('temp-chart'));
   tempChart.setOption({
     backgroundColor: chartBg, tooltip: {trigger: 'axis'},
-    legend: {data: ['股息率', '10年国债', '息差'], bottom: 0, textStyle: {color: tx, fontSize: 9}},
-    grid: {left: '8%', right: '4%', top: 12, bottom: 92},
+    legend: {data: ['股息率', '10年国债', '息差'], top: 4, right: 12, textStyle: {color: tx, fontSize: 9}},
+    grid: {left: '8%', right: '4%', top: 44, bottom: 92},
     xAxis: {type: 'category', data: s.map(x => x.date), axisLabel: {color: tx, fontSize: 9}, axisLine: {lineStyle: {color: sp2}}},
     yAxis: {type: 'value', axisLabel: {color: tx, fontSize: 9, formatter: '{value}%'}, splitLine: {lineStyle: {color: sp2}}},
     dataZoom: [{type: 'inside'}, {type: 'slider', height: 10, bottom: 52,

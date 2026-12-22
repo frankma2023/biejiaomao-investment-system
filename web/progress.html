@@ -970,9 +970,12 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
         <div class="pg-item done"><b>展示</b>　数据起点 2016-01-01，默认近 2 年；价格灰、年线琥珀虚线、全收益红；左轴价格与年线，右轴全收益（000922 全收益约为价格的 2 倍，共轴会压扁价格线）。</div>
         <div class="pg-item done"><b>验证</b>　7 个代码（000922 / 000015 / H30269 / 930955 / 931468 / 930914 / 000300）图表存在、控制台无错误；<code>ma250_long</code> 与 <code>dates_long</code> 长度一致（2,664）。</div>
         <div class="pg-item done"><b>修复</b>　图例放在底部时与 <code>dataZoom</code> 滑块重叠。图例改到右上角，网格顶部留 44px；去掉 y 轴名称（图注已写明左轴价格与年线、右轴全收益）。</div>
+        <div class="pg-item done"><b>统一</b>　详情页 10 处图例全部改为右上角（<code>top:4, right:12</code>，K 线图 <code>top:2</code>），grid 顶部留 44px；删除与图例冲突的 y 轴名称（RSI 图价格轴、估值图分位轴）。截图覆盖 7 张主图与 5 张估值图。</div>
     </div>
 
     <div class="lesson-card"><div class="ln">380. 均线类衍生序列要先取完整历史预热，再对齐到显示窗口</div><div class="ld">详情接口的 <code>dates_long</code> 固定从 2016-01-01 起。若在客户端对这段 <code>closes_long</code> 直接滚动 250 日，2016 年整年的年线为空。正确做法是服务端用全量收盘价算 SMA，再按 <code>dates_long</code> 对齐取值。另：两条量级差一倍的曲线（价格 5,529 对全收益 12,080）共用一个 y 轴时，低量级曲线会被压扁，需分设左右轴并在图注写明各轴含义。</div></div>
+
+    <div class="lesson-card"><div class="ln">381. 图表图例统一右上角；grid 顶部要留出图例高度</div><div class="ld">图例放底部时容易和 <code>dataZoom</code> 滑块互相遮挡。全站统一改为 <code>legend:{top:4,right:12}</code>，并同步把 <code>grid.top</code> 提到 44，避免压住曲线。y 轴 <code>name</code> 也在右上角时会与图例重叠，应删除 name 并在图表标题或图注里说明左右轴。规范已写入 <code>D:\hanako\.agents\skills\hanako-glass\SKILL.md</code>（图例与底部布局铁律）。</div></div>
 
     <div class="pg-section">
         <div class="pg-date">2026-12-22</div>
