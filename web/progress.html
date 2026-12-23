@@ -1744,6 +1744,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-23 · 中证国信价值（931052）指数研究：好指数，贵估值</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>报告</b>：<code>docs/report/中证国信价值指数研究/index.html</code>（生成器 <code>make_report.py</code>，数字层 <code>build_snapshot.py</code> / <code>build_events.py</code> / <code>build_extra.py</code> → <code>data/*.json</code>）。数据截至 2026-12-22</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径警告</b>：全样本 2012-12-31 起全收益年化 11.59%，其中 2017-12-08 之前是回溯，2022-12-12 之前是旧规则。新规则实盘只有 4.02 年，年化 12.00%；同期沪深300 2.93%、中证红利 7.40%</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>成分换血</b>：18 次定期调样（2018-06-11 至 2026-12-14）。事件后 250 日纳入组 12.03% vs 剔除组 6.92%，差 +5.10pp（95% CI 2.19 至 8.38，n=15）。60/120 日、完整一期、持有至今都不显著；修订前 n=9 为 +3.83pp，修订后 n=6 为 +7.02pp。同法算沪深300：调样前 250 日纳入组多涨 70.1pp，调样后 250 日却少 9.35pp</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>财务与估值</b>：按 18 次调样重建各报告期成分，2017–2025 年 ROE 均值 15.6%–18.4%，亏损家数 0–2 家。2026-12-21 PE 10.92（99.5% 分位）、PB 1.55（99.8% 分位）、股息率 4.35%（47.5% 分位）。全样本最大回撤 −43.3%（2015-06-12 至 2016-01-28）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>ETF 512040</b>：2020-01-02 至 2026-12-22 复权净值年化 12.31% vs 全收益指数 10.95%，累计收益差 8.93%。超额集中在 2020–2021 年，富国官网同期业绩比较基准（价格指数）也差 11.9 和 13.4pp；原因未核实。2024 年以来年度差回到 −1.6 至 −2.7pp</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 286</b>：汇总表里的列序必须和数据映射一起检查。长期收益表表头把本指数排在第一位，取值循环却按另一份代码表（000300 在前）输出，结果把 5.68% 印到了「中证国信价值」列下。截图前先用程序逐格核对列名与值</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 287</b>：财务聚合要用「当期报告期生效的成分」，不能用最新成分 join 历史年报（会一行都匹配不上）。指数等权时只报逐家均值/中位数，不报合计营收同比，否则换股会被读成经营下滑</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 主动基金没在跟踪微盘：1 元只拿到指数 23%~44%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户指出 14.2.1 里基金成立以来跑输指数 10~20 pp，且 15.2 的指数终值（+515.7%）无法落地，要求查基金是否改过跟踪标的</td></tr>
