@@ -269,6 +269,14 @@ td.num:last-child, th.num:last-child, table.wide td.num:last-child {
   text-align: right;
 }
 
+/* ── 标签列不换行（2026-12-23）────────────────────────
+   两列「项目 / 内容」表加 class="kv"。中文可在任意两字间断行，
+   table-layout:auto 的 min-content 只有一个字宽，标签列会被压成「统计区/间」。
+   用 nowrap + width:1% 让列宽按内容收缩，不要写死 px。
+   其他表里的短标签单元格可加 class="lbl"；长句列不要加。 */
+table.kv td:first-child, table.kv th:first-child { white-space: nowrap; width: 1%; }
+td.lbl, th.lbl { white-space: nowrap; }
+
 /* ── 报告语义色：正向绿、风险红（hanako-report §6.2）── */
 .rise { color: var(--rise); }
 .fall { color: var(--fall); }

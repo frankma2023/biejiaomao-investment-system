@@ -1756,6 +1756,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-23 · 报告表格首列标签换行：加 nowrap 规则，写入 hanako-report §6.7</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户 m31338 指出 931052 报告「二、统计口径」表的「项目」列把「统计区间」拆成两行，其它报告也有同类问题，要求给出规范</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>排查</b>：23 份报告都没有对首列设 nowrap。各报告首列最长文本差异大（931052 为 32 字，有的报告 50–82 字），不能全局 nowrap。用 Playwright <code>Range.getClientRects().length &gt; 1</code> 量行框：931052 有 7 个首列单元格换行（统计口径 6 个 + 指数背景「选样方法（现行）」）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修复</b>：共享 <code>.agents/skills/_shared/report-style.css</code> 与报告 <code>_style.html</code> 新增 <code>table.kv td:first-child, table.kv th:first-child { white-space: nowrap; width: 1%; }</code> 和 <code>.lbl{white-space:nowrap}</code>；931052 的 <code>make_report.py</code> 把 4 张「项目」表（统计口径、指数背景、收益分解、附录 B）改为 <code>class="kv"</code>。不写死 px 宽度</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>规范</b>：<code>hanako-report</code> SKILL.md 新增 §6.7「表格列宽：标签列不换行」，自检清单加第 12 条：两列表加 <code>class="kv"</code>；多列表短标签首列加 <code>class="lbl"</code>；长句首列不加 nowrap；定义列保持可换行；验收看行框数不看截图</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：重跑生成器，index.html 33,217 字节；Playwright 复查 wrapped first-col cells = 0，23 张表的首列单元格行框数均为 1；截图目视「统计口径」「指数背景」两表通过</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 384</b>：中文在任意两字之间都能断行，<code>table-layout:auto</code> 的最小内容宽度只有一个字宽，短标签列会被压成「统计区 / 间」。给标签列设 <code>white-space: nowrap; width: 1%</code> 让列宽随内容收缩。不要写死 px，也不要把全站 <code>td:first-child</code> 一律 nowrap：长句首列会撑出屏幕</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 主动基金没在跟踪微盘：1 元只拿到指数 23%~44%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户指出 14.2.1 里基金成立以来跑输指数 10~20 pp，且 15.2 的指数终值（+515.7%）无法落地，要求查基金是否改过跟踪标的</td></tr>
