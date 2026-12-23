@@ -15,7 +15,7 @@
     1. 股票基础信息     (fetch_stock_basic)
     2. 指数日K线        (fetch_index_daily_kline)
     3. 指数估值PE/PB    (fetch_index_fundamental)
-    4. 通达信ETF补K线   (fetch_tdx_kline)
+    4. ETF日线(新浪)   (fetch_etf_daily)
     5. 个股日K线        (fetch_stock_daily_kline)
   市场环境层：
     6. 指数拥挤度       (index_crowding)
@@ -388,8 +388,9 @@ TASKS = [
     # 2c. 标普中国A股大盘红利低波50（SPCLLHCP）：理杏仁不覆盖，取南方基金温度计接口
     ("2c.标普红利低波50", [PYTHON_EXE, "scripts/fetch_spclhcp.py"]),
     ("3.指数估值PE/PB",    [PYTHON_EXE, "scripts/fetch_index_fundamental.py", "--incremental", "--end", today_str]),
-    # 4. 通达信补K线（ETF + 个股，本地文件读取）
-    ("4.通达信ETF+K线",   [PYTHON_EXE, "scripts/fetch_tdx_kline.py"]),
+    # 4. ETF 日线（新浪）。原来走通达信本地 .day：客户端不打开就不更新（2026-12-15 起卡住），
+    #    且 ETF 价格被 ÷100 错成 ×10。2026-12-23 起改为新浪全量 upsert，change 改为小数口径。
+    ("4.ETF日线(新浪)",   [PYTHON_EXE, "scripts/fetch_etf_daily.py"]),
     ("5.个股日K线",       [PYTHON_EXE, "scripts/fetch_stock_daily_kline.py"]),
     # 5b. 四口径增量（每日）：只跑 lxr_fc（唯一被代码读取的口径，约 22 分钟）
     #     ex_* 本地推导（0 调用）；lxr_fc 逐只调 API，窗口 30 天 + 重叠日对齐

@@ -1731,6 +1731,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-23 · 黄金ETF数据停在 12-15：通达信本地文件不更新，ETF 量纲还错了 10 倍</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户报 <code>/market-scan/</code>「黄金与 A 股对照」里黄金ETF易方达（159934）数据只到 2026-12-15，同页沪深300（000300）、创业板指（399006）与伦敦金/上海金都到 12-22</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>根因一 · 数据源停在本地文件</b>：ETF 日线由 <code>scripts/fetch_tdx_kline.py</code> 读通达信 <code>D:\new_tdx\vipdoc\{sh,sz}\lday\*.day</code>。该文件 mtime 为 2026-12-15 22:54，最后一行是 20261215；客户端只在打开并做盘后下载时更新。daily_update 第 4 步照旧读旧文件并报 OK（1302 条 2021-08-02 ~ 2026-12-15），没有陈旧校验</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>根因二 · 量纲错误</b>：通达信 ETF 的 .day 价格单位是 0.001 元（×1000），旧脚本按股票 ÷100 入库，21 只 ETF 价格全部放大 10 倍（159934 为 79.01，实际 7.901）；change 写的是百分数，而 <code>index_daily_kline.change</code> 约定为小数，也差 100 倍</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修复</b>：新建 <code>scripts/fetch_etf_daily.py</code>，用 <code>akshare.fund_etf_hist_sina</code> 全量 upsert 配置里的 22 只 ETF，change 改为 <code>round(c/prev-1, 6)</code>；<code>scripts/daily_update.py</code> 第 4 步改为调用新脚本；<code>prune()</code> 删掉 510170 的幽灵行 2022-07-08（TDX 旧文件残留、volume 0、价格 37.26）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结果</b>：21 只成功、1 只失败（100032 新浪返回空），全部到 2026-12-22；159934 3166 条 2013-12-16 起（原 1302 条）；510880 4843 条 2007-01-18 起</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：<code>/api/gold-trend</code> 的 stale 从 1 条变空，159934 last 7.71、asof 2026-12-22；index_rs_daily 中带 ETF 的 70 个日期全部重算，159934 close 与 kline 差值为 0</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 284</b>：定时任务读本机行情文件时，要核对文件 mtime 与库内最新日期；旧文件天天读也能天天报「成功」，这次连续 6 个交易日无新数据而日志全 OK</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 285</b>：不同品种的 .day 价格单位不同（股票 ÷100、ETF ÷1000）。读二进制前先用一只标的对官方收盘或新浪价校验量纲</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-03 · 主动基金没在跟踪微盘：1 元只拿到指数 23%~44%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户指出 14.2.1 里基金成立以来跑输指数 10~20 pp，且 15.2 的指数终值（+515.7%）无法落地，要求查基金是否改过跟踪标的</td></tr>
