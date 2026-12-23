@@ -1731,6 +1731,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-23 · 931052 报告返工：换血给出明确结论，补显著性解释，重写追踪基金</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户反馈</b>：§十一未回答「换血到底值不值」；问为何只有 250 日显著、持有多久合适；§十二只讲 512040，未回答它是否唯一、为何只选它、0.70% 费率是否高</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>§十一 结论前置</b>：加 ess 块「值。换入后 250 个交易日，纳入组平均比剔除组多涨 5.10 个百分点（95% CI 2.19 至 8.38，15 次事件）；60/120 日、完整一期不显著；超过一年没有继续扩大的证据」；新增「到底持有多久合适」小节与统计强度表（差值、事件间标准差、标准误、t、CI 是否跨 0）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>显著性解释</b>：新增 <code>build_evstats.py</code> → <code>data/evstats.json</code>。250 日均值 5.10 对 60 日 2.07，标准差 6.44 对 4.75；t 3.07 对 1.79。5 个事后窗口 Bonferroni p=0.0083×5=0.042（含调样前窗口为 0.050）；块 bootstrap 250 日 CI：块长 2 为 2.26–7.95，块长 3 为 2.85–7.22（相邻调样相隔 118–128 个交易日，窗口重叠）。并修正口径表述：事件 CI 是 iid bootstrap 95% 分位（3000 次），不是 t 分布</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>§十二 重写为追踪基金评估</b>：全市场名称含「国信价值」4 个份额，F10 跟踪标的确认只有 512040（场内 ETF）+ 联接 A 006748 / C 007191 / E 022053 跟踪 931052（改正此前的 007192 错误代码）。费率表：512040 0.60+0.10=0.70%/年；A 0.70%、C 1.10%、E 0.80%；2026Q3 规模 58.22 / 8.22 / 2.87 / 1.14 亿元；对照 510300 0.20%、515080 0.30% → 0.70% 是宽基 ETF 3.5 倍</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>跟踪偏差</b>：新增 <code>build_feeder.py</code> + <code>data/feeder_nav.json</code>（东财 f10/lsjz 四个份额）+ <code>data/feeder.json</code>。同窗 2024-08-23 至 2026-12-22：ETF 16.44% vs 指数 19.15%（−2.70pp/年）；A 15.43%、C 15.01%、E 15.31%；2025 起 ETF 12.36% vs 14.32%。2020 窗口的 E 类未成立，显示「—」。结论：场内 512040，场外 A 006748；唯一选择，0.70% 费率偏高</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 385</b>：显著性不随持有期变长而必然提高。250 日显著是因为均值从 2.07pp 抬到 5.10pp，事件间标准差只从 4.75 升到 6.44；还要处理窗口重叠（块 bootstrap）与多窗口检验（Bonferroni）</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 386</b>：只说「推荐某只基金」前，先证明它是唯一或列出全部候选：全量基金名称 + F10 跟踪标的；同一指数的 A/C/E 份额要一起比费率、规模、跟踪差。贵也要写贵在哪里，不回避</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 387</b>：用累计净值算的区间年化要检查份额成立日。E 类 2024-08-23 才成立，2020 起的窗口留空，不拿它跟 2020 起的年化拼表</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-23 · 黄金ETF数据停在 12-15：通达信本地文件不更新，ETF 量纲还错了 10 倍</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户报 <code>/market-scan/</code>「黄金与 A 股对照」里黄金ETF易方达（159934）数据只到 2026-12-15，同页沪深300（000300）、创业板指（399006）与伦敦金/上海金都到 12-22</td></tr>
