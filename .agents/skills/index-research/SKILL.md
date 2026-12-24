@@ -4,7 +4,7 @@ description: 指数研究方法论。定义研究一只新指数时的完整流�
 whenToUse: 要开始研究一只还没研究过的指数；要把已有指数研究的结论扩展到新指数；要判断一份指数分析的方法是否站得住；要设计回测分档/持有期/样本外；要把研究结论落成报告、笔记或产品页面时使用。已明确知道只调用 fund_research / fund_snapshot 取数的简单查询不触发本技能；报告的排版与证据封存规范见 hanako-report。
 metadata:
   pack: hanako-investment
-  version: '1.2.3'
+  version: '1.2.4'
 ---
 
 # 指数研究方法论（index-research）
@@ -1088,6 +1088,15 @@ h1,h2,h3{font-family:var(--font-display);font-weight:900;letter-spacing:.005em}
 数值列右对齐、判定列左对齐时，两列会连成一片，判定文字看起来像数值的后缀。
 居中后左右对称留白，视觉分离才成立——只加 `padding-left` 仍然拥挤。
 
+**③-d 表头与表体必须同源对齐（2026-12-24 新增，硬性）**
+
+共享 CSS 里 `th{text-align:left}`，`.num{text-align:right}`。只给数据单元格加 `.num`、表头仍左对齐，数值列就会上下错位。2026-12-24 创业板指报告 21 张表因此全部错位。
+
+- 表格生成函数必须接收「哪些列是数值列」。**同一列的表头与数据单元格用同一个类**：数值列 `th.num` + `td.num`（右对齐），文本列 `th` + `td`（左对齐）。不要只给 `td` 加 `.num`。
+- 数值列用右对齐。个位对齐便于竖读，列尾留固定内边距。不要为了「居中好看」把数值列改居中。
+- 末列是数值时，确认 `.tw td:last-child:not(.num)` 与 `.tw th:last-child{text-align:center}` 没有覆盖它。
+- 交付前用 computed style 逐格检查：表头与表体同列的 `text-align` 必须相等，不一致数 = 0。基线脚本 `.scratch/check_gcy_align.py`（2026-12-24 测 21 表 623 格，0 不一致）。
+
 **④ 复用组件，不自造**
 
 | 用途 | 类名 |
@@ -1393,6 +1402,7 @@ h1,h2,h3{font-family:var(--font-display);font-weight:900;letter-spacing:.005em}
 - [ ] **RSI 章节含交互图：价格+全收益双线主图、默认仅 RSI20 副图、动态图例、买卖点开关**
 - [ ] **产出是单文件 HTML（不是 Markdown），涨跌配色硬编码，表格不横向溢出**
 - [ ] **报告默认浅色：`<html>` 的 `data-theme="light"`，样式用 `_shared/report-style.css` 的浅色变量；深色只是切换选项**
+- [ ] **每张表的表头与表体同列对齐一致：数值列 `th.num`+`td.num` 右对齐，文本列左对齐，渲染后不一致格数 = 0**
 
 ---
 

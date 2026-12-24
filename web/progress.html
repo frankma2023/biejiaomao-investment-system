@@ -1731,6 +1731,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-24 · 创业板指报告列对齐修复 + index-research v1.2.4</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户反馈</b>：创业板指报告各表从第 2 列起，列头与内容不对齐。只修创业板指报告，修好后把约束写进 index-research 的样式规则</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>根因</b>：共享 CSS <code>th{text-align:left}</code> 与 <code>td.num{text-align:right}</code> 冲突。生成器只给数据格加 <code>num</code>，表头仍留在左对齐</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修法</b>：<code>make_report.py</code> 的 <code>table(head, rows, cls='', num=None)</code> 显式传数值列；同一列的表头与数据都加 <code>num</code>（右对齐），文本列左右两端表头与数据同为左对齐；21 张表逐列传 num</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验收</b>：<code>.scratch/check_gcy_align.py</code> 用 computed textAlign 逐格比对，21 表 623 格不一致 0；首列换行 0。数值列右对齐，个位对齐便于竖读；文本列左对齐</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>规则</b>：<code>.agents/skills/index-research/SKILL.md</code> 升至 v1.2.4。§5.0 新增 <b>③-d 表头与表体必须同源对齐</b>；§八 自检清单新增「表头与表体同列对齐一致」一项</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 392</b>：表头与表体是两套 CSS 规则，对齐必须同源。只给数据格加类、表头留在默认值上，视觉上就会错位。对齐约束要成对写，并用渲染后的 computed style 验收</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-24 · 创业板指（399006）指数研究：全收益年化 9.22%，最大回撤 −69.2%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>数据补齐</b>：index_full_return_daily 没有 399006 → 理杏仁 total_return 分两段补齐 3,396 行（2012-12-31 至 2026-12-23）；index_financials_annual 走 hybrid 接口补 13 期（2013–2025）；权重历史 143 个月末快照；成分名单 13 个月度快照</td></tr>
