@@ -4,7 +4,7 @@ description: 指数研究方法论。定义研究一只新指数时的完整流�
 whenToUse: 要开始研究一只还没研究过的指数；要把已有指数研究的结论扩展到新指数；要判断一份指数分析的方法是否站得住；要设计回测分档/持有期/样本外；要把研究结论落成报告、笔记或产品页面时使用。已明确知道只调用 fund_research / fund_snapshot 取数的简单查询不触发本技能；报告的排版与证据封存规范见 hanako-report。
 metadata:
   pack: hanako-investment
-  version: '1.2.2'
+  version: '1.2.3'
 ---
 
 # 指数研究方法论（index-research）
@@ -1026,6 +1026,8 @@ ETF 选择：综合 <代码>；单看复制精度 <代码>
 `<html lang="zh-CN" data-theme="light">`，在 `<html>` 上**写死** `data-theme="light"`。
 hanako-glass 默认深色，但投研报告在浅色下可读性更好。深色作为 `html[data-theme="dark"]`
 变体保留，右上角提供 `◐` 切换按钮，并用 `localStorage` 记忆选择。
+**2026-12-24 重申**：曾复发一次（931052 报告的生成器自带一套深色 `_style.html`，开箱就是黑底）。
+报告必须用 `_shared/report-style.css` 的浅色变量，不能用自带的深色样式。生成后检查 `<html>` 的 `data-theme` 必须是 `light`。
 
 ```css
 :root{--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--tx:#1c1c22;--mut:#6b6b76;
@@ -1207,6 +1209,13 @@ h1,h2,h3{font-family:var(--font-display);font-weight:900;letter-spacing:.005em}
 - 常见的背景：调样、生效日、基准日、纳入组、剔除组、事件窗口、年化、分位、置信区间、全收益、价格口径。读者未必知道，第一次出现时就要交代。
 - 自检：把报告给一个不懂这项研究的人读。凡是他需要猜的词，都要补上解释。
 
+**规则三：默认生成浅色样式。**
+
+- 报告默认浅色底。深色只是用户可以主动切换的选项，不能是默认值。
+- `<html>` 的 `data-theme` 写 `light`。样式用 `.agents/skills/_shared/report-style.css`，不要另外写一套深色的 `:root` 变量。
+- 生成后检查：`<html ... data-theme="dark">` 就是不合格，必须改回 `light` 再交付。
+- 用户的原话：「我不喜欢黑色的底色，看起来累。」
+
 ### 5.3 小红书笔记
 
 **一篇笔记只讲一个反直觉结论**，格式固定：
@@ -1383,6 +1392,7 @@ h1,h2,h3{font-family:var(--font-display);font-weight:900;letter-spacing:.005em}
 - [ ] **§3.2 含成分重叠图（互斥划分的堆叠条，合计 100%）**
 - [ ] **RSI 章节含交互图：价格+全收益双线主图、默认仅 RSI20 副图、动态图例、买卖点开关**
 - [ ] **产出是单文件 HTML（不是 Markdown），涨跌配色硬编码，表格不横向溢出**
+- [ ] **报告默认浅色：`<html>` 的 `data-theme="light"`，样式用 `_shared/report-style.css` 的浅色变量；深色只是切换选项**
 
 ---
 

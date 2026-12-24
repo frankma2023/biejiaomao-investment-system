@@ -1731,6 +1731,16 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-24 · 默认浅色写进规则；931052 报告改为共享浅色样式</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户反馈</b>：再加一条规则，默认生成报告样式为浅色。用户不喜欢黑色底色，看起来累</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>规则</b>：<code>.agents/skills/index-research/SKILL.md</code> 升 v1.2.3。§5.0 ① 加「2026-12-24 重申」；§5.2.2 新增规则三「默认生成浅色样式」；§八 自检清单新增「报告默认浅色」一项</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修复 931052 报告</b>：生成器原来自带一套深色 <code>_style.html</code>，<code>data-theme="dark"</code>，开箱是黑底。已改为读取 <code>_shared/report-style.css</code>，<code>data-theme="light"</code>，KPI 改用共享的 <code>.kpi</code> 结构，右上角加「深色 / 浅色」切换按钮，底部署名改用 <code>.ft</code></td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核验</b>：重生成 <code>docs/report/中证国信价值指数研究/index.html</code>（50,413 字符）。Playwright 读到 theme=light、背景 rgb(248,249,250)；首屏、§十一表格截图正常</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 389</b>：规则写了不等于生成器照做。§5.0 早就写「data-theme 写死 light」，但 931052 的生成器自带深色 <code>_style.html</code>，交付物还是黑底。验收要打开生成器的默认产物看，不能只看规则文档</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-24 · index-research v1.2.2：报告要说人话，自造定义要先交代</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>新增 §5.2.2（硬性要求）</b>：规则一，文字通俗易懂、说人话；规则二，不假设读者万能，必要背景提前交代</td></tr>
