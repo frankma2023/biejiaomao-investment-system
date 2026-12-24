@@ -1731,6 +1731,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-24 · 创业板指（399006）指数研究：全收益年化 9.22%，最大回撤 −69.2%</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>数据补齐</b>：index_full_return_daily 没有 399006 → 理杏仁 total_return 分两段补齐 3,396 行（2012-12-31 至 2026-12-23）；index_financials_annual 走 hybrid 接口补 13 期（2013–2025）；权重历史 143 个月末快照；成分名单 13 个月度快照</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>长期收益</b>：2012-12-31 起全收益年化 9.22%、价格 8.48%；2010-06-01 发布以来价格年化 5.13%。年化波动 31.4%，最大回撤 −69.2%（2015-06-03 的 4102.25 到 2018-10-18 的 1262.33，2646 个交易日才收复）。2026 年至今 −29.8%，6-25 至 11-25 回撤 −49.9%，尚未收复</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>估值</b>：2026-12-23 PE 25.81（2016 年以来 3.7% 分位）、PB 3.68（13.6%）、股息率 1.40%（95.2%）。PE 分位分档后未来 250 日收益不单调（20–40 档 −6.28%）。RSI 择时、回撤分档都没有稳定超额</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>成分研究</b>：49 次定期调样。调样前 250 日纳入组平均 +86%、剔除组 −22%（追涨）。调样后 60 日 −6.81pp（n=48）、120 日 −7.22pp（n=48）、250 日 −7.30pp（n=47，CI 跨 0）。季度制期间 250 日 −14.32pp 显著；2019 年改半年制后不显著。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>权重</b>：2026-11-30 前十大 50.1%（2015-02 为 30.3%），有效只数 23.5（2015 为 60.7）。宁德时代 12.89%、中际旭创 10.40%、新易盛 6.76%。行业：通信 23.7%、电气设备 21.4%、电子 16.6%</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 390</b>：全收益序列不是所有指数都有。399006 的 index_full_return_daily 为空，必须回源补，不能拿价格序列加股息近似。补完还要核对与 kline total_return 重叠段一致</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 391</b>：权重事件研究要给权重表里全部代码载入价格，不能只载入事件涉及的新增 / 剔除代码，否则 KeyError</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td>报告：docs/report/创业板指研究/index.html（42,785 字节，21 张表，无首列换行），生成器 make_report.py + build_snapshot.py + build_events.py + build_extra.py</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-24 · 默认浅色写进规则；931052 报告改为共享浅色样式</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>用户反馈</b>：再加一条规则，默认生成报告样式为浅色。用户不喜欢黑色底色，看起来累</td></tr>
