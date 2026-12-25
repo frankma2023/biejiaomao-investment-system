@@ -1718,6 +1718,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-25 · 进攻型 100 万组合：50% 宽基成长 + 50% 现金流价值</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>组合</b>：中证A500（000510）022430 20 万、创业板指（399006）006248 20 万、科创50（000688）011612 10 万、国证价值100（980081）025497 20 万、中证红利质量（931468）016440 10 万、国证自由现金流（980092）023917 20 万。加权 PE 18.3 倍、股息率 2.82%（2026-12-23）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径纠正</b>：2026 年内高点至 12-24 收盘：沪深300 −22.3%、创业板指 −48.8%、科创50 −42.8%（不是 −30% / −50% / −50%+）。创业板指 PE 3.7% 分位便宜。科创50 PB 82.2% 分位、股息率 0.17%，不是便宜的分红资产。国信价值100（931052）PE 100% 分位，本次未配</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>回测</b>（全收益，每年首个交易日再平衡）：2019-12-31→2026-12-24 年化 8.17%、最大回撤 −25.4%、波动 19.9%。同期沪深300 1.82% / −41.6%，220 方案权益部分（980092 45.64% + 930914 33.04% + 000922 21.32%）12.34% / −21.8%。2021-02-18 高点起 2.86% / 年；2015-06-12 高点起（科创50 换成创业板指）2.06% / 年、−48.4%</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td>文件：<code>config/portfolio/100w_attack_2026q4.yaml</code>；补齐 000688 全收益 1,694 行（2019-12-31 起）；脚本 <code>.scratch/design_attack_portfolio.py</code>、<code>design_attack_stress.py</code></td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 393</b>：跌得多不等于便宜。科创50 自高点 −42.8%，PE 在 10.2% 分位，PB 仍在 82.2% 分位。只报 PE 分位会把「盈利塌陷」读成「便宜」。估值要 PE、PB、股息率一起看</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 394</b>：组合「更进攻」不等于回测收益更高。2019–2026 加了成长暴露的进攻组合年化 8.17%，低于同区间红利现金流组合的 12.34%。不能把波动放大写成收益更高</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-22 · 红利指数综合估值分（含股债息差）：PRD → 实现 → review</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>PRD</b>：<code>docs/product/红利指数综合估值分_产品需求书.md</code> v1.0；V = 0.30×PE + 0.30×PB + 0.40×(100−股息率)，S = 100 − 股债息差分位，C = 0.60×V + 0.40×S；分档 0–20 低估 / 20–40 偏低 / 40–60 中性 / 60–80 偏高 / 80–100 高估；C 由保留 1 位小数的 V、S 计算</td></tr>
