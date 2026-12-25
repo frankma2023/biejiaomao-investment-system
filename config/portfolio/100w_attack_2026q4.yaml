@@ -1,37 +1,26 @@
-# 进攻型 100 万 · 指数基金组合（2026-12-25 修订 v2）
+# 进攻型 100 万 · 指数基金组合（2026-12-25 修订 v3）
 # 与 config/portfolio/offsite_220w.yaml（220 万稳健复利方案）分账管理。
 # 100 万元全部投入指数基金，不留现金仓位。
-# 数据：估值 2026-12-25（index_fundamental_daily）；收益 2026-12-24 收盘。
-# v1（2026-12-25 上午）为 6 只基金：A500 20 / 创业板指 20 / 科创50 10 / 价值100 20 / 红利质量 10 / 自由现金流 20。
-# v2 撤回红利质量与科创50，去掉创业板指，改为 3 只。理由见 progress.html 2026-12-25 修订卡片。
+# 数据：估值 2026-12-25（index_fundamental_daily）；收益 2026-12-25 收盘。
+# v1：A500 20 / 创业板指 20 / 科创50 10 / 价值100 20 / 红利质量 10 / 自由现金流 20
+# v2：A500 30 / 价值100 30 / 自由现金流 40
+# v3：撤回中证A500，改为 价值100 40 / 自由现金流 40 / 中证红利 20
 meta:
   name: 进攻型 100 万组合
-  version: '2026-12-25-v2'
+  version: '2026-12-25-v3'
   total_wan: 100
-  asof: '2026-12-24'
+  asof: '2026-12-25'
   valuation_date: '2026-12-25'
-  style: 100% 权益 · 30% 中证A500 + 30% 国证价值100 + 40% 国证自由现金流
+  style: 100% 权益 · 国证价值100 40% + 国证自由现金流 40% + 中证红利 20%
 
 allocations:
-  - id: a500
-    name: 中证A500
-    code: '000510'
-    fund: '022430'
-    fund_name: 华夏中证A500ETF联接A
-    weight: 30
-    amount_wan: 30
-    pe: 15.34
-    pe_pct: 39.5
-    pb: 1.51
-    pb_pct: 22.9
-    dyr: 2.73
   - id: value100
     name: 国证价值100
     code: '980081'
     fund: '025497'
     fund_name: 易方达国证价值100ETF联接发起式A
-    weight: 30
-    amount_wan: 30
+    weight: 40
+    amount_wan: 40
     pe: 8.96
     pe_pct: 44.1
     pb: 0.90
@@ -46,36 +35,51 @@ allocations:
     weight: 40
     amount_wan: 40
     pe: 12.93
+    pe_pct: 50.0
     pb: 1.42
     pb_pct: 17.5
     dyr: 3.76
     note: 指数于 2024-08 修订并回溯重算；实盘自 2024-09-18。
+  - id: dividend
+    name: 中证红利
+    code: '000922'
+    fund: '009051'
+    fund_name: 易方达中证红利ETF联接发起式A
+    weight: 20
+    amount_wan: 20
+    pe: 9.19
+    pe_pct: 87.1
+    pb: 0.90
+    pb_pct: 61.7
+    dyr: 3.99
+    note: 当前 PE 分位 87.1%、股息率分位 16.3%（2016 年以来），相对自身历史不便宜。
 
-removed_from_v1:
-  - {code: '399006', name: 创业板指, reason: 2016-01-04 起全收益年化 -0.28%；跌 50% 不构成安全边际}
-  - {code: '000688', name: 科创50, reason: PB 82.2% 分位、股息率 0.17%，低 PE 来自盈利下滑}
-  - {code: '931468', name: 中证红利质量, reason: 2021-01-01 起年化 1.23%，在 8 只红利类里最差}
+removed:
+  - {code: '399006', name: 创业板指, version: v2, reason: 2016-01-04 起全收益年化 -0.28%；跌 50% 不构成安全边际}
+  - {code: '000688', name: 科创50, version: v2, reason: PB 82.2% 分位、股息率 0.17%，低 PE 来自盈利下滑}
+  - {code: '931468', name: 中证红利质量, version: v2, reason: 2021-01-01 起年化 1.23%，在 8 只红利类里最差}
+  - {code: '000510', name: 中证A500, version: v3, reason: 2024-09-30 至 2026-12-25 全收益 +4.8%（年化 2.19%）；与沪深300 日收益相关 0.99；长期年化 6.50%，与沪深300 同级}
 
 portfolio_stats:
   backtest:
-    period: 2019-12-31..2026-12-24
-    years: 6.98
-    cagr_pct: 13.19
-    mdd_pct: -20.7
-    vol_pct: 18.3
+    period: 2019-12-31..2026-12-25
+    years: 6.99
+    cagr_pct: 15.09
+    mdd_pct: -20.3
+    vol_pct: 18.8
     method: 全收益指数，按目标权重持仓，每年首个交易日调回目标权重
   backtest_2016:
-    period: 2016-01-04..2026-12-24
+    period: 2016-01-04..2026-12-25
     years: 10.97
-    cagr_pct: 11.97
-    mdd_pct: -26.8
-    vol_pct: 18.4
+    cagr_pct: 13.64
+    mdd_pct: -25.2
+    vol_pct: 18.7
     caveat: 980081 与 980092 的早期收益来自新规则回溯重算，不是实盘。
-  from_2021_02_18_high: {cagr_pct: 11.66, mdd_pct: -20.7, years: 5.85}
+  from_2021_02_18_high: {cagr_pct: 15.69, mdd_pct: -20.3, years: 5.85}
   comparisons_2019_12_31:
+    v2_3funds: {cagr_pct: 13.19, mdd_pct: -20.7}
     220_equity: {cagr_pct: 13.82, mdd_pct: -21.9}
     hs300: {cagr_pct: 1.82, mdd_pct: -41.6}
-    v1_6funds: {cagr_pct: 10.04, mdd_pct: -24.5}
 
 build:
   batches:
@@ -83,7 +87,7 @@ build:
     - {date: '2027-01-28 后首个交易日', amount_wan: 25}
     - {date: '2027-02-26 后首个交易日', amount_wan: 25}
   order: 每批按 weight 同比例买三只基金
-  accelerate: 若中证A500（000510）收盘较 2026-12-24 再跌 ≥10%，次日把剩余批次一次买完
+  accelerate: 若任一持仓指数收盘较 2026-12-25 再跌 ≥10%，次日把剩余批次一次买完
 
 rebalance:
   check: 每年 12 月最后一个交易日
