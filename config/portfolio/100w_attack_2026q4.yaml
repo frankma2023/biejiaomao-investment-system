@@ -1,15 +1,16 @@
-# 进攻型 100 万 · 指数基金组合（2026-12-25 制定）
+# 进攻型 100 万 · 指数基金组合（2026-12-25 修订 v2）
 # 与 config/portfolio/offsite_220w.yaml（220 万稳健复利方案）分账管理。
 # 100 万元全部投入指数基金，不留现金仓位。
-# 数据：估值 2026-12-23 收盘（index_fundamental_daily）；价格/收益 2026-12-24 收盘。
+# 数据：估值 2026-12-25（index_fundamental_daily）；收益 2026-12-24 收盘。
+# v1（2026-12-25 上午）为 6 只基金：A500 20 / 创业板指 20 / 科创50 10 / 价值100 20 / 红利质量 10 / 自由现金流 20。
+# v2 撤回红利质量与科创50，去掉创业板指，改为 3 只。理由见 progress.html 2026-12-25 修订卡片。
 meta:
   name: 进攻型 100 万组合
-  version: '2026-12-25'
+  version: '2026-12-25-v2'
   total_wan: 100
   asof: '2026-12-24'
-  valuation_date: '2026-12-23'
-  style: 50% 宽基成长 + 50% 现金流价值
-  note: 取代 config/portfolio/100w_2026q4.yaml（2026-12-12 价格档位版）；旧文件保留为历史版本。
+  valuation_date: '2026-12-25'
+  style: 100% 权益 · 30% 中证A500 + 30% 国证价值100 + 40% 国证自由现金流
 
 allocations:
   - id: a500
@@ -17,97 +18,72 @@ allocations:
     code: '000510'
     fund: '022430'
     fund_name: 华夏中证A500ETF联接A
-    weight: 20
-    amount_wan: 20
-    pe: 15.37
-    pe_pct: 39.8
+    weight: 30
+    amount_wan: 30
+    pe: 15.34
+    pe_pct: 39.5
     pb: 1.51
-    pb_pct: 23.7
-    dyr: 2.72
-  - id: chinext
-    name: 创业板指
-    code: '399006'
-    fund: '006248'
-    fund_name: 华夏创业板ETF联接A
-    weight: 20
-    amount_wan: 20
-    pe: 25.81
-    pe_pct: 3.7
-    pb: 3.68
-    pb_pct: 13.6
-    dyr: 1.40
-  - id: star50
-    name: 科创50
-    code: '000688'
-    fund: '011612'
-    fund_name: 华夏科创50ETF联接A
-    weight: 10
-    amount_wan: 10
-    pe: 40.77
-    pe_pct: 10.15
-    pb: 7.09
-    pb_pct: 82.2
-    dyr: 0.17
+    pb_pct: 22.9
+    dyr: 2.73
   - id: value100
     name: 国证价值100
     code: '980081'
     fund: '025497'
     fund_name: 易方达国证价值100ETF联接发起式A
-    weight: 20
-    amount_wan: 20
-    pe: 8.99
-    pe_pct: 44.3
+    weight: 30
+    amount_wan: 30
+    pe: 8.96
+    pe_pct: 44.1
     pb: 0.90
-    pb_pct: 38.6
-    dyr: 4.58
-  - id: div_quality
-    name: 中证红利质量
-    code: '931468'
-    fund: '016440'
-    fund_name: 华夏中证红利质量ETF发起式联接A
-    weight: 10
-    amount_wan: 10
-    pe: 15.51
-    pe_pct: 17.5
-    pb: 3.13
-    pb_pct: 38.1
-    dyr: 3.17
+    pb_pct: 37.8
+    dyr: 4.59
+    note: 2024-10-29 新规则实施；此前历史为新规则回溯重算，不是实盘业绩。
   - id: fcf
     name: 国证自由现金流
     code: '980092'
     fund: '023917'
     fund_name: 华夏国证自由现金流ETF发起式联接A
-    weight: 20
-    amount_wan: 20
-    pe: 12.97
-    pe_pct: 51.3
-    pb: 1.43
-    pb_pct: 17.9
-    dyr: 3.75
+    weight: 40
+    amount_wan: 40
+    pe: 12.93
+    pb: 1.42
+    pb_pct: 17.5
+    dyr: 3.76
+    note: 指数于 2024-08 修订并回溯重算；实盘自 2024-09-18。
+
+removed_from_v1:
+  - {code: '399006', name: 创业板指, reason: 2016-01-04 起全收益年化 -0.28%；跌 50% 不构成安全边际}
+  - {code: '000688', name: 科创50, reason: PB 82.2% 分位、股息率 0.17%，低 PE 来自盈利下滑}
+  - {code: '931468', name: 中证红利质量, reason: 2021-01-01 起年化 1.23%，在 8 只红利类里最差}
 
 portfolio_stats:
-  weighted_pe: 18.25
-  weighted_dyr: 2.82
   backtest:
     period: 2019-12-31..2026-12-24
     years: 6.98
-    cagr_pct: 8.17
-    mdd_pct: -25.4
-    vol_pct: 19.9
-    rebate: 每年首个交易日调回目标权重
-    source_returns: index_full_return_daily（全收益）
-  stress:
-    from_2021-02-18: {cagr_pct: 2.86, years: 5.85}
-    from_2015-06-12: {cagr_pct: 2.06, mdd_pct: -48.4, years: 11.53, note: 科创50 的 10% 改为创业板指（2019 年前无 000688 全收益）}
+    cagr_pct: 13.19
+    mdd_pct: -20.7
+    vol_pct: 18.3
+    method: 全收益指数，按目标权重持仓，每年首个交易日调回目标权重
+  backtest_2016:
+    period: 2016-01-04..2026-12-24
+    years: 10.97
+    cagr_pct: 11.97
+    mdd_pct: -26.8
+    vol_pct: 18.4
+    caveat: 980081 与 980092 的早期收益来自新规则回溯重算，不是实盘。
+  from_2021_02_18_high: {cagr_pct: 11.66, mdd_pct: -20.7, years: 5.85}
+  comparisons_2019_12_31:
+    220_equity: {cagr_pct: 13.82, mdd_pct: -21.9}
+    hs300: {cagr_pct: 1.82, mdd_pct: -41.6}
+    v1_6funds: {cagr_pct: 10.04, mdd_pct: -24.5}
 
 build:
   batches:
     - {date: '2026-12-28', amount_wan: 50}
     - {date: '2027-01-28 后首个交易日', amount_wan: 25}
     - {date: '2027-02-26 后首个交易日', amount_wan: 25}
+  order: 每批按 weight 同比例买三只基金
   accelerate: 若中证A500（000510）收盘较 2026-12-24 再跌 ≥10%，次日把剩余批次一次买完
-  order: 每批按 weight 同比例买六只基金
-  class: A 类（前端）；天天基金优惠申购费 0.10%–0.12%
 
 rebalance:
   check: 每年 12 月最后一个交易日
@@ -118,9 +94,8 @@ rebalance:
 dividend:
   mode: 现金分红
   use: 到账后按目标权重再买入
-  note: 各基金默认分红方式以销售平台设置为准，买入时确认
 
 caps:
-  single_index_pct: 20
+  single_index_pct: 40
   family_single_index_cap_pct: 45
-  family_check: 与 220 万方案合并后，国证自由现金流（980092）约 35%，低于 45% 上限
+  family_check: 与 220 万方案合并后，国证自由现金流（980092）(89+40)/308.58 = 41.8%，仍低于 45% 上限

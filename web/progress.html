@@ -1718,14 +1718,15 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
-<div class="section-title">📌 2026-12-25 · 进攻型 100 万组合：50% 宽基成长 + 50% 现金流价值</div>
+<div class="section-title">📌 2026-12-25 · 进攻型 100 万组合 v2：撤回成长与红利质量，改为 30/30/40</div>
 <table class="pg-table">
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>组合</b>：中证A500（000510）022430 20 万、创业板指（399006）006248 20 万、科创50（000688）011612 10 万、国证价值100（980081）025497 20 万、中证红利质量（931468）016440 10 万、国证自由现金流（980092）023917 20 万。加权 PE 18.3 倍、股息率 2.82%（2026-12-23）</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径纠正</b>：2026 年内高点至 12-24 收盘：沪深300 −22.3%、创业板指 −48.8%、科创50 −42.8%（不是 −30% / −50% / −50%+）。创业板指 PE 3.7% 分位便宜。科创50 PB 82.2% 分位、股息率 0.17%，不是便宜的分红资产。国信价值100（931052）PE 100% 分位，本次未配</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>回测</b>（全收益，每年首个交易日再平衡）：2019-12-31→2026-12-24 年化 8.17%、最大回撤 −25.4%、波动 19.9%。同期沪深300 1.82% / −41.6%，220 方案权益部分（980092 45.64% + 930914 33.04% + 000922 21.32%）12.34% / −21.8%。2021-02-18 高点起 2.86% / 年；2015-06-12 高点起（科创50 换成创业板指）2.06% / 年、−48.4%</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td>文件：<code>config/portfolio/100w_attack_2026q4.yaml</code>；补齐 000688 全收益 1,694 行（2019-12-31 起）；脚本 <code>.scratch/design_attack_portfolio.py</code>、<code>design_attack_stress.py</code></td></tr>
-<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 393</b>：跌得多不等于便宜。科创50 自高点 −42.8%，PE 在 10.2% 分位，PB 仍在 82.2% 分位。只报 PE 分位会把「盈利塌陷」读成「便宜」。估值要 PE、PB、股息率一起看</td></tr>
-<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 394</b>：组合「更进攻」不等于回测收益更高。2019–2026 加了成长暴露的进攻组合年化 8.17%，低于同区间红利现金流组合的 12.34%。不能把波动放大写成收益更高</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>v2 组合</b>：中证A500（000510）022430 30 万、国证价值100（980081）025497 30 万、国证自由现金流（980092）023917 40 万。100% 权益，三批买（50/25/25）</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>v1 撤回</b>：创业板指（399006）0 万、科创50（000688）0 万、中证红利质量（931468）0 万。创业板指 2016-01-04 起全收益年化 −0.28%。科创50 PE 10.2% 分位但 PB 82.2% 分位、股息率 0.17%。931468 自 2021-01-01 起年化 1.23%，8 只红利类里最差，但 2017-12-08 起 7.69%，不是一直最差</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>回测纠错</b>：旧脚本在年末调仓时把整条净值曲线重新缩放，起点不再等于 1。改用持仓法重算：v1 六基金 2019-12-31→2026-12-24 年化 10.04%（不是 8.17%）、最大回撤 −24.5%、波动 20.0%。2021-02-18 高点起 5.60%（不是 2.86%）。220 方案权益部分同区间 13.82%（不是 12.34%）、−21.9%</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>v2 回测</b>（全收益，每年首个交易日再平衡）：2019-12-31→2026-12-24 年化 13.19%、回撤 −20.7%、波动 18.3%。2016-01-04 起 11.97% / −26.8%。注意 980081（2024-10-29 修订）与 980092（2024-08 修订）的早期收益是新规则回溯，不是实盘</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>国证价值100 vs 中证国信价值（931052）</b>：2017-12-08 起 12.19% vs 8.10%；2024-10-29 起 10.98% vs 13.58%。但 931052 PE 11.16 / 100% 分位，980081 PE 8.96 / 44.1% 分位。980081 规则：12 季 ROE + FCF 过滤、季度调样、自由流通市值 × 价值得分加权、单只 8%、二级行业 20%。931052：ROE≥12%、等权、半年调样</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td>文件：<code>config/portfolio/100w_attack_2026q4.yaml</code>（v2）。分析脚本 <code>.scratch/cmp_valquality.py</code>、<code>cmp_valquality2.py</code>、<code>bt_revised2.py</code></td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 395</b>：再平衡回测不要在旧净值序列上重算 shares × price 并覆盖整条 tot。那样起点会被缩放。按持仓份额法逐日算，或在每次调仓日重新锚定净值</td></tr>
 </table></div>
 
 <div class="pg-section">
