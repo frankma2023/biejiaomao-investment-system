@@ -1,83 +1,145 @@
-# 进攻型 100 万 · 指数基金组合（2026-12-25 修订 v3）
+# 稳中求进 100 万 · 指数基金组合（2026-12-26 修订 v4）
 # 与 config/portfolio/offsite_220w.yaml（220 万稳健复利方案）分账管理。
 # 100 万元全部投入指数基金，不留现金仓位。
+# 目标：10 年 100 万 → 220 万（年化 8.20%，复利、税前）。
 # 数据：估值 2026-12-25（index_fundamental_daily）；收益 2026-12-25 收盘。
 # v1：A500 20 / 创业板指 20 / 科创50 10 / 价值100 20 / 红利质量 10 / 自由现金流 20
 # v2：A500 30 / 价值100 30 / 自由现金流 40
-# v3：撤回中证A500，改为 价值100 40 / 自由现金流 40 / 中证红利 20
+# v3：价值100 40 / 自由现金流 40 / 中证红利 20
+# v4：自由现金流 29 / 价值100 18 / 中证红利 12 / 港股通高股息 24 / 中证A500 12 / 创业板指 5
 meta:
-  name: 进攻型 100 万组合
-  version: '2026-12-25-v3'
+  name: 稳中求进 100 万组合
+  version: '2026-12-26-v4'
   total_wan: 100
   asof: '2026-12-25'
   valuation_date: '2026-12-25'
-  style: 100% 权益 · 国证价值100 40% + 国证自由现金流 40% + 中证红利 20%
+  style: 100% 权益 · 自由现金流 29% + 港股通高股息 24% + 价值100 18% + 中证红利 12% + 中证A500 12% + 创业板指 5%
+  goal: 10 年 100 万 → 220 万（年化 8.20%）
+  adr: docs/adr/0013-100w-steady-growth-v4.md
 
 allocations:
-  - id: value100
-    name: 国证价值100
-    code: '980081'
-    fund: '025497'
-    fund_name: 易方达国证价值100ETF联接发起式A
-    weight: 40
-    amount_wan: 40
-    pe: 8.96
-    pe_pct: 44.1
-    pb: 0.90
-    pb_pct: 37.8
-    dyr: 4.59
-    note: 2024-10-29 新规则实施；此前历史为新规则回溯重算，不是实盘业绩。
   - id: fcf
     name: 国证自由现金流
     code: '980092'
     fund: '023917'
     fund_name: 华夏国证自由现金流ETF发起式联接A
-    weight: 40
-    amount_wan: 40
+    weight: 29
+    amount_wan: 29
     pe: 12.93
     pe_pct: 50.0
     pb: 1.42
     pb_pct: 17.5
     dyr: 3.76
+    dyr_pct: 55.3
     note: 指数于 2024-08 修订并回溯重算；实盘自 2024-09-18。
+  - id: hk_high_dividend
+    name: 中证港股通高股息投资
+    code: '930914'
+    fund: '023389'
+    fund_name: 易方达中证港股通高股息投资ETF联接发起式A
+    weight: 24
+    amount_wan: 24
+    pe: 7.36
+    pe_pct: 69.4
+    pb: 0.72
+    pb_pct: 60.5
+    dyr: 5.39
+    dyr_pct: 20.0
+    note: 估值取 2026-12-24。港股通高股息，30 只、按股息率加权、年度调样；港股通红利税 20%。
+  - id: value100
+    name: 国证价值100
+    code: '980081'
+    fund: '025497'
+    fund_name: 易方达国证价值100ETF联接发起式A
+    weight: 18
+    amount_wan: 18
+    pe: 8.96
+    pe_pct: 44.1
+    pb: 0.90
+    pb_pct: 37.8
+    dyr: 4.59
+    dyr_pct: 26.6
+    note: 2024-10-29 新规则实施；此前历史为新规则回溯重算，不是实盘业绩。
   - id: dividend
     name: 中证红利
     code: '000922'
     fund: '009051'
     fund_name: 易方达中证红利ETF联接发起式A
-    weight: 20
-    amount_wan: 20
+    weight: 12
+    amount_wan: 12
     pe: 9.19
     pe_pct: 87.1
     pb: 0.90
     pb_pct: 61.7
     dyr: 3.99
+    dyr_pct: 16.3
     note: 当前 PE 分位 87.1%、股息率分位 16.3%（2016 年以来），相对自身历史不便宜。
+  - id: a500
+    name: 中证A500
+    code: '000510'
+    fund: '022430'
+    fund_name: 华夏中证A500ETF联接A
+    weight: 12
+    amount_wan: 12
+    pe: 15.34
+    pe_pct: 39.5
+    pb: 1.51
+    pb_pct: 22.9
+    dyr: 2.73
+    dyr_pct: 62.5
+    note: 2024-09-23 发布。发布以来收益集中在头一周；长期年化与沪深300 同级。
+  - id: chinext
+    name: 创业板指
+    code: '399006'
+    fund: '006248'
+    fund_name: 华夏创业板ETF联接A
+    weight: 5
+    amount_wan: 5
+    pe: 25.43
+    pe_pct: 2.8
+    pb: 3.63
+    pb_pct: 11.7
+    dyr: 1.42
+    dyr_pct: 96.1
+    note: 估值取 2026-12-25；全收益序列 2012-12-31 起。5% 是唯一成长仓。
+
+changes_v4:
+  - 定名「稳中求进」；目标 10 年 100 万 → 220 万（年化 8.20%）；最大回撤容忍 −20%~−25%，但 8.20% 目标优先。
+  - 新增：中证港股通高股息投资（930914）24%、中证A500（000510）12%、创业板指（399006）5%。
+  - 下调：国证自由现金流（980092）40→29%、国证价值100（980081）40→18%、中证红利（000922）20→12%。
+  - 原拟配标普500（SPY）15%；2026-12-26 核实场外 QDII 全部暂停申购，场内 ETF 溢价 9–12%，港股通买不到纯美股 ETF。用户决定去掉 SPY，把 15% 按原六项比例摊回。
+  - 该 15% 的摊回：六项权重 × 100/85 后取整，29/18/12/24/12/5。
 
 removed:
-  - {code: '399006', name: 创业板指, version: v2, reason: 2016-01-04 起全收益年化 -0.28%；跌 50% 不构成安全边际}
   - {code: '000688', name: 科创50, version: v2, reason: PB 82.2% 分位、股息率 0.17%，低 PE 来自盈利下滑}
   - {code: '931468', name: 中证红利质量, version: v2, reason: 2021-01-01 起年化 1.23%，在 8 只红利类里最差}
-  - {code: '000510', name: 中证A500, version: v3, reason: 2024-09-30 至 2026-12-25 全收益 +4.8%（年化 2.19%）；与沪深300 日收益相关 0.99；长期年化 6.50%，与沪深300 同级}
+  - {code: 'SPY', name: 标普500, version: v4, reason: 2026-12-26 场外 QDII 额度全停、场内 ETF 溢价 9–12%、港股通纯美股 ETF 不满足港股权重条件；用户选择去掉}
 
 portfolio_stats:
   backtest:
     period: 2019-12-31..2026-12-25
-    years: 6.99
-    cagr_pct: 15.09
-    mdd_pct: -20.3
-    vol_pct: 18.8
+    years: 6.98
+    cagr_pct: 10.82
+    mdd_pct: -23.1
+    vol_pct: 16.9
     method: 全收益指数，按目标权重持仓，每年首个交易日调回目标权重
   backtest_2016:
     period: 2016-01-04..2026-12-25
     years: 10.97
-    cagr_pct: 13.64
-    mdd_pct: -25.2
-    vol_pct: 18.7
+    cagr_pct: 10.51
+    mdd_pct: -27.5
+    vol_pct: 17.0
     caveat: 980081 与 980092 的早期收益来自新规则回溯重算，不是实盘。
-  from_2021_02_18_high: {cagr_pct: 15.69, mdd_pct: -20.3, years: 5.85}
+  backtest_2015_high:
+    period: 2015-06-12..2026-12-25
+    years: 11.54
+    cagr_pct: 6.33
+    mdd_pct: -44.2
+    vol_pct: 18.9
+  from_2021_02_18_high: {cagr_pct: 9.78, mdd_pct: -23.1, years: 5.85}
   comparisons_2019_12_31:
-    v2_3funds: {cagr_pct: 13.19, mdd_pct: -20.7}
+    v3_3funds: {cagr_pct: 15.09, mdd_pct: -20.3}
+    v4_with_spy: {cagr_pct: 11.2, mdd_pct: -26.3}
     220_equity: {cagr_pct: 13.82, mdd_pct: -21.9}
     hs300: {cagr_pct: 1.82, mdd_pct: -41.6}
 
@@ -86,7 +148,7 @@ build:
     - {date: '2026-12-28', amount_wan: 50}
     - {date: '2027-01-28 后首个交易日', amount_wan: 25}
     - {date: '2027-02-26 后首个交易日', amount_wan: 25}
-  order: 每批按 weight 同比例买三只基金
+  order: 每批按 weight 同比例买六只基金
   accelerate: 若任一持仓指数收盘较 2026-12-25 再跌 ≥10%，次日把剩余批次一次买完
 
 rebalance:
@@ -100,6 +162,6 @@ dividend:
   use: 到账后按目标权重再买入
 
 caps:
-  single_index_pct: 40
+  single_index_pct: 30
   family_single_index_cap_pct: 45
-  family_check: 与 220 万方案合并后，国证自由现金流（980092）(89+40)/308.58 = 41.8%，仍低于 45% 上限
+  family_check: 与 220 万方案合并后，国证自由现金流（980092）(89+29)/308.58 = 38.2%，仍低于 45% 上限
