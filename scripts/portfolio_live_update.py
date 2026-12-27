@@ -137,17 +137,22 @@ def _max_days(text):
     text = str(text)
     if text.strip() in ('---', 'nan', ''):
         return None
+    # 赎回费率表的段文本形如「大于等于7天，小于1年」。上限必须从「小于…」那一句取，
+    # 不能取全文第一个「N 天」——否则会把下界 7 天当成上界（2026-12-27 修复）。
+    m = re.search(r'小于(等于)?\s*([0-9]+(?:\.[0-9]+)?)\s*年', text)
+    if m:
+        n = int(round(float(m.group(2)) * 365))
+        return n if m.group(1) else n - 1
+    m = re.search(r'小于(等于)?\s*([0-9]+)\s*天', text)
+    if m:
+        n = int(m.group(2))
+        return n if m.group(1) else n - 1
+    if '大于等于' in text or '以上' in text:
+        return None
     m = re.search(r'([0-9]+)\s*天', text)
     if not m:
         return None
-    n = int(m.group(1))
-    if '小于等于' in text:
-        return n
-    if '小于' in text:
-        return n - 1
-    if '大于等于' in text and '小于' not in text:
-        return None
-    return n
+    return int(m.group(1))
 
 
 def _parse_rate(text):

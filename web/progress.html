@@ -1718,6 +1718,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-27 · 100 万 v5：外部评审后改名「长期进取」，家族因子上限 80%</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>外部评审的 4 条硬伤</b>：风险预算自相矛盾；六只基金不是六个独立赌注（日收益加权平均两两相关 0.69，第一主成分 72.7%）；回测未扣费；再平衡与家族上限有洞。用户接受评审并选定家族因子上限 <b>80%</b>。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>v5 权重</b>：国证自由现金流 20% / 中证港股通高股息 16% / 国证价值100 15% / 中证红利 10% / 中证A500 26% / 创业板指 13%。改名「长期进取」。价值/红利/现金流族 83 → 61 万；合并 220 万方案 (195+61)/320 = <b>80.0%</b>；980092 (89+20)/320 = 34.1%，低于 45% 上限。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>风险只写一条</b>：删掉「−20%~−25% 容忍」。目标优先，接受 2015 年式 −45% 回撤，回本期可到 2.6 年（2015-06-12 买入 2018-01 才回本）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>再平衡规则进引擎</b>：年度检查；任一指数偏离 ≥ <b>max(3pp, 25%×目标权重)</b>（980092 5pp、930914 4pp、980081 3.75pp、000922 3pp、000510 6.5pp、399006 3.25pp）；新增 <b>35% 硬上限</b>；30% 单指数上限只停新增。`live_engine.py` 新增 `band_rel_pct` / `hard_cap_pct`，`live2_update.py` 传参，`live_page.py` 文案同步。新增 glide path：2034-12 起每年权益降 10pp（90 / 80 / 70），转短债或货币。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>v5 回测</b>（全收益，每年首个交易日调权，不扣费）：2016-01-04 起 7.76% / −28.8% / 波动 17.5%；2019-12-31 起 8.62% / −24.5% / 17.2%；2015-06-12 起 3.60% / −46.4% / 19.6%；2021-02-18 起 5.27% / −24.5% / 16.4%。扣费近似 −0.46pp/年（管理托管 0.20 + 港股股息税 0.26）→ 7.26%、8.12%。前瞻毛股息率 3.60%，净 3.22%，要 8.20% 需盈利年增 4.98%。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>修复赎回费阶梯解析</b>：<code>scripts/portfolio_live_update.py::_max_days</code> 把「大于等于7天，小于1年」解析成 max_days=6（取了第一个「7天」）。重取后 006248 的 7–364 天档恢复 0.5%，009051 为 ≤6 天 1.5% / ≤29 天 0.5% / ≤179 天 0.1% / 其后 0。此前 <code>data/portfolio/live2_fee.json</code> 的阶梯是错的。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>落盘</b>：PRD v2.0；ADR-0013 追加 v5；<code>config/portfolio/100w_attack_2026q4.yaml</code> meta.version <code>2026-12-27-v5</code>；<code>tests/test_live2.py</code> 7 passed（新增相对带宽与 35% 硬上限两条）；<code>web/portfolio/live2.html</code> 用 v5 重建。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 402</b>：再平衡带宽不能只用绝对 pp。20% 的仓位偏 4pp 是 20% 相对偏离，2% 的仓位偏 4pp 是 200%。用 max(绝对带宽, 相对比例 × 目标权重)。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 403</b>：赎回费区间「大于等于 X 天，小于 Y 年」的档位上界是「小于」后面的数，第一个数字只是下界。正则要从「小于」那句取上限。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 404</b>：风险预算不能同时写两个互相打架的数字。「−20%~−25% 容忍」和「接受 −40%」并列，等于没有口径。只留一条，另一条删掉。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-27 · 实盘操作 2 上线：100 万稳中求进，买入卖出全程留痕</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>页面</b>：<code>web/portfolio/live2.html</code>（<code>/portfolio/live2.html</code>）。与 220 万「实盘组合」完全分账：独立配置、独立交易流水、独立净值缓存与历史。导航「知行」下拉加「实盘操作 2」，首页加入口。</td></tr>

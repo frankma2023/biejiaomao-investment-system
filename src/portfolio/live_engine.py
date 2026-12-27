@@ -512,6 +512,8 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
         quarter = in_quarter_end_window(today)
         window_now = quarter
         band = _f(rb.get('band_pp') if quarter else rb.get('hard_band_pp'), 8.0)
+    band_rel = _f(rb.get('band_rel_pct'), 0.0)
+    hard_cap = _f(rb.get('hard_cap_pct'), 0.0)
     min_order = _f(rb.get('min_order_wan'), 1.0)
     cap = _f(rb.get('single_index_cap_pct'), 45.0)
     orders = []
@@ -532,9 +534,24 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
             notes.append(f'建仓期：下一阶段「{nxt["name"]}」，最晚 {nxt["due"]}')
     else:
         if rb_check != 'annual_last' or window_now:
+            def _band_hit(r):
+                """annual_last 的相对带宽：max(绝对带宽, 目标权重 × band_rel_pct%)。"""
+                thr = band
+                if band_rel > 0 and rb_check == 'annual_last':
+                    thr = max(thr, abs(r['weight_target']) * band_rel / 100.0)
+                return abs(r['drift_pp']) >= thr
+
             hit = [r for r in t_rows
                    if r['kind'] != 'cash' and not r['frozen']
-                   and abs(r['drift_pp']) >= band]
+                   and _band_hit(r)]
+            if hard_cap > 0:
+                # 硬上限：任一时点越过，年度检查时也强制调回目标
+                over_hard = {r['id'] for r in t_rows
+                             if r['kind'] != 'cash' and not r['frozen']
+                             and r['weight_now'] > hard_cap}
+                if over_hard:
+                    hit = [r for r in t_rows if r['kind'] != 'cash' and not r['frozen']] \
+                        if rb.get('full_rebalance_on_trigger') else hit
             if rb.get('full_rebalance_on_trigger') and hit:
                 movers = [r for r in t_rows if r['kind'] != 'cash' and not r['frozen']]
             else:
@@ -553,7 +570,10 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
         if not orders:
             if rb_check == 'annual_last':
                 if window_now:
-                    notes.append(f'未触发再平衡（年度窗口带 ±{band:.0f}pp）')
+                    if band_rel > 0:
+                        notes.append(f'未触发再平衡（年度窗口带宽 max({band:g}pp, {band_rel:g}%×目标)）')
+                    else:
+                        notes.append(f'未触发再平衡（年度窗口带 ±{band:.0f}pp）')
                 else:
                     notes.append('未到年度再平衡窗口（每年 12 月最后一个工作日检查）')
             else:
@@ -694,6 +714,8 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
             'band_pp': _f(rb.get('band_pp'), 5.0),
             'hard_band_pp': _f(rb.get('hard_band_pp'), 8.0),
             'band_now_pp': band,
+            'band_rel_pct': band_rel,
+            'hard_cap_pct': hard_cap,
             'min_order_wan': min_order,
             'single_index_cap_pct': cap,
             'orders': orders,

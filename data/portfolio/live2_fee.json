@@ -104,11 +104,11 @@
     "rate": 0.015
    },
    {
-    "max_days": 7,
+    "max_days": 29,
     "rate": 0.005
    },
    {
-    "max_days": 30,
+    "max_days": 179,
     "rate": 0.001
    },
    {
@@ -168,7 +168,7 @@
     "rate": 0.015
    },
    {
-    "max_days": 6,
+    "max_days": 364,
     "rate": 0.005
    },
    {

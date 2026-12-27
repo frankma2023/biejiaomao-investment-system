@@ -259,9 +259,17 @@ def render(snap):
         order_tbl = '<p class="muted" style="font-size:13px">当前没有触发再平衡或建仓指令。</p>'
     rb_notes = ''.join(f'<div>{_e(n)}</div>' for n in (rb.get('notes') or []))
     if rb.get('check') == 'annual_last':
-        rb_rule = (f'规则：每年 12 月最后一个工作日检查；任一指数偏离目标权重 ±{_n(rb.get("band_pp"), 0)}pp 即触发，全部调回目标权重；'
-                   f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
-                   f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
+        if rb.get('band_rel_pct'):
+            band_txt = (f'max({_n(rb.get("band_pp"), 0)}pp, {_n(rb.get("band_rel_pct"), 0)}%×目标权重)')
+            hard_txt = (f'；单指数 > {_n(rb.get("hard_cap_pct"), 0)}% 硬上限也触发'
+                        if rb.get('hard_cap_pct') else '')
+            rb_rule = (f'规则：每年 12 月最后一个工作日检查；任一指数偏离超过 {band_txt} 即触发，全部调回目标权重{hard_txt}；'
+                       f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
+                       f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
+        else:
+            rb_rule = (f'规则：每年 12 月最后一个工作日检查；任一指数偏离目标权重 ±{_n(rb.get("band_pp"), 0)}pp 即触发，全部调回目标权重；'
+                       f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
+                       f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
     else:
         rb_rule = (f'规则：季末最后 5 个自然日偏离 ±{_n(rb.get("band_pp"), 0)}pp 触发；非季末 ±{_n(rb.get("hard_band_pp") or rb.get("band_pp"), 0)}pp；'
                    f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'

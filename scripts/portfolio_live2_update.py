@@ -132,8 +132,10 @@ def engine_cfg(v4):
         'phases': {'pe_index': None, 'pe_start': None, 'list': phases},
         'rebalance': {
             'check': 'annual_last',
-            'band_pp': float(rb.get('band_pp') or 10),
-            'hard_band_pp': float(rb.get('band_pp') or 10),
+            'band_pp': float(rb.get('band_pp') or 3),
+            'hard_band_pp': float(rb.get('band_pp') or 3),
+            'band_rel_pct': float(rb.get('band_rel_pct') or 25),
+            'hard_cap_pct': float(rb.get('hard_cap_pct') or 35),
             'min_order_wan': 1.0,
             'single_index_cap_pct': float(caps.get('single_index_pct') or 30),
             'full_rebalance_on_trigger': True,
@@ -184,18 +186,20 @@ def main():
         'fee_asof': next((v.get('asof') for v in fee.values() if isinstance(v, dict)), ''),
     }
     # 页面文案（live_page.render 的可选字段；220 万页不传，保持原样）
-    snap['page_title'] = '实盘操作 2 · 稳中求进 100 万'
+    snap['page_title'] = '实盘操作 2 · 长期进取 100 万'
     snap['page_h1'] = '实盘操作 2'
-    snap['page_sub'] = (f"稳中求进 100 万 · 数据 {snap['asof']} · 刷新 {snap['updated']}")
+    snap['page_sub'] = (f"长期进取 100 万 · 数据 {snap['asof']} · 刷新 {snap['updated']}")
     snap['nav_brand'] = '实盘操作 2'
     snap['nav_page'] = 'portfolio2'
     snap['api_base'] = '/api/portfolio/live2'
     snap['generator'] = 'scripts/portfolio_live2_update.py'
     snap['json_path'] = 'data/portfolio/live2.json'
     snap['hist_path'] = 'data/portfolio/live2_history.jsonl'
-    snap['config_path'] = 'config/portfolio/100w_attack_2026q4.yaml（v4，2026-12-26）'
+    snap['config_path'] = 'config/portfolio/100w_attack_2026q4.yaml（v5，2026-12-27）'
     snap['goal_text'] = (f"目标：10 年 100 万 → 220 万（年化 8.20%，税前，复利）。"
-                         f"配置版本 {meta.get('version', '')}，100% 权益，六只指数基金。")
+                         f"配置版本 {meta.get('version', '')}，100% 权益，六只指数基金。"
+                         "目标优先：接受 2015 年式 −45% 回撤，回本期可到 2.6 年。"
+                         "价值/红利/现金流族上限 80%（含 220 万方案）。")
     w = '/'.join(f"{t['weight']:g}%" for t in cfg['targets'])
     snap['holdings_hint'] = (
         '按目标权重 ' + ' / '.join(f"{t['name']} {t['weight']:g}%" for t in cfg['targets'])

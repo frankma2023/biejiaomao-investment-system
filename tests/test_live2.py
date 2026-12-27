@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""实盘操作 2（100 万稳中求进）配置适配与年度再平衡测试。"""
+"""实盘操作 2（长期进取 100 万，v5）配置适配与年度再平衡测试。"""
 from __future__ import annotations
 
 import importlib.util
@@ -28,18 +28,20 @@ def _v4_cfg():
 def test_engine_cfg_maps_v4_weights_phases():
     cfg = _v4_cfg()
     ws = {t['id']: t['weight'] for t in cfg['targets']}
-    assert ws == {'fcf': 29.0, 'hk_high_dividend': 24.0, 'value100': 18.0,
-                  'dividend': 12.0, 'a500': 12.0, 'chinext': 5.0}
+    assert ws == {'fcf': 20.0, 'hk_high_dividend': 16.0, 'value100': 15.0,
+                  'dividend': 10.0, 'a500': 26.0, 'chinext': 13.0}
     assert abs(sum(ws.values()) - 100.0) < 1e-9
     assert len(cfg['phases']['list']) == 3
     p1 = cfg['phases']['list'][0]
     assert p1['due'] == '2026-12-28'
     assert p1['name'].startswith('第 1 批')
-    # 第 1 批 50 万 × 29% = 14.5 万；第 3 批累计 100 万
-    assert abs(p1['targets']['fcf'] - 14.5) < 1e-6
-    assert abs(cfg['phases']['list'][2]['targets']['fcf'] - 29.0) < 1e-6
+    # 第 1 批 50 万 × 20% = 10.0 万；第 3 批累计 100 万
+    assert abs(p1['targets']['fcf'] - 10.0) < 1e-6
+    assert abs(cfg['phases']['list'][2]['targets']['fcf'] - 20.0) < 1e-6
     assert cfg['rebalance']['check'] == 'annual_last'
     assert cfg['rebalance']['full_rebalance_on_trigger'] is True
+    assert cfg['rebalance']['band_rel_pct'] == 25.0
+    assert cfg['rebalance']['hard_cap_pct'] == 35.0
 
 
 def test_build_mode_orders_first_batch():
@@ -54,7 +56,7 @@ def test_build_mode_orders_first_batch():
     assert len(orders) == 6
     assert abs(sum(o['amount_wan'] for o in orders) - 50.0) < 1e-6
     fcf = next(o for o in orders if o['target'] == 'fcf')
-    assert abs(fcf['amount_wan'] - 14.5) < 1e-6
+    assert abs(fcf['amount_wan'] - 10.0) < 1e-6
     assert s['kpi']['xirr_pct'] == 0.0
     assert s['kpi']['progress_pct'] == 0.0
 
@@ -109,3 +111,46 @@ def test_annual_rebalance_only_in_december_last_weekday():
     assert sides == {'a': 'sell', 'b': 'buy'}
     sell = next(o for o in orders if o['target'] == 'a')
     assert abs(sell['amount_wan'] - 10.0) < 1e-6
+
+
+def _rb_snap_nav(today, nav_a, nav_b, extra=None):
+    cfg = _rb_cfg()
+    if extra:
+        cfg['rebalance'].update(extra)
+    nav = {
+        '000001': {'date': ['2026-01-01', today], 'nav': [1.0, nav_a]},
+        '000002': {'date': ['2026-01-01', today], 'nav': [1.0, nav_b]},
+    }
+    return build_snapshot(cfg=cfg, fixed_cfg={}, div={}, fee={}, pe=None,
+                          trades=[{'id': 't1', 'date': '2026-01-01', 'code': '000001',
+                                   'side': 'buy', 'amount_wan': 50.0},
+                                  {'id': 't2', 'date': '2026-01-01', 'code': '000002',
+                                   'side': 'buy', 'amount_wan': 50.0}],
+                          cashflows=[{'date': '2026-01-01', 'amount_wan': 100.0}],
+                          nav=nav, today=today, target_total=100.0)
+
+
+def test_v5_relative_band_blocks_10pp_drift_on_50pct_weight():
+    """50% 权重：带宽 max(3pp, 25%×50%)=12.5pp。漂移 12.26pp 不触发，12.5pp 触发。"""
+    cfg = {'band_pp': 3, 'hard_band_pp': 3, 'band_rel_pct': 25, 'hard_cap_pct': 0,
+           'single_index_cap_pct': 100}
+    s1 = _rb_snap_nav('2026-12-31', 1.65, 1.0, cfg)  # a 82.5 / b 50 → 62.26%，漂移 12.26pp
+    assert s1['rebalance']['window_now'] is True
+    assert s1['rebalance']['orders'] == []
+    assert 'max(3pp, 25%×目标)' in ' '.join(s1['rebalance']['notes'])
+    s2 = _rb_snap_nav('2026-12-31', 1.67, 1.0, cfg)  # a 83.5 / b 50 → 62.55%，漂移 12.55pp
+    assert any(o['target'] == 'a' and o['side'] == 'sell' for o in s2['rebalance']['orders'])
+
+
+def test_v5_hard_cap_forces_full_rebalance():
+    """带宽设到 50pp 不触发，但单指数 70% > 35% 硬上限必须触发。"""
+    cfg = _rb_cfg()
+    cfg['rebalance'].update({'band_pp': 50, 'hard_band_pp': 50, 'band_rel_pct': 0,
+                             'hard_cap_pct': 35})
+    s = build_snapshot(cfg=cfg, fixed_cfg={}, div={}, fee={}, pe=None,
+                       trades=[{'id': 't1', 'date': '2026-01-01', 'code': '000001',
+                                'side': 'buy', 'amount_wan': 70.0}],
+                       cashflows=[{'date': '2026-01-01', 'amount_wan': 100.0}],
+                       nav={}, today='2026-12-31', target_total=100.0)
+    assert s['rebalance']['window_now'] is True
+    assert {o['target'] for o in s['rebalance']['orders']} == {'a', 'b'}
