@@ -1728,6 +1728,8 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 399</b>：XIRR 在「当日入金、当日市值相等」时 NPV(0)=0 对任意 r 成立，二分法会收敛到 −99.99% 下界。二分前先判 <code>npv(0)≈0 → 0.0</code>。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 400</b>：预置流水是假设，不是已发生的事实。页面写明「日期待确认，可删除重录」，回复里也要提醒用户改。</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>验收</b>：<code>tests/test_live2.py</code> 5 passed（权重/批次映射、首批买单、年度窗口、零收益 XIRR）+ <code>tests/test_live_engine.py</code> 19 passed；重启 8788 后 <code>/api/portfolio/live2/snapshot</code> HTTP 200、asof 2026-12-27、mode build；Playwright 截图 1440×3399，控制台 0 error。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>阶段卡片满宽</b>：<code>.phases</code> 原来固定 5 列，实盘操作 2 只有 3 张卡片 → 只占 3/5 宽度。加 <code>.phases.n3</code> 三列等分，容器 class 按卡片数生成 <code>phases n{len(phases)}</code>；窄屏断点同样覆盖 <code>.phases.n3</code>。截图复验：3 张卡片等宽铺满整行。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 401</b>：网格列数写死，卡片少了就只占几格。列数要跟卡片数走，断点里的覆盖规则也要一起写。</td></tr>
 </table></div>
 
 <div class="pg-section">

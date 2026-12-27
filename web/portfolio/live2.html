@@ -49,8 +49,9 @@ tr.tot td:first-child{font-family:var(--font-body)}
 .bar{height:5px;border-radius:3px;background:var(--bg-surface);overflow:hidden;min-width:70px}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
-@media (max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.phases{grid-template-columns:1fr}}
+.phases.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:960px){.phases,.phases.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.phases,.phases.n3{grid-template-columns:1fr}}
 .ph{padding:12px;margin-bottom:0}
 .ph h4{font-family:var(--font-display);font-size:12.5px;font-weight:400;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .ph .due{font-size:10.5px;color:var(--muted);margin-top:2px}
@@ -79,7 +80,7 @@ tr.tot td:first-child{font-family:var(--font-body)}
 <nav id="top-nav"></nav>
 <div class="page-header">
   <h1>实盘操作 2</h1>
-  <span class="meta">稳中求进 100 万 · 数据 2026-12-27 · 刷新 2026-12-27 10:22</span>
+  <span class="meta">稳中求进 100 万 · 数据 2026-12-27 · 刷新 2026-12-27 15:00</span>
 </div>
 <div class="tabs">
   <a class="pill-tab" href="#overview">总览</a><a class="pill-tab" href="#holdings">持仓</a><a class="pill-tab" href="#phases">阶段</a>
@@ -111,7 +112,7 @@ tr.tot td:first-child{font-family:var(--font-body)}
 <section id="phases">
   <h2>阶段计划</h2>
   <p class="hint">建仓 3 批：2026-12-28 买 50 万 → 2027-01-28 买 25 万 → 2027-02-26 买 25 万。每批按目标权重同比例买 6 只基金。任一持仓指数收盘较 2026-12-25 再跌 ≥10% → 次日一次买完剩余批次。</p>
-  <div class="phases"><div class="glass-card ph"><h4><span>第 1 批 50 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2026-12-28 · 还差 50.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 14.5 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 12.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 6.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 6.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 2.5 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 2 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-01-28 · 还差 75.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 21.8 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 18.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 13.5 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 9.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 3.8 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 3 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-02-26 · 还差 100.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 29.0 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 24.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 18.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 12.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 12.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 5.0 万</span></li></ul></div></div>
+  <div class="phases n3"><div class="glass-card ph"><h4><span>第 1 批 50 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2026-12-28 · 还差 50.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 14.5 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 12.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 6.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 6.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 2.5 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 2 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-01-28 · 还差 75.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 21.8 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 18.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 13.5 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 9.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 3.8 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 3 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-02-26 · 还差 100.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 29.0 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 24.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 18.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 12.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 12.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 5.0 万</span></li></ul></div></div>
 </section>
 
 <section id="rebalance">

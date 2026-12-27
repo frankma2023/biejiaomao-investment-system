@@ -48,8 +48,9 @@ tr.tot td:first-child{font-family:var(--font-body)}
 .bar{height:5px;border-radius:3px;background:var(--bg-surface);overflow:hidden;min-width:70px}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
-@media (max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.phases{grid-template-columns:1fr}}
+.phases.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:960px){.phases,.phases.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.phases,.phases.n3{grid-template-columns:1fr}}
 .ph{padding:12px;margin-bottom:0}
 .ph h4{font-family:var(--font-display);font-size:12.5px;font-weight:400;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .ph .due{font-size:10.5px;color:var(--muted);margin-top:2px}
@@ -368,7 +369,7 @@ def render(snap):
 <section id="phases">
   <h2>阶段计划</h2>
   <p class="hint">{_e(phase_hint)}{_e(pe_line)}</p>
-  <div class="phases">{''.join(phase_cards)}</div>
+  <div class="phases n{len(phases)}">{''.join(phase_cards)}</div>
 </section>
 
 <section id="rebalance">
