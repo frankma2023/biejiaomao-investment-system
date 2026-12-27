@@ -29,7 +29,35 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC_DB = ROOT / "data" / "lixinger.db"
 OUT_DB = ROOT / "data" / "index_registry.db"
 OUT_CSV = ROOT / "data" / "index_registry.csv"
-SCORE_VERSION = "registry-v1.0-2026-12-27"
+SCORE_VERSION = "registry-v2.0-2026-12-28"
+
+# Publication date (or latest methodology revision effective date).
+# Sources: csindex.com.cn index-detail pages, cnindex.com.cn revisions, and
+# exchange / fund prospectuses. 980092 and 980081 use the effective date of
+# their 2024 methodology revision (backfilled history before it is not real).
+# H00922 is an alias of 000922 and inherits its date at query time.
+PUBLISH_DATES = {
+    "000015": "2005-01-04",   # 上证红利指数
+    "000300": "2005-04-08",   # 沪深300
+    "000905": "2007-01-15",   # 中证500
+    "000922": "2008-05-26",   # 中证红利
+    "000985": "2011-08-02",   # 中证全指
+    "399006": "2010-06-01",   # 创业板指
+    "399975": "2013-07-15",   # 中证全指证券公司
+    "399998": "2015-02-13",   # 中证煤炭
+    "H30269": "2013-12-19",   # 中证红利低波动
+    "930914": "2016-11-25",   # 中证港股通高股息
+    "930839": "2016-06-08",   # 中证港股通高股息精选
+    "930955": "2017-05-26",   # 中证红利低波动100
+    "931052": "2017-12-08",   # 中证国信价值
+    "931468": "2020-05-21",   # 中证红利质量
+    "931848": "2024-05-21",   # 中证800红利低波动
+    "980081": "2024-10-29",   # 国证价值100，2024 年修订实施日
+    "980092": "2024-08-15",   # 国证自由现金流，2024 年修订实施日
+    "000510": "2024-09-23",   # 中证A500
+    "000688": "2020-07-23",   # 科创50
+    "932305": "2024-09-30",   # 中证智选高股息
+}
 
 # Names are present for 444 codes in stock_index. The 45 codes below appear
 # only in index_fundamental_daily / index_full_return_daily; names were
@@ -193,7 +221,8 @@ def y10_for(date: str, dates: list[str], values: list[float]) -> float | None:
     return values[i] if i >= 0 else None
 
 
-def full_return_stats(con: sqlite3.Connection) -> dict[str, dict]:
+def full_return_stats(con: sqlite3.Connection, publish_dates: dict[str, str] | None = None) -> dict[str, dict]:
+    publish_dates = publish_dates or {}
     out: dict[str, dict] = {}
     for code, in con.execute("SELECT DISTINCT stock_code FROM index_full_return_daily"):
         rows = con.execute(
@@ -210,9 +239,24 @@ def full_return_stats(con: sqlite3.Connection) -> dict[str, dict]:
         vol = float(np.std(rets, ddof=1) * math.sqrt(244)) if len(rets) > 1 else None
         peak = np.maximum.accumulate(closes)
         mdd = float((closes / peak - 1.0).min())
+        pub = publish_dates.get(code)
+        live_start = live_days = live_cagr = live_vol = live_mdd = None
+        if pub:
+            i0 = next((i for i, d in enumerate(dates) if d >= pub), None)
+            if i0 is not None and len(dates) - i0 >= 2:
+                lc = closes[i0:]
+                lr = lc[1:] / lc[:-1] - 1.0
+                live_start = dates[i0]
+                live_days = len(lc)
+                live_cagr = (lc[-1] / lc[0]) ** (244.0 / (len(lc) - 1)) - 1.0 if lc[0] > 0 else None
+                live_vol = float(np.std(lr, ddof=1) * math.sqrt(244)) if len(lr) > 1 else None
+                lpeak = np.maximum.accumulate(lc)
+                live_mdd = float((lc / lpeak - 1.0).min())
         out[code] = {
             "start_date": dates[0], "end_date": dates[-1], "days": n,
             "cagr": cagr, "vol": vol, "max_drawdown": mdd,
+            "publish_date": pub, "live_start": live_start, "live_days": live_days,
+            "live_cagr": live_cagr, "live_vol": live_vol, "live_mdd": live_mdd,
         }
     return out
 
@@ -220,6 +264,13 @@ def full_return_stats(con: sqlite3.Connection) -> dict[str, dict]:
 def build() -> dict:
     con = sqlite3.connect(f"file:{SRC_DB}?mode=ro", uri=True)
     cur = con.cursor()
+
+    # One common as_of for every valuation score: the earliest of each
+    # index's last fundamental date.  Rows after that date are ignored so
+    # the ranking never compares 2026-12-25 with 2026-12-24.
+    as_of = cur.execute(
+        "SELECT MIN(m) FROM (SELECT MAX(date) m FROM index_fundamental_daily GROUP BY stock_code)"
+    ).fetchone()[0]
 
     names = dict(cur.execute(
         "SELECT index_code, MIN(index_name) FROM stock_index GROUP BY index_code"
@@ -285,14 +336,18 @@ def build() -> dict:
             "last_fund_date": f["last"] if f else None,
             "fund_days": f["rows"] if f else 0,
             "latest_fund_date": None, "latest_pe": None, "latest_pb": None, "latest_dyr": None,
-            "has_10y": 0, "has_3y": 0,
+            "publish_date": PUBLISH_DATES.get(code, PUBLISH_DATES.get(ALIASES.get(code, ""), None)),
+            "return_years": round(fr["rows"] / 244.0, 1) if fr else 0.0,
+            "valuation_years": round(f["rows"] / 244.0, 1) if f else 0.0,
+            "core_eligible": int(bool(fr and fr["rows"] >= 2440 and code not in ALIASES)),
+            "val_10y": 0, "val_3y": 0,
         })
 
         if not f:
             continue
         srows = cur.execute(
-            "SELECT date, pe_ttm, pb, dyr FROM index_fundamental_daily WHERE stock_code=? ORDER BY date",
-            (code,),
+            "SELECT date, pe_ttm, pb, dyr FROM index_fundamental_daily WHERE stock_code=? AND date<=? ORDER BY date",
+            (code, as_of),
         ).fetchall()
         if not srows:
             continue
@@ -302,7 +357,7 @@ def build() -> dict:
         registry_rows[-1].update({
             "latest_fund_date": last_date,
             "latest_pe": last_pe, "latest_pb": last_pb, "latest_dyr": last_dyr,
-            "has_10y": int(len(srows) >= 2440), "has_3y": int(len(srows) >= 750),
+            "val_10y": int(len(srows) >= 2440), "val_3y": int(len(srows) >= 750),
         })
 
         def score_window(label: str, rows: list[tuple]) -> None:
@@ -342,6 +397,7 @@ def build() -> dict:
             ey = 100.0 / float(pe) if pe is not None and float(pe) > 0 else None
             ey_spread = ey - y10 if ey is not None and y10 is not None else None
             ey_spread_pct = pct_rank(ey_spread_vals, ey_spread) if ey_spread is not None else None
+            ey_pct = pct_rank(ey_vals, ey) if ey is not None else None
 
             v = s = c = b = None
             c_status = b_status = "missing"
@@ -360,7 +416,7 @@ def build() -> dict:
                 "n_dyr": len(dyr_vals), "n_spread": len(spread_vals),
                 "n_ey": len(ey_vals),
                 "pe_pct": pe_pct, "pb_pct": pb_pct, "dyr_pct": dyr_pct,
-                "spread_pct": spread_pct, "ey_pct": None, "ey_spread_pct": ey_spread_pct,
+                "spread_pct": spread_pct, "ey_pct": ey_pct, "ey_spread_pct": ey_spread_pct,
                 "v_score": v, "s_score": s, "c_score": c, "b_score": b,
                 "c_status": c_status, "b_status": b_status,
                 "score_version": SCORE_VERSION,
@@ -376,7 +432,7 @@ def build() -> dict:
         else:
             score_window("inception", srows)
 
-    full_stats = full_return_stats(con)
+    full_stats = full_return_stats(con, PUBLISH_DATES)
     con.close()
 
     # ---- write output ----
@@ -400,7 +456,10 @@ def build() -> dict:
             first_full_date TEXT, last_full_date TEXT, full_days INTEGER DEFAULT 0,
             first_fund_date TEXT, last_fund_date TEXT, fund_days INTEGER DEFAULT 0,
             latest_fund_date TEXT, latest_pe REAL, latest_pb REAL, latest_dyr REAL,
-            has_10y INTEGER DEFAULT 0, has_3y INTEGER DEFAULT 0
+            publish_date TEXT,
+            return_years REAL DEFAULT 0, valuation_years REAL DEFAULT 0,
+            core_eligible INTEGER DEFAULT 0,
+            val_10y INTEGER DEFAULT 0, val_3y INTEGER DEFAULT 0
         );
         CREATE TABLE index_valuation_score (
             index_code TEXT NOT NULL,
@@ -418,7 +477,9 @@ def build() -> dict:
         CREATE TABLE index_full_return_stats (
             index_code TEXT PRIMARY KEY,
             start_date TEXT, end_date TEXT, days INTEGER,
-            cagr REAL, vol REAL, max_drawdown REAL
+            cagr REAL, vol REAL, max_drawdown REAL,
+            publish_date TEXT, live_start TEXT, live_days INTEGER,
+            live_cagr REAL, live_vol REAL, live_mdd REAL
         );
         CREATE TABLE registry_meta (
             key TEXT PRIMARY KEY, value TEXT
@@ -435,18 +496,20 @@ def build() -> dict:
         [[r[c] for c in score_rows[0]] for r in score_rows],
     )
     out.executemany(
-        "INSERT INTO index_full_return_stats VALUES (?,?,?,?,?,?,?)",
-        [[code, v["start_date"], v["end_date"], v["days"], v["cagr"], v["vol"], v["max_drawdown"]]
+        "INSERT INTO index_full_return_stats VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        [[code, v["start_date"], v["end_date"], v["days"], v["cagr"], v["vol"], v["max_drawdown"],
+          v["publish_date"], v["live_start"], v["live_days"], v["live_cagr"], v["live_vol"], v["live_mdd"]]
          for code, v in sorted(full_stats.items())],
     )
     out.executemany("INSERT INTO registry_meta VALUES (?,?)", [
-        ("schema_version", "1.0"),
+        ("schema_version", "2.0"),
         ("score_version", SCORE_VERSION),
         ("source_db", str(SRC_DB)),
-        ("as_of", max(r["latest_fund_date"] or "" for r in registry_rows)),
+        ("as_of", as_of),
         ("row_count", str(len(registry_rows))),
         ("score_row_count", str(len(score_rows))),
-        ("note", "C/B scores are 0-100 and higher = more expensive. C is only for cash_return profiles; B is valuation-only for broad and peers. See docs/DATABASE_SCHEMA.md."),
+        ("core_eligible_count", str(sum(r["core_eligible"] for r in registry_rows))),
+        ("note", "C/B scores are 0-100 and higher = more expensive. C is only for cash_return profiles; B is valuation-only for broad and peers. core_eligible uses full-return history only (return_years>=10); valuation windows have their own 3-year minimum (val_3y). publish_date is the index launch date or latest methodology revision effective date. See docs/DATABASE_SCHEMA.md."),
     ])
     out.commit()
 

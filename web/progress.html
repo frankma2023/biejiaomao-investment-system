@@ -1718,6 +1718,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · portfolio-designer-cn v2.0：注册表按全收益定核心池，候选排序分（未校准）首版，技能 41KB → 19.6KB</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户读完技能后指出，按当前注册表 §4.2.3 的推荐分算不出来，核心池也漏了国证自由现金流（980092）与国证价值100（980081）。原因是 <code>has_10y/has_3y</code> 用的是估值行数，不是全收益年限。用户同意 9 条修改 + 6 项缺口。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>注册表 v2.0</b>（<code>scripts/build_index_registry.py</code>）：<code>return_years</code>（全收益）与 <code>valuation_years</code>（估值）拆开；<code>has_10y/has_3y</code> 改名 <code>val_10y/val_3y</code>；新增 <code>core_eligible</code>＝全收益 ≥ 2,440 天且非别名（18 只，含 980092、980081）；<code>publish_date</code> 20 只；<code>index_full_return_stats</code> 加 <code>live_start/live_days/live_cagr/live_vol/live_mdd</code>；<code>as_of</code> 统一取最新估值日的最大值 2026-12-24；<code>ey_pct</code> 由恒 NULL 改为实算（782 行中 758 行有值）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>候选排序分（未校准）</b>（<code>scripts/build_index_ranking.py</code> → <code>index_candidate_rank</code> + <code>data/index_ranking.csv</code>）：0.35 估值 + 0.20 质量（近 5 年 ROE 中位）+ 0.25 风险（live_cagr/|live_mdd|）+ 0.20 可投（开放申购基金数，按简称粗筛）。18 只中 14 只有分：399006 69.7、000300 57.5、H30269 55.6、931468 54.4、930839/930914 50.0…… 000510、931848、980081、980092 因估值不足 3 年，<code>rank_score</code> 为空并写 <code>missing=valuation</code>，不补值。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>核心年限 ≠ 估值窗口</b>：980092 全收益 3,395 天（≥10 年）进核心池，但估值只有 551 天（2.3 年，<code>val_3y=0</code>），不出现金回报型 C 分。核心池与可评分是两件事，技能和文档都写明。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>技能重写</b>（<code>.agents/skills/portfolio-designer-cn/SKILL.md</code>）：41,042 → 19,617 字节（530 → 120 行）；长模板移到 <code>references/templates.md</code>；补：一次一个决策、先问目标金额反推年化、一张表列全上限、再平衡公式 <code>|实际−目标| ≥ max(3pp, 25%×目标)</code>、glide path、退出规则、税务与份额、三个对照基准、术语表、交付物规格。允许指名指数基金，禁止推荐个股。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 407</b>：核心池门槛与估值窗口门槛要用两个字段、两条规则。用一个 <code>has_10y</code> 表达两件事，会把有 10 年全收益的指数踢出核心池。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 408</b>：没有做过 IC 或分组检验的得分只能叫「候选排序分（未校准）」。权重是专家默认值，不是校准结果。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 409</b>：同一条规则只写一处。本次去掉四复制的规则（估值单一指标 / 两套方案 / QDII 可及性），质量闸门只引用章节号。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-27 · 220 万报告改为实盘口径：按 live.json 重新生成</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户指出旧《十年收益测算》报告按计划数字生成，没有反映实盘资金变化。新报告 <code>docs/report/220万实盘组合报告/</code>：<code>build_snapshot.py</code> 读 <code>data/portfolio/live.json</code> → <code>data/snapshot.json</code>；<code>make_report.py</code> → <code>index.html</code>（约 45.6 KB，浅色默认）。</td></tr>

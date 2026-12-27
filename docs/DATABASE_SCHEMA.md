@@ -2739,7 +2739,7 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 > 生成：`python scripts/build_index_registry.py`（只读 `data/lixinger.db`）
 > 快照：`data/index_registry.csv`（UTF-8-SIG，供人工抽查，同样不提交）
 > 口径：注册表是候选池，不选组合、不产生买入建议。分数越高＝越贵；低分只是“更便宜”，不等于“该买”。
-> 字段与公式版本：`registry-v1.0-2026-12-27`
+> 字段与公式版本：`registry-v2.0-2026-12-28`（候选排序分 `candidate-rank-v0.1-2026-12-28`）
 
 ### 87.1 覆盖与分类
 
@@ -2779,18 +2779,22 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 | first_full_date, last_full_date, full_days | — | 全收益序列覆盖（`index_full_return_daily`） |
 | first_fund_date, last_fund_date, fund_days | — | 估值序列覆盖（`index_fundamental_daily`） |
 | latest_fund_date, latest_pe, latest_pb, latest_dyr | — | 最新估值快照；dyr 为小数（0.0399=3.99%） |
-| has_10y / has_3y | INTEGER | 估值样本是否 ≥2440 / ≥750 个交易日 |
+| publish_date | TEXT | 指数发布日；有编制规则修订实施的，取修订实施日 |
+| return_years | REAL | 全收益年限 = `full_days / 244` |
+| valuation_years | REAL | 估值年限 = `fund_days / 244`（与 return_years 是两个独立字段） |
+| core_eligible | INTEGER | 核心池准入：`return_years ≥ 10`（`full_days ≥ 2440`）且非别名。2026-12-27 为 18 只，含 980092、980081 |
+| val_10y / val_3y | INTEGER | 估值窗口：≥2440 / ≥750 个交易日（估值分另设 3 年下限；不足 3 年估值记缺失） |
 
 ### 87.3 index_valuation_score — 估值分（0–100，越高越贵）
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | index_code + window | TEXT PK | window：`10y`（最近2440条，≥2440条才有）、`3y`（最近750条，≥750条才有）、`inception`（不足2440时全样本；不足750时只有inception） |
-| as_of, window_start, n_days | — | 最新日期、窗口起点、窗口行数 |
+| as_of, window_start, n_days | — | 最新日期、窗口起点、窗口行数。v2 起 as_of 统一取「各指数最新估值日的最大值」（当前 2026-12-24），全部窗口只用 `≤as_of` 的数据 |
 | n_pe, n_pb, n_dyr, n_spread, n_ey | INTEGER | 各指标有效样本数 |
 | pe_pct, pb_pct, dyr_pct | REAL | 最新值在窗口内的分位（0–100，高=原始值高） |
 | spread_pct | REAL | 股息率−10年国债收益率（百分点）的分位；每条历史观测使用当日 y10 |
-| ey_spread_pct | REAL | 盈利收益率 EY=100/PE − 当日10年国债收益率 的分位 |
+| ey_pct, ey_spread_pct | REAL | 盈利收益率 EY=100/PE 的分位；EY−当日10年国债收益率 的分位。v2 起 ey_pct 已实算，不再恒为 NULL |
 | v_score, s_score, c_score | REAL | 现金回报型估值：V=0.30·PE分位+0.30·PB分位+0.40·(100−股息率分位)；S=100−spread分位；C=0.60V+0.40S |
 | b_score | REAL | 宽基/广谱估值：B=0.35·PE分位+0.25·PB分位+0.40·(100−ey_spread分位) |
 | c_status, b_status | TEXT | `ok` / `missing`；missing 表示最新 PE≤0、缺 DYR、样本<30 或窗口不足，不填 50 |
@@ -2809,10 +2813,14 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 | cagr | `(末值/首值)^(244/(days−1))−1`，不是年化收益率承诺 |
 | vol | 日收益标准差×√244 |
 | max_drawdown | 收盘价相对历史最高的最大回撤（负数） |
+| publish_date, live_start | 发布日（或修订实施日）与实盘段起点 = 首个 ≥ 发布日的交易日 |
+| live_days, live_cagr, live_vol, live_mdd | 发布后实盘段的交易日数、年化、波动、最大回撤。报告须把全样本与实盘段分开写；全样本含回溯段 |
 
 ### 87.5 registry_meta — 元数据
 
-`key/value`：`schema_version=1.0`、`score_version`、`source_db`、`as_of`、`row_count`、`score_row_count`、说明（分数方向）。
+`key/value`：`schema_version=2.0`、`score_version=registry-v2.0-2026-12-28`、`source_db`、`as_of`、`row_count`、
+`score_row_count`、`core_eligible_count=18`、`note`，以及候选排序分：`ranking_version=candidate-rank-v0.1-2026-12-28`、
+`ranking_as_of`、`ranking_weights`、`ranking_note`。
 
 ### 87.6 读取示例
 
@@ -2831,4 +2839,36 @@ rows = con.execute("""
 """).fetchall()
 ```
 
-技能要求：核心池必须 `has_10y=1`、`has_3y=1` 且 `data_quality='full+valuation'`；`valuation_only` 只能做估值观察，`full_return_only` 只做风险参考；`3y` 仅做卫星并明确标注；`name_only` 不进入推荐。C 低分只说明估值便宜，还要过质量、风险收益、可投资性三关（见 `portfolio-designer-cn` §4.2、§4.3）。
+技能要求：核心池按全收益年限准入（`core_eligible=1`，即 `return_years ≥ 10`），**不再**用估值年限做核心门槛；
+估值窗口另设下限（`val_10y` 用 10 年分位，`val_3y` 用 3 年分位并标注，不足 3 年记缺失）。
+`valuation_only` 只能做估值观察，`full_return_only` 只做风险参考；3–10 年全收益只做卫星；`name_only` 不进入推荐。
+全样本与实盘段（`live_*`）分开报。C 低分只说明估值便宜，还要过质量、风险收益、可投资性三关
+（见 `portfolio-designer-cn` §4.2–§4.4）。
+
+### 87.7 index_candidate_rank — 候选排序分（未校准，2026-12-28）
+
+> 生成：`python scripts/build_index_ranking.py`
+> 快照：`data/index_ranking.csv`（UTF-8-SIG，不提交）
+> 名称：**候选排序分（未校准）**，不是「推荐分」，不是收益预测。权重是专家默认，未做 rank IC 或分组检验。
+
+`候选排序分 = 0.35×估值 + 0.20×质量 + 0.25×风险收益 + 0.20×可投资性`。只在 18 只核心池内取横截面
+中位分位（0–100，高＝好）；任一分项缺失 → `rank_score` 为 NULL，`missing` 列出缺项，不补值。
+
+| 字段 | 说明 |
+| :--- | :--- |
+| index_code PK, index_name, category, eval_profile | 同主表 |
+| return_years, publish_date | 同主表 |
+| valuation_window | 实际使用的估值窗口（10y / 3y / NULL） |
+| valuation_cheap | `100 − 估值分`（cash_return 用 C，其余用 B） |
+| valuation_score | 该项在核心池内的分位 |
+| roe_med5 | 近 5 期年报 ROE 中位数（`lixinger.index_financials_annual`） |
+| quality_score | ROE 中位数的横截面分位 |
+| live_start, live_days, live_cagr, live_mdd, calmar | 发布后实盘段；calmar = live_cagr / \|live_mdd\| |
+| risk_score | Calmar 的横截面分位 |
+| fund_matches, fund_open | 基金简称关键词匹配的基金数 / 其中开放申购或限大额的只数（粗筛，未核费率、规模、跟踪误差） |
+| investability_score | fund_open 的横截面分位 |
+| rank_score | 四项加权分；有缺项时为 NULL |
+| missing | 缺失分项，逗号分隔（如 `valuation`） |
+
+2026-12-28 快照：18 只核心池中 14 只有 `rank_score`；000510、931848、980081、980092 因估值不足
+（`val_3y=0`）缺 valuation。估值可投项为粗筛口径，只用于排序展示。
