@@ -1,8 +1,8 @@
 # 数据库表结构
 
 > 引擎：SQLite，WAL 模式，PRAGMA synchronous=NORMAL  
-> 数据库文件：`data/lixinger.db`  
-> 更新时间：2026-09-29  
+> 数据库文件：`data/lixinger.db`（主库）；`data/index_registry.db`（指数注册表，独立库，见 §87）
+> 更新时间：2026-12-27
 > 说明：各表章节手写；「全表汇总」「数据库统计」两节由 `scripts/regen_schema_summary.py` 依实测行数重建（重建方式见该节末）
 
 ---
@@ -2730,3 +2730,105 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 | 日更接入 | `scripts/daily_update.py` 第 42c 步 |
 | 技能约束 | `.agents/skills/stock-health-report/SKILL.md` §3「主力资金流」、§6.3 必填 |
 | 平台形态 | `web/progress.html` 2026-12-11 卡片 + 教训 303、304 |
+
+---
+
+## 87. index_registry.db — 指数注册表（独立库，2026-12-27 新增）
+
+> 文件：`data/index_registry.db`（SQLite，运行时数据，不提交）
+> 生成：`python scripts/build_index_registry.py`（只读 `data/lixinger.db`）
+> 快照：`data/index_registry.csv`（UTF-8-SIG，供人工抽查，同样不提交）
+> 口径：注册表是候选池，不选组合、不产生买入建议。分数越高＝越贵；低分只是“更便宜”，不等于“该买”。
+> 字段与公式版本：`registry-v1.0-2026-12-27`
+
+### 87.1 覆盖与分类
+
+来源为 `stock_index`（444 个 index_code）、`index_fundamental_daily`（410 个代码，其中 45 个不在 `stock_index` 中，名称取自 `docs/product/*指数清单*.md`）与 `index_full_return_daily`（21 个全收益代码）。注册表共 490 个代码。
+
+| 项目 | 数量 |
+| :--- | ---: |
+| 行业主题 | 328 |
+| 宽基 | 70 |
+| 红利 | 39 |
+| 成长 | 18 |
+| 价值 | 17 |
+| 现金流 | 9 |
+| 质量 | 7 |
+| 低波 | 2 |
+| `full+valuation`（全收益+估值） | 20 |
+| `full_return_only` | 1（H00922，000922 的全收益别名） |
+| `valuation_only` | 390 |
+| `name_only` | 79 |
+
+分类规则（`scripts/build_index_registry.py`）：先按名称识别风格（现金流→红利→质量→价值→成长→低波），再匹配显式宽基名单，其余归入行业主题；行业主题再按关键词归入医药医疗、新能源、消费、金融地产、周期资源、军工制造、农业、传媒、公用基建、科技、国企央企、区域、ESG、产业链、其他主题。`category_reason` 记录每行依据；`region` 区分 A股/跨境；`peer_group` = `region-category-[theme]`，技能只能在同一 `peer_group` 内比较。H00922 通过 `alias_of=000922` 去重；`aliases` 保留别名。
+
+### 87.2 index_registry — 指数主表
+
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| index_code | TEXT PK | 指数代码 |
+| index_name | TEXT | 指数名称 |
+| aliases / alias_of | TEXT | 别名；H00922→000922（排名时排除） |
+| region | TEXT | A股 / 跨境 |
+| category | TEXT | 红利/价值/现金流/质量/成长/低波/宽基/行业主题 |
+| theme | TEXT | 行业主题子类；非行业主题为空 |
+| peer_group | TEXT | 同类比较组 |
+| eval_profile | TEXT | cash_return / broad / growth / quality / low_vol / sector |
+| category_reason | TEXT | 分类依据 |
+| data_quality | TEXT | full+valuation / full_return_only / valuation_only / name_only |
+| first_full_date, last_full_date, full_days | — | 全收益序列覆盖（`index_full_return_daily`） |
+| first_fund_date, last_fund_date, fund_days | — | 估值序列覆盖（`index_fundamental_daily`） |
+| latest_fund_date, latest_pe, latest_pb, latest_dyr | — | 最新估值快照；dyr 为小数（0.0399=3.99%） |
+| has_10y / has_3y | INTEGER | 估值样本是否 ≥2440 / ≥750 个交易日 |
+
+### 87.3 index_valuation_score — 估值分（0–100，越高越贵）
+
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| index_code + window | TEXT PK | window：`10y`（最近2440条，≥2440条才有）、`3y`（最近750条，≥750条才有）、`inception`（不足2440时全样本；不足750时只有inception） |
+| as_of, window_start, n_days | — | 最新日期、窗口起点、窗口行数 |
+| n_pe, n_pb, n_dyr, n_spread, n_ey | INTEGER | 各指标有效样本数 |
+| pe_pct, pb_pct, dyr_pct | REAL | 最新值在窗口内的分位（0–100，高=原始值高） |
+| spread_pct | REAL | 股息率−10年国债收益率（百分点）的分位；每条历史观测使用当日 y10 |
+| ey_spread_pct | REAL | 盈利收益率 EY=100/PE − 当日10年国债收益率 的分位 |
+| v_score, s_score, c_score | REAL | 现金回报型估值：V=0.30·PE分位+0.30·PB分位+0.40·(100−股息率分位)；S=100−spread分位；C=0.60V+0.40S |
+| b_score | REAL | 宽基/广谱估值：B=0.35·PE分位+0.25·PB分位+0.40·(100−ey_spread分位) |
+| c_status, b_status | TEXT | `ok` / `missing`；missing 表示最新 PE≤0、缺 DYR、样本<30 或窗口不足，不填 50 |
+| score_version | TEXT | 公式版本 |
+
+使用边界：`C` 只用于 `cash_return`（红利/价值/现金流）与同类比较；`B` 是宽基的估值分，也可作其它类别的“仅估值”副分，不替代质量/成长/低波的风险分。`growth`/`quality`/`low_vol` 正式评分还需要盈利增长、ROE 稳定性、波动/回撤/Calmar 数据，当前注册表只算估值副分，技能必须标“成长/质量/风险数据不足”，不能把 B 当完整评分。行业主题只在同一 `theme` 内比较，不跨行业排名。
+
+分位方向：PE/PB/DYR/spread/EY-spread 的分位均为“原始值越高，分位越高”；C/B 中收益/息差项取 `100−分位`，所以 C/B 越高＝越贵。PE≤0 时不计算 PE 分位与相应评分。
+
+### 87.4 index_full_return_stats — 全收益风险收益（21 个有全收益的代码）
+
+| 字段 | 说明 |
+| :--- | :--- |
+| index_code PK | 指数代码（含 H00922 别名） |
+| start_date, end_date, days | 全收益日线起止与行数 |
+| cagr | `(末值/首值)^(244/(days−1))−1`，不是年化收益率承诺 |
+| vol | 日收益标准差×√244 |
+| max_drawdown | 收盘价相对历史最高的最大回撤（负数） |
+
+### 87.5 registry_meta — 元数据
+
+`key/value`：`schema_version=1.0`、`score_version`、`source_db`、`as_of`、`row_count`、`score_row_count`、说明（分数方向）。
+
+### 87.6 读取示例
+
+```python
+import sqlite3
+con = sqlite3.connect("data/index_registry.db")
+# 10年样本齐全、红利类、C 分从低到高（便宜→贵）
+rows = con.execute("""
+    SELECT r.index_code, r.index_name, r.region, r.peer_group,
+           s.c_score, s.pe_pct, s.pb_pct, s.dyr_pct, s.spread_pct
+    FROM index_registry r
+    JOIN index_valuation_score s USING(index_code)
+    WHERE s.window='10y' AND s.c_score IS NOT NULL
+      AND r.category='红利' AND r.alias_of=''
+    ORDER BY s.c_score ASC
+""").fetchall()
+```
+
+技能要求：核心池必须 `has_10y=1`、`has_3y=1` 且 `data_quality='full+valuation'`；`valuation_only` 只能做估值观察，`full_return_only` 只做风险参考；`3y` 仅做卫星并明确标注；`name_only` 不进入推荐。C 低分只说明估值便宜，还要过质量、风险收益、可投资性三关（见 `portfolio-designer-cn` §4.2、§4.3）。
