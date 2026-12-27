@@ -1,0 +1,580 @@
+{
+ "asof": "2026-12-27",
+ "nav_date": "2026-12-25",
+ "target_total_wan": 100.0,
+ "kpi": {
+  "value_wan": 100.0,
+  "net_in_wan": 100.0,
+  "cost_wan": 0.0,
+  "cash_wan": 100.0,
+  "pnl_wan": 0.0,
+  "pnl_pct": 0.0,
+  "xirr_pct": 0.0,
+  "progress_pct": 0.0,
+  "realized_wan": 0.0
+ },
+ "targets": [
+  {
+   "id": "fcf",
+   "name": "国证自由现金流（980092）",
+   "class": "equity",
+   "code": "023917",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 29.0,
+   "target_wan": 29.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -29.0,
+   "suggest": "买入 14.5 万"
+  },
+  {
+   "id": "hk_high_dividend",
+   "name": "中证港股通高股息投资（930914）",
+   "class": "equity",
+   "code": "023389",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 24.0,
+   "target_wan": 24.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -24.0,
+   "suggest": "买入 12.0 万"
+  },
+  {
+   "id": "value100",
+   "name": "国证价值100（980081）",
+   "class": "equity",
+   "code": "025497",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 18.0,
+   "target_wan": 18.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -18.0,
+   "suggest": "买入 9.0 万"
+  },
+  {
+   "id": "dividend",
+   "name": "中证红利（000922）",
+   "class": "equity",
+   "code": "009051",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 12.0,
+   "target_wan": 12.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -12.0,
+   "suggest": "买入 6.0 万"
+  },
+  {
+   "id": "a500",
+   "name": "中证A500（000510）",
+   "class": "equity",
+   "code": "022430",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 12.0,
+   "target_wan": 12.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -12.0,
+   "suggest": "买入 6.0 万"
+  },
+  {
+   "id": "chinext",
+   "name": "创业板指（399006）",
+   "class": "equity",
+   "code": "006248",
+   "kind": "fund",
+   "frozen": false,
+   "weight_target": 5.0,
+   "target_wan": 5.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "shares_wan": 0.0,
+   "nav": null,
+   "nav_date": "2026-12-25",
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -5.0,
+   "suggest": "买入 2.5 万"
+  }
+ ],
+ "funds": [
+  {
+   "code": "023917",
+   "name": "华夏国证自由现金流ETF发起式联接A",
+   "target_id": "fcf",
+   "class": "equity",
+   "weight_target": 29.0,
+   "target_wan": 29.0,
+   "shares_wan": 0.0,
+   "nav": 1.1404,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -29.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "023389",
+   "name": "易方达中证港股通高股息投资ETF联接发起式A",
+   "target_id": "hk_high_dividend",
+   "class": "equity",
+   "weight_target": 24.0,
+   "target_wan": 24.0,
+   "shares_wan": 0.0,
+   "nav": 1.0827,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -24.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "025497",
+   "name": "易方达国证价值100ETF联接发起式A",
+   "target_id": "value100",
+   "class": "equity",
+   "weight_target": 18.0,
+   "target_wan": 18.0,
+   "shares_wan": 0.0,
+   "nav": 1.081,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -18.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "009051",
+   "name": "易方达中证红利ETF联接发起式A",
+   "target_id": "dividend",
+   "class": "equity",
+   "weight_target": 12.0,
+   "target_wan": 12.0,
+   "shares_wan": 0.0,
+   "nav": 1.2469,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -12.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "022430",
+   "name": "华夏中证A500ETF联接A",
+   "target_id": "a500",
+   "class": "equity",
+   "weight_target": 12.0,
+   "target_wan": 12.0,
+   "shares_wan": 0.0,
+   "nav": 1.0232,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -12.0,
+   "progress_pct": 0.0
+  },
+  {
+   "code": "006248",
+   "name": "华夏创业板ETF联接A",
+   "target_id": "chinext",
+   "class": "equity",
+   "weight_target": 5.0,
+   "target_wan": 5.0,
+   "shares_wan": 0.0,
+   "nav": 1.3389,
+   "nav_date": "2026-12-25",
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "pnl_pct": 0.0,
+   "realized_wan": 0.0,
+   "frozen": false,
+   "share_pct": 100.0,
+   "weight_now": 0.0,
+   "drift_pp": -5.0,
+   "progress_pct": 0.0
+  }
+ ],
+ "classes": [
+  {
+   "id": "equity",
+   "name": "权益指数基金",
+   "targets": [
+    "fcf",
+    "hk_high_dividend",
+    "value100",
+    "dividend",
+    "a500",
+    "chinext"
+   ],
+   "weight_target": 100.0,
+   "target_wan": 100.0,
+   "cost_wan": 0.0,
+   "value_wan": 0.0,
+   "pnl_wan": 0.0,
+   "progress_pct": 0.0,
+   "weight_now": 0.0,
+   "drift_pp": -100.0
+  }
+ ],
+ "phases": [
+  {
+   "id": "b1",
+   "name": "第 1 批 50 万",
+   "due": "2026-12-28",
+   "pe_below": null,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "fcf",
+     "name": "国证自由现金流（980092）",
+     "need_wan": 14.5,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 14.5
+    },
+    {
+     "target": "hk_high_dividend",
+     "name": "中证港股通高股息投资（930914）",
+     "need_wan": 12.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 12.0
+    },
+    {
+     "target": "value100",
+     "name": "国证价值100（980081）",
+     "need_wan": 9.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 9.0
+    },
+    {
+     "target": "dividend",
+     "name": "中证红利（000922）",
+     "need_wan": 6.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 6.0
+    },
+    {
+     "target": "a500",
+     "name": "中证A500（000510）",
+     "need_wan": 6.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 6.0
+    },
+    {
+     "target": "chinext",
+     "name": "创业板指（399006）",
+     "need_wan": 2.5,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 2.5
+    }
+   ],
+   "need_wan": 50.0,
+   "gap_wan": 50.0
+  },
+  {
+   "id": "b2",
+   "name": "第 2 批 25 万",
+   "due": "2027-01-28",
+   "pe_below": null,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "fcf",
+     "name": "国证自由现金流（980092）",
+     "need_wan": 21.75,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 21.75
+    },
+    {
+     "target": "hk_high_dividend",
+     "name": "中证港股通高股息投资（930914）",
+     "need_wan": 18.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 18.0
+    },
+    {
+     "target": "value100",
+     "name": "国证价值100（980081）",
+     "need_wan": 13.5,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 13.5
+    },
+    {
+     "target": "dividend",
+     "name": "中证红利（000922）",
+     "need_wan": 9.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 9.0
+    },
+    {
+     "target": "a500",
+     "name": "中证A500（000510）",
+     "need_wan": 9.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 9.0
+    },
+    {
+     "target": "chinext",
+     "name": "创业板指（399006）",
+     "need_wan": 3.75,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 3.75
+    }
+   ],
+   "need_wan": 75.0,
+   "gap_wan": 75.0
+  },
+  {
+   "id": "b3",
+   "name": "第 3 批 25 万",
+   "due": "2027-02-26",
+   "pe_below": null,
+   "pe_ok": false,
+   "status": "waiting",
+   "items": [
+    {
+     "target": "fcf",
+     "name": "国证自由现金流（980092）",
+     "need_wan": 29.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 29.0
+    },
+    {
+     "target": "hk_high_dividend",
+     "name": "中证港股通高股息投资（930914）",
+     "need_wan": 24.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 24.0
+    },
+    {
+     "target": "value100",
+     "name": "国证价值100（980081）",
+     "need_wan": 18.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 18.0
+    },
+    {
+     "target": "dividend",
+     "name": "中证红利（000922）",
+     "need_wan": 12.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 12.0
+    },
+    {
+     "target": "a500",
+     "name": "中证A500（000510）",
+     "need_wan": 12.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 12.0
+    },
+    {
+     "target": "chinext",
+     "name": "创业板指（399006）",
+     "need_wan": 5.0,
+     "cost_wan": 0.0,
+     "ok": false,
+     "gap_wan": 5.0
+    }
+   ],
+   "need_wan": 100.0,
+   "gap_wan": 100.0
+  }
+ ],
+ "mode": "build",
+ "rebalance": {
+  "check": "annual_last",
+  "window_now": false,
+  "quarter_window": false,
+  "band_pp": 10.0,
+  "hard_band_pp": 10.0,
+  "band_now_pp": 10.0,
+  "min_order_wan": 1.0,
+  "single_index_cap_pct": 30.0,
+  "orders": [
+   {
+    "target": "fcf",
+    "name": "国证自由现金流（980092）",
+    "side": "buy",
+    "amount_wan": 14.5,
+    "phase": "第 1 批 50 万"
+   },
+   {
+    "target": "hk_high_dividend",
+    "name": "中证港股通高股息投资（930914）",
+    "side": "buy",
+    "amount_wan": 12.0,
+    "phase": "第 1 批 50 万"
+   },
+   {
+    "target": "value100",
+    "name": "国证价值100（980081）",
+    "side": "buy",
+    "amount_wan": 9.0,
+    "phase": "第 1 批 50 万"
+   },
+   {
+    "target": "dividend",
+    "name": "中证红利（000922）",
+    "side": "buy",
+    "amount_wan": 6.0,
+    "phase": "第 1 批 50 万"
+   },
+   {
+    "target": "a500",
+    "name": "中证A500（000510）",
+    "side": "buy",
+    "amount_wan": 6.0,
+    "phase": "第 1 批 50 万"
+   },
+   {
+    "target": "chinext",
+    "name": "创业板指（399006）",
+    "side": "buy",
+    "amount_wan": 2.5,
+    "phase": "第 1 批 50 万"
+   }
+  ],
+  "notes": [
+   "建仓期：下一阶段「第 1 批 50 万」，最晚 2026-12-28"
+  ]
+ },
+ "pe": null,
+ "trades": [],
+ "cashflows": [
+  {
+   "id": "c20261227a",
+   "date": "2026-12-27",
+   "amount_wan": 100.0,
+   "note": "初始本金 100 万（PRD v4；日期待确认，可删除重录）"
+  }
+ ],
+ "dividends": [],
+ "history": [
+  {
+   "date": "2026-12-27",
+   "value_wan": 100.0,
+   "net_in_wan": 100.0,
+   "pnl_wan": 0.0
+  }
+ ],
+ "warnings": [],
+ "updated": "2026-12-27 10:22",
+ "data_sources": {
+  "nav_file": "data/portfolio/live2_nav.json",
+  "div_file": "data/portfolio/live2_div.json",
+  "fee_file": "data/portfolio/live2_fee.json",
+  "fee_asof": "2026-12-27"
+ },
+ "page_title": "实盘操作 2 · 稳中求进 100 万",
+ "page_h1": "实盘操作 2",
+ "page_sub": "稳中求进 100 万 · 数据 2026-12-27 · 刷新 2026-12-27 10:22",
+ "nav_brand": "实盘操作 2",
+ "nav_page": "portfolio2",
+ "api_base": "/api/portfolio/live2",
+ "generator": "scripts/portfolio_live2_update.py",
+ "json_path": "data/portfolio/live2.json",
+ "hist_path": "data/portfolio/live2_history.jsonl",
+ "config_path": "config/portfolio/100w_attack_2026q4.yaml（v4，2026-12-26）",
+ "goal_text": "目标：10 年 100 万 → 220 万（年化 8.20%，税前，复利）。配置版本 2026-12-26-v4，100% 权益，六只指数基金。",
+ "holdings_hint": "按目标权重 国证自由现金流（980092） 29% / 中证港股通高股息投资（930914） 24% / 国证价值100（980081） 18% / 中证红利（000922） 12% / 中证A500（000510） 12% / 创业板指（399006） 5%。金额单位万元，份额万份，净值元。",
+ "phase_hint": "建仓 3 批：2026-12-28 买 50 万 → 2027-01-28 买 25 万 → 2027-02-26 买 25 万。每批按目标权重同比例买 6 只基金。任一持仓指数收盘较 2026-12-25 再跌 ≥10% → 次日一次买完剩余批次。"
+}

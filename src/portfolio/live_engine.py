@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import bisect
 import calendar
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 
 def to_date(v):
@@ -310,6 +310,10 @@ def xirr(cashflows, final_value, final_date):
     def npv(r):
         return sum(c / (1.0 + r) ** ((d - d0).days / 365.0) for d, c in cfs)
 
+    # 零收益（如入金当日、期末市值等于累计净投入）：XIRR = 0，而不是贴着 −100% 的下界解
+    if abs(npv(0.0)) < 1e-9:
+        return 0.0
+
     lo, hi = -0.9999, 10.0
     try:
         f_lo, f_hi = npv(lo), npv(hi)
@@ -330,6 +334,18 @@ def xirr(cashflows, final_value, final_date):
 def in_quarter_end_window(d: date) -> bool:
     last = calendar.monthrange(d.year, d.month)[1]
     return d.month in (3, 6, 9, 12) and d.day >= last - 4
+
+
+def in_annual_last_window(d: date) -> bool:
+    """每年 12 月的最后一个工作日（「年度最后一个交易日」的工作日近似）。"""
+    if d.month != 12 or d.weekday() >= 5:
+        return False
+    n = d + timedelta(days=1)
+    while n.year == d.year:
+        if n.weekday() < 5:
+            return False
+        n += timedelta(days=1)
+    return True
 
 
 def _r2(x):
@@ -487,8 +503,15 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
 
     # 再平衡 / 建仓指令
     rb = cfg.get('rebalance') or {}
-    quarter = in_quarter_end_window(today)
-    band = _f(rb.get('band_pp') if quarter else rb.get('hard_band_pp'), 8.0)
+    rb_check = str(rb.get('check') or 'quarter')
+    if rb_check == 'annual_last':
+        quarter = False
+        window_now = in_annual_last_window(today)
+        band = _f(rb.get('band_pp'), 10.0)
+    else:
+        quarter = in_quarter_end_window(today)
+        window_now = quarter
+        band = _f(rb.get('band_pp') if quarter else rb.get('hard_band_pp'), 8.0)
     min_order = _f(rb.get('min_order_wan'), 1.0)
     cap = _f(rb.get('single_index_cap_pct'), 45.0)
     orders = []
@@ -508,10 +531,15 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
                     })
             notes.append(f'建仓期：下一阶段「{nxt["name"]}」，最晚 {nxt["due"]}')
     else:
-        for r in t_rows:
-            if r['kind'] == 'cash' or r['frozen']:
-                continue
-            if abs(r['drift_pp']) >= band:
+        if rb_check != 'annual_last' or window_now:
+            hit = [r for r in t_rows
+                   if r['kind'] != 'cash' and not r['frozen']
+                   and abs(r['drift_pp']) >= band]
+            if rb.get('full_rebalance_on_trigger') and hit:
+                movers = [r for r in t_rows if r['kind'] != 'cash' and not r['frozen']]
+            else:
+                movers = hit
+            for r in movers:
                 side = 'buy' if r['drift_pp'] < 0 else 'sell'
                 if side == 'buy' and r['id'] in over_cap:
                     continue
@@ -523,7 +551,13 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
                         'amount_wan': _r2(amt), 'phase': '再平衡',
                     })
         if not orders:
-            notes.append(f'未触发再平衡（{"季末" if quarter else "非季末"}带 ±{band:.0f}pp）')
+            if rb_check == 'annual_last':
+                if window_now:
+                    notes.append(f'未触发再平衡（年度窗口带 ±{band:.0f}pp）')
+                else:
+                    notes.append('未到年度再平衡窗口（每年 12 月最后一个工作日检查）')
+            else:
+                notes.append(f'未触发再平衡（{"季末" if quarter else "非季末"}带 ±{band:.0f}pp）')
     for r in t_rows:
         if r['id'] in over_cap:
             notes.append(f'{r["name"]} 权重 {r["weight_now"]:.1f}% 超过单一指数上限 {cap:.0f}%，只停新增不强制减仓')
@@ -654,6 +688,8 @@ def build_snapshot(*, cfg, fixed_cfg, trades, cashflows, nav, div, fee, pe,
         'phases': phase_rows,
         'mode': mode,
         'rebalance': {
+            'check': rb_check,
+            'window_now': window_now,
             'quarter_window': quarter,
             'band_pp': _f(rb.get('band_pp'), 5.0),
             'hard_band_pp': _f(rb.get('hard_band_pp'), 8.0),

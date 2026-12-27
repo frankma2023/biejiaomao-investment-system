@@ -82,6 +82,7 @@
     { href: '../discipline/trades.html', label: '交易记录',  page: 'trades' },
     { href: '../discipline/monitor.html', label: '持仓监控', page: 'monitor' },
     { href: '../portfolio/live.html', label: '实盘组合', page: 'portfolio' },
+    { href: '../portfolio/live2.html', label: '实盘操作 2', page: 'portfolio2' },
   ];
 
   var CHANLUN_ITEMS = [

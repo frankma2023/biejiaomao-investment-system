@@ -1,0 +1,3 @@
+﻿# 实盘操作 2 · 稳中求进 100 万 · 交易记录（与 220 万方案 live_trades.yaml 分账）
+# 字段：id / date / code / side(buy|sell) / amount_wan(买) / shares_wan(卖) / fee_wan(可空) / note
+trades: []

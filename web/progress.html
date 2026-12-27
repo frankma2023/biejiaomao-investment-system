@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-27 · 实盘操作 2 上线：100 万稳中求进，买入卖出全程留痕</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>页面</b>：<code>web/portfolio/live2.html</code>（<code>/portfolio/live2.html</code>）。与 220 万「实盘组合」完全分账：独立配置、独立交易流水、独立净值缓存与历史。导航「知行」下拉加「实盘操作 2」，首页加入口。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>模块</b>：<code>scripts/portfolio_live2_update.py</code> → <code>data/portfolio/live2.json|live2_history.jsonl</code> → 页面。蓝本 <code>src/portfolio/live2_api.py</code>（<code>/api/portfolio/live2</code>，GET snapshot + POST/DELETE trades/cashflows/target），<code>src/server.py</code> 注册 <code>live2_bp</code>；<code>scripts/daily_update.py</code> 第 47 步。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>数据适配</b>：v4 yaml 的 <code>allocations</code> → 引擎 <code>targets</code>；三批建仓 <code>build.batches</code> → 三个阶段（累计需求 = 权重% × 累计批次金额）；新增 <code>check: annual_last</code>，只在每年 12 月最后一个工作日检查，任一指数偏离 ±10pp 即全部调回目标权重（<code>full_rebalance_on_trigger</code>）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>当前快照</b>（2026-12-27）：市值 100.00 万、累计净投入 100.00 万、待投现金 100.00 万、盈亏 0。已预置 1 条入金流水（2026-12-27，100 万，备注「日期待确认，可删除重录」）。建仓期第一部分 6 条买单：980092 14.5 / 930914 12 / 980081 9 / 000922 6 / 000510 6 / 399006 2.5 万。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 398</b>：年度再平衡不能直接沿用季度触发逻辑。220 万 <code>quarter</code> 的 hard band 在非季末也生效，年度方案只在 12 月最后一个工作日检查。分支要加 <code>check</code> 与 <code>window_now</code> 门控。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 399</b>：XIRR 在「当日入金、当日市值相等」时 NPV(0)=0 对任意 r 成立，二分法会收敛到 −99.99% 下界。二分前先判 <code>npv(0)≈0 → 0.0</code>。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 400</b>：预置流水是假设，不是已发生的事实。页面写明「日期待确认，可删除重录」，回复里也要提醒用户改。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验收</b>：<code>tests/test_live2.py</code> 5 passed（权重/批次映射、首批买单、年度窗口、零收益 XIRR）+ <code>tests/test_live_engine.py</code> 19 passed；重启 8788 后 <code>/api/portfolio/live2/snapshot</code> HTTP 200、asof 2026-12-27、mode build；Playwright 截图 1440×3399，控制台 0 error。</td></tr>
+</table></div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-26 · 100 万方案 v4：稳中求进，去掉标普500，15% 摊回六项</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>v4 组合</b>：国证自由现金流（980092）023917 29 万、中证港股通高股息投资（930914）023389 24 万、国证价值100（980081）025497 18 万、中证红利（000922）009051 12 万、中证A500（000510）022430 12 万、创业板指（399006）006248 5 万。100% 权益，六只基金。</td></tr>

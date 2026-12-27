@@ -678,6 +678,15 @@ TASKS.append(("45.自建固收+检查", [PYTHON_EXE, "scripts/fixed_plus_check.p
 TASKS.append(("46.实盘组合", [PYTHON_EXE, "scripts/portfolio_live_update.py"],
               {"timeout": 600}))
 
+# 47. 实盘操作 2 · 稳中求进 100 万（2026-12-27）
+# 读 config/portfolio/100w_attack_2026q4.yaml（v4 权重 / 3 批建仓 / 年度再平衡）
+# + live2_trades.yaml（交易）+ live2_cashflows.yaml（出入金）→ 抓净值、分红、费率
+# → 份额 → 市值 → 盈亏 → 阶段进度 → 再平衡/建仓建议。
+# 输出 data/portfolio/live2.json、live2_history.jsonl 与 web/portfolio/live2.html。
+# 页面录入接口 /api/portfolio/live2/*；与 220 万的 live.* 数据完全分账。
+TASKS.append(("47.实盘操作2", [PYTHON_EXE, "scripts/portfolio_live2_update.py"],
+              {"timeout": 600}))
+
 # TRADE_GUARD：非交易日早退。
 # 2026-11-03 清理了 2026-05-30/06-06/06-21 等 7 条非交易日残留
 # （周末或节假日被误算，因为入口未校验今天是否交易日）。

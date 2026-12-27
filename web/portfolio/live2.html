@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var s=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=s}catch(e){}})();</script>
+<title>实盘操作 2 · 稳中求进 100 万</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/hanako-glass.css">
+<style>
+/* 实盘组合页 —— 只放本页独有布局；全局组件由 hanako-glass.css 提供 */
+section{padding:22px 0 2px;scroll-margin-top:70px}
+section > h2{font-family:var(--font-display);font-size:1.05rem;font-weight:400;color:var(--text-primary);letter-spacing:-.01em;margin-bottom:4px}
+section > .hint{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:300;line-height:1.6}
+.meta{font-size:11px;color:var(--muted);font-weight:300}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+a.pill-tab{text-decoration:none;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:4px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat-card{padding:12px 8px}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:3px;font-weight:300}
+.stat-card .val.pos{color:var(--fall)}
+.stat-card .val.neg{color:var(--rise)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.pos{color:var(--fall)} .neg{color:var(--rise)} .muted{color:var(--muted)}
+.glass-card h3{font-family:var(--font-display);font-size:14px;font-weight:400;color:var(--text-primary);margin-bottom:6px}
+.table-shell{overflow-x:auto}
+.table-scroll{overflow-x:auto}
+.data-table th,.data-table td{text-align:right;white-space:nowrap;padding:7px 6px;font-size:11.5px}
+.data-table th{text-transform:none;letter-spacing:0;font-size:10.5px}
+.data-table th:first-child,.data-table td:first-child{text-align:left}
+.data-table td{font-family:var(--font-mono);font-weight:400}
+.data-table td:first-child{font-family:var(--font-body)}
+tr.sub td{color:var(--text-secondary)}
+tr.sub td:first-child{padding-left:18px}
+tr.tot td{font-weight:600;border-top:1px solid var(--border)}
+tr.tot td:first-child{font-family:var(--font-body)}
+.frozen{display:inline-block;font-size:9px;border:1px solid var(--border);border-radius:4px;
+  padding:0 4px;color:var(--muted);margin-left:4px;vertical-align:1px}
+.pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:6px;font-weight:500;border:1px solid transparent}
+.pill.done{background:rgba(16,185,129,.12);color:var(--rise);border-color:rgba(16,185,129,.2)}
+.pill.ready{background:var(--accent-subtle);color:var(--accent);border-color:var(--accent-border)}
+.pill.progress{background:var(--bg-surface);color:var(--text-secondary);border-color:var(--border)}
+.pill.overdue{background:rgba(239,68,68,.12);color:var(--fall);border-color:rgba(239,68,68,.2)}
+.pill.waiting{background:transparent;color:var(--muted);border-color:var(--border)}
+.bar{height:5px;border-radius:3px;background:var(--bg-surface);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
+@media (max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.phases{grid-template-columns:1fr}}
+.ph{padding:12px;margin-bottom:0}
+.ph h4{font-family:var(--font-display);font-size:12.5px;font-weight:400;color:var(--text-primary);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ph .due{font-size:10.5px;color:var(--muted);margin-top:2px}
+.ph ul{list-style:none;margin:8px 0 0;padding:0;font-size:11px}
+.ph li{display:flex;justify-content:space-between;gap:6px;padding:2px 0}
+.ph .g{color:var(--muted)}
+.ph .pe{font-size:10.5px;color:var(--text-secondary);margin-top:7px}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 10px;align-items:end}
+@media (max-width:900px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form label{display:block;font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:500;letter-spacing:.03em;text-transform:uppercase}
+.form .glass-input,.form .glass-select{width:100%}
+.msg{font-size:11px;margin:6px 0 0;color:var(--muted)}
+.notes{font-size:11.5px;color:var(--text-secondary);margin-top:8px;line-height:1.65}
+.notes div{padding:2px 0}
+#chart{width:100%;height:450px}
+.foot{font-size:10.5px;color:var(--muted);padding:26px 0 40px;line-height:1.7}
+.warn{background:var(--accent-subtle);color:var(--accent);border:1px solid var(--accent-border);
+  border-radius:10px;padding:9px 12px;font-size:11.5px;margin-top:10px}
+.warn ul{margin:0;padding-left:18px}
+</style>
+</head><body>
+<canvas id="bg-canvas"></canvas>
+<script>(function(){var c=document.getElementById("bg-canvas"),w=c.width=window.innerWidth,h=c.height=window.innerHeight;var ctx=c.getContext("2d"),N=60;var p=[];for(var i=0;i<N;i++)p.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,o:Math.random()*.4+.1});function draw(){ctx.clearRect(0,0,w,h);for(var i=0;i<N;i++){var P=p[i];P.x+=P.vx;P.y+=P.vy;if(P.x<0)P.x=w;if(P.x>w)P.x=0;if(P.y<0)P.y=h;if(P.y>h)P.y=0;ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,Math.PI*2);ctx.fillStyle="rgba(245,158,11,"+P.o+")";ctx.fill()}for(var i=0;i<N;i++){for(var j=i+1;j<N;j++){var dx=p[i].x-p[j].x,dy=p[i].y-p[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<100){ctx.beginPath();ctx.moveTo(p[i].x,p[i].y);ctx.lineTo(p[j].x,p[j].y);ctx.strokeStyle="rgba(245,158,11,"+((100-dist)/100*.06)+")";ctx.stroke()}}}requestAnimationFrame(draw)}draw();window.addEventListener("resize",function(){w=c.width=window.innerWidth;h=c.height=window.innerHeight})})();</script>
+<div class="app-container">
+<nav id="top-nav"></nav>
+<div class="page-header">
+  <h1>实盘操作 2</h1>
+  <span class="meta">稳中求进 100 万 · 数据 2026-12-27 · 刷新 2026-12-27 10:22</span>
+</div>
+<div class="tabs">
+  <a class="pill-tab" href="#overview">总览</a><a class="pill-tab" href="#holdings">持仓</a><a class="pill-tab" href="#phases">阶段</a>
+  <a class="pill-tab" href="#rebalance">再平衡</a><a class="pill-tab" href="#trades">交易</a><a class="pill-tab" href="#cashflows">流水</a><a class="pill-tab" href="#data">数据</a>
+</div>
+
+<section id="overview">
+  <h2>总览</h2>
+  <p class="hint">市值 = Σ(份额 × 最新净值) + 待投现金；盈亏 = 市值 − 累计净投入。净值日期 2026-12-25。</p>
+  <p class="hint">目标：10 年 100 万 → 220 万（年化 8.20%，税前，复利）。配置版本 2026-12-26-v4，100% 权益，六只指数基金。</p>
+  <div class="kpis"><div class="stat-card"><div class="val ">100.00</div><div class="lbl">总市值</div><div class="kpi-sub">万元</div></div><div class="stat-card"><div class="val ">100.00</div><div class="lbl">累计净投入</div><div class="kpi-sub">万元</div></div><div class="stat-card"><div class="val muted">+0.00</div><div class="lbl">累计盈亏</div><div class="kpi-sub">+0.00% · 已实现 +0.00 万</div></div><div class="stat-card"><div class="val ">+0.00%</div><div class="lbl">资金加权年化</div><div class="kpi-sub">XIRR</div></div><div class="stat-card"><div class="val ">0.0%</div><div class="lbl">目标达成</div><div class="kpi-sub">目标 100.0 万</div></div><div class="stat-card"><div class="val ">100.00</div><div class="lbl">待投现金</div><div class="kpi-sub">万元待投</div></div></div>
+  
+  <div class="chart-card"><div class="chart-title">净值走势（市值 / 累计投入 / 累计盈亏，单位：万元）</div>
+    <div id="chart"></div>
+  </div>
+</section>
+
+<section id="holdings">
+  <h2>持仓明细</h2>
+  <p class="hint">按目标权重 国证自由现金流（980092） 29% / 中证港股通高股息投资（930914） 24% / 国证价值100（980081） 18% / 中证红利（000922） 12% / 中证A500（000510） 12% / 创业板指（399006） 5%。金额单位万元，份额万份，净值元。</p>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr>
+      <th>标的</th><th>目标权重</th><th>目标金额</th><th>份额</th><th>净值</th>
+      <th>市值</th><th>成本</th><th>盈亏</th><th>盈亏%</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th>
+    </tr></thead><tbody><tr class="tot"><td>权益指数基金</td><td>100.00%</td><td>100.00</td><td>—</td><td>—</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">—</td><td>0.00%</td><td class="neg">-100.00pp</td><td>0.0%</td><td></td></tr><tr class="sub"><td>023917 · 华夏国证自由现金流ETF发起式联接A</td><td>29.00%</td><td>29.00</td><td>0.0000</td><td>1.1404</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-29.00pp</td><td>0.0%</td><td class="muted">买入 14.5 万</td></tr><tr class="sub"><td>023389 · 易方达中证港股通高股息投资ETF联接发起式A</td><td>24.00%</td><td>24.00</td><td>0.0000</td><td>1.0827</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-24.00pp</td><td>0.0%</td><td class="muted">买入 12.0 万</td></tr><tr class="sub"><td>025497 · 易方达国证价值100ETF联接发起式A</td><td>18.00%</td><td>18.00</td><td>0.0000</td><td>1.0810</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-18.00pp</td><td>0.0%</td><td class="muted">买入 9.0 万</td></tr><tr class="sub"><td>009051 · 易方达中证红利ETF联接发起式A</td><td>12.00%</td><td>12.00</td><td>0.0000</td><td>1.2469</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-12.00pp</td><td>0.0%</td><td class="muted">买入 6.0 万</td></tr><tr class="sub"><td>022430 · 华夏中证A500ETF联接A</td><td>12.00%</td><td>12.00</td><td>0.0000</td><td>1.0232</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-12.00pp</td><td>0.0%</td><td class="muted">买入 6.0 万</td></tr><tr class="sub"><td>006248 · 华夏创业板ETF联接A</td><td>5.00%</td><td>5.00</td><td>0.0000</td><td>1.3389</td><td>0.00</td><td>0.00</td><td class="muted">+0.00</td><td class="muted">+0.00%</td><td>0.00%</td><td class="neg">-5.00pp</td><td>0.0%</td><td class="muted">买入 2.5 万</td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="phases">
+  <h2>阶段计划</h2>
+  <p class="hint">建仓 3 批：2026-12-28 买 50 万 → 2027-01-28 买 25 万 → 2027-02-26 买 25 万。每批按目标权重同比例买 6 只基金。任一持仓指数收盘较 2026-12-25 再跌 ≥10% → 次日一次买完剩余批次。</p>
+  <div class="phases"><div class="glass-card ph"><h4><span>第 1 批 50 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2026-12-28 · 还差 50.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 14.5 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 12.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 6.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 6.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 2.5 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 2 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-01-28 · 还差 75.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 21.8 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 18.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 13.5 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 9.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 9.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 3.8 万</span></li></ul></div><div class="glass-card ph"><h4><span>第 3 批 25 万</span><span class="pill waiting">待买</span></h4><div class="due">最晚 2027-02-26 · 还差 100.00 万</div><ul><li><span>国证自由现金流（980092）</span><span class="num">0.0 / 29.0 万</span></li><li><span>中证港股通高股息投资（930914）</span><span class="num">0.0 / 24.0 万</span></li><li><span>国证价值100（980081）</span><span class="num">0.0 / 18.0 万</span></li><li><span>中证红利（000922）</span><span class="num">0.0 / 12.0 万</span></li><li><span>中证A500（000510）</span><span class="num">0.0 / 12.0 万</span></li><li><span>创业板指（399006）</span><span class="num">0.0 / 5.0 万</span></li></ul></div></div>
+</section>
+
+<section id="rebalance">
+  <h2>再平衡</h2>
+  <p class="hint">规则：每年 12 月最后一个工作日检查；任一指数偏离目标权重 ±10pp 即触发，全部调回目标权重；单笔 ≥ 1 万；单一指数上限 30%。当前模式：建仓期。</p>
+  <div class="glass-card"><div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>方向</th><th>金额（万元）</th><th>所属阶段</th></tr></thead><tbody><tr><td>国证自由现金流（980092）</td><td>买入</td><td class="num">14.50</td><td>第 1 批 50 万</td></tr><tr><td>中证港股通高股息投资（930914）</td><td>买入</td><td class="num">12.00</td><td>第 1 批 50 万</td></tr><tr><td>国证价值100（980081）</td><td>买入</td><td class="num">9.00</td><td>第 1 批 50 万</td></tr><tr><td>中证红利（000922）</td><td>买入</td><td class="num">6.00</td><td>第 1 批 50 万</td></tr><tr><td>中证A500（000510）</td><td>买入</td><td class="num">6.00</td><td>第 1 批 50 万</td></tr><tr><td>创业板指（399006）</td><td>买入</td><td class="num">2.50</td><td>第 1 批 50 万</td></tr></tbody></table></div><div class="notes"><div>建仓期：下一阶段「第 1 批 50 万」，最晚 2026-12-28</div></div></div>
+  <div class="glass-card"><h3>目标与偏离</h3>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>目标权重</th><th>目标金额</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
+    <tbody><tr><td>国证自由现金流（980092）</td><td>29.00%</td><td>29.00</td><td>0.00</td><td>0.00%</td><td class="neg">-29.00pp</td><td>0.0%</td><td class="muted">买入 14.5 万</td></tr><tr><td>中证港股通高股息投资（930914）</td><td>24.00%</td><td>24.00</td><td>0.00</td><td>0.00%</td><td class="neg">-24.00pp</td><td>0.0%</td><td class="muted">买入 12.0 万</td></tr><tr><td>国证价值100（980081）</td><td>18.00%</td><td>18.00</td><td>0.00</td><td>0.00%</td><td class="neg">-18.00pp</td><td>0.0%</td><td class="muted">买入 9.0 万</td></tr><tr><td>中证红利（000922）</td><td>12.00%</td><td>12.00</td><td>0.00</td><td>0.00%</td><td class="neg">-12.00pp</td><td>0.0%</td><td class="muted">买入 6.0 万</td></tr><tr><td>中证A500（000510）</td><td>12.00%</td><td>12.00</td><td>0.00</td><td>0.00%</td><td class="neg">-12.00pp</td><td>0.0%</td><td class="muted">买入 6.0 万</td></tr><tr><td>创业板指（399006）</td><td>5.00%</td><td>5.00</td><td>0.00</td><td>0.00%</td><td class="neg">-5.00pp</td><td>0.0%</td><td class="muted">买入 2.5 万</td></tr></tbody></table></div>
+    <div class="notes" style="margin-top:10px">
+      <label style="font-size:10px;color:var(--muted)">目标总额（万元）</label>
+      <span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px">
+        <input id="targetTotal" class="glass-input" type="number" step="1" value="100.0" style="width:110px">
+        <button class="btn-glass btn-accent" onclick="saveTarget()">保存</button>
+        <span id="targetMsg" class="msg"></span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<section id="trades">
+  <h2>交易记录</h2>
+  <p class="hint">买入填金额（万元）；卖出填份额（万份）。费用留空 = 按自动抓取的费率计算。日期取当日或之后的第一个净值。</p>
+  <div class="form">
+    <div><label>日期</label><input id="tDate" class="glass-input" type="date" value="2026-12-27"></div>
+    <div><label>标的</label><select id="tCode" class="glass-select"><option value="023917">023917 · 华夏国证自由现金流ETF发起式联接A</option><option value="023389">023389 · 易方达中证港股通高股息投资ETF联接发起式A</option><option value="025497">025497 · 易方达国证价值100ETF联接发起式A</option><option value="009051">009051 · 易方达中证红利ETF联接发起式A</option><option value="022430">022430 · 华夏中证A500ETF联接A</option><option value="006248">006248 · 华夏创业板ETF联接A</option></select></div>
+    <div><label>方向</label><select id="tSide" class="glass-select"><option value="buy">买入</option><option value="sell">卖出</option></select></div>
+    <div><label>金额（万元）</label><input id="tAmt" class="glass-input" type="number" step="0.01" placeholder="买入必填"></div>
+    <div><label>份额（万份）</label><input id="tShares" class="glass-input" type="number" step="0.0001" placeholder="卖出必填"></div>
+    <div><label>费用（万元，可空）</label><input id="tFee" class="glass-input" type="number" step="0.0001"></div>
+    <div><label>备注</label><input id="tNote" class="glass-input" type="text"></div>
+    <div><button class="btn-glass btn-accent" onclick="saveTrade()">保存交易</button></div>
+  </div>
+  <p id="tradeMsg" class="msg"></p>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr><th>日期</th><th>标的</th><th>方向</th><th>金额</th><th>份额</th><th>净值</th><th>费用</th><th>备注</th><th></th></tr></thead>
+    <tbody></tbody></table>
+  </div>
+</section>
+
+<section id="cashflows">
+  <h2>资金流水</h2>
+  <p class="hint">入金填正数，出金填负数。累计净投入 = 入金 − 出金。</p>
+  <div class="form">
+    <div><label>日期</label><input id="cDate" class="glass-input" type="date" value="2026-12-27"></div>
+    <div><label>金额（万元，正=入金）</label><input id="cAmt" class="glass-input" type="number" step="0.01"></div>
+    <div><label>备注</label><input id="cNote" class="glass-input" type="text"></div>
+    <div><button class="btn-glass btn-accent" onclick="saveCashflow()">保存流水</button></div>
+  </div>
+  <p id="cfMsg" class="msg"></p>
+  <div class="table-shell">
+    <table class="data-table"><thead><tr><th>日期</th><th>金额（万元）</th><th>备注</th><th></th></tr></thead>
+    <tbody><tr><td>2026-12-27</td><td class="num">100.00</td><td class="muted">初始本金 100 万（PRD v4；日期待确认，可删除重录）</td><td><button class="btn-glass" onclick="delCashflow('c20261227a')">删除</button></td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="data">
+  <h2>分红与数据</h2>
+  <div class="glass-card"><h3>分红再投记录</h3>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>除息日</th><th>基金</th><th>每 10 份分红</th><th>净值</th><th>新增份额（万份）</th><th>折合金额（万元）</th></tr></thead>
+    <tbody><tr><td colspan="6" class="muted">暂无分红记录</td></tr></tbody></table></div>
+  </div>
+  <div class="glass-card"><h3>口径</h3>
+    <div class="notes">
+      <div>市值 = Σ(份额 × 最新单位净值) + 待投现金；待投现金 = 累计净入金 − 已买成本 + 卖出净额。</div>
+      <div>盈亏 = 市值 − 累计净投入；盈亏% = 盈亏 ÷ 累计净投入。</div>
+      <div>达成比例 = 累计投入成本 ÷ 目标金额；目标金额 = 目标权重 × 目标总额（本页 100.0 万）。</div>
+      <div>资金加权年化（XIRR）：按每笔出入金的实际日期与现金流求解。</div>
+    </div>
+  </div>
+  <div class="glass-card"><h3>数据来源</h3>
+    <div class="notes">
+      <div>净值：akshare `fund_open_fund_info_em`（单位净值走势），最新 2026-12-25。</div>
+      <div>分红：同上，「分红送配详情」，按除息日再投为份额。</div>
+      <div>费率：天天基金 `jjfl_{code}.html`，申购费取「天天基金优惠费率」，赎回按持有天数取档。</div>
+      
+      <div>配置：<code>config/portfolio/100w_attack_2026q4.yaml（v4，2026-12-26）</code></div>
+      <div>快照：<code>data/portfolio/live2.json</code>；历史：<code>data/portfolio/live2_history.jsonl</code>。</div>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  数据日期 2026-12-27 · 净值日期 2026-12-25 · 金额单位万元。<br>
+  本页由 scripts/portfolio_live2_update.py 生成，交易与流水在页面录入后自动重算。
+  <a href="../index.html">← 返回首页</a>
+</div>
+</div>
+
+<script src="../shared/js/echarts.min.js"></script>
+<script>
+const HIST = [{"date": "2026-12-27", "value_wan": 100.0, "net_in_wan": 100.0, "pnl_wan": 0.0}];
+let chartEl = null;
+function renderChart() {
+  const el = document.getElementById('chart');
+  if (!el || typeof echarts === 'undefined') return;
+  if (chartEl) chartEl.dispose();
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const tx = isDark ? '#999' : '#6E6E6E';
+  const sp = isDark ? 'rgba(200,200,200,0.08)' : 'rgba(128,128,128,0.1)';
+  const chartBg = isDark ? 'rgba(26,26,31,.6)' : 'rgba(255,255,255,.75)';
+  const dates = HIST.map(d => d.date);
+  chartEl = echarts.init(el, null, {renderer:'canvas'});
+  chartEl.setOption({
+    backgroundColor: chartBg,
+    tooltip: {trigger:'axis'},
+    legend: {data:['市值','累计投入','累计盈亏'], bottom:0, textStyle:{color:tx,fontSize:9}},
+    grid: {left:'8%',right:'4%',top:12,bottom:92},
+    xAxis: {type:'category', data:dates, axisLabel:{color:tx,fontSize:9}, axisLine:{lineStyle:{color:sp}}},
+    yAxis: {type:'value', axisLabel:{color:tx,fontSize:9}, splitLine:{lineStyle:{color:sp}}},
+    dataZoom: [
+      {type:'inside'},
+      {type:'slider', height:10, bottom:52,
+        dataBackground:{lineStyle:{opacity:0}, areaStyle:{opacity:0}},
+        selectedDataBackground:{lineStyle:{opacity:0}, areaStyle:{opacity:0}},
+        borderColor:'rgba(139,139,144,.25)', fillerColor:'rgba(139,139,144,.12)',
+        handleSize:'80%', showDetail:false}
+    ],
+    series: [
+      {name:'市值', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.value_wan), lineStyle:{width:2,color:'#E8A838'}, itemStyle:{color:'#E8A838'}},
+      {name:'累计投入', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.net_in_wan), lineStyle:{width:2,color:'#539BF5'}, itemStyle:{color:'#539BF5'}},
+      {name:'累计盈亏', type:'line', smooth:true, showSymbol:false, data:HIST.map(d=>d.pnl_wan), lineStyle:{width:2,color:'#FF6B6B'}, itemStyle:{color:'#FF6B6B'}}
+    ]
+  });
+}
+renderChart();
+window.addEventListener('resize', () => { if (chartEl) chartEl.resize(); });
+function toggleTheme() {
+  var h = document.documentElement;
+  h.setAttribute('data-theme-switching', '');
+  var n = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  h.dataset.theme = n;
+  localStorage.setItem('theme', n);
+  requestAnimationFrame(function() { requestAnimationFrame(function() { h.removeAttribute('data-theme-switching'); }); });
+  renderChart();
+}
+</script>
+<script src="../shared/js/nav.js"></script>
+<script>Nav.init({brandIcon:'💼', brandText:"实盘操作 2", currentPage:"portfolio2"});</script>
+<script>
+const API = "/api/portfolio/live2";
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function saveTrade() {
+  const msg = document.getElementById('tradeMsg');
+  try {
+    const side = document.getElementById('tSide').value;
+    const body = {
+      date: document.getElementById('tDate').value,
+      code: document.getElementById('tCode').value,
+      side: side,
+      amount_wan: side === 'buy' ? parseFloat(document.getElementById('tAmt').value) : null,
+      shares_wan: side === 'sell' ? parseFloat(document.getElementById('tShares').value) : null,
+      fee_wan: document.getElementById('tFee').value === '' ? null : parseFloat(document.getElementById('tFee').value),
+      note: document.getElementById('tNote').value
+    };
+    if (side === 'buy' && !(body.amount_wan > 0)) throw new Error('请填写买入金额');
+    if (side === 'sell' && !(body.shares_wan > 0)) throw new Error('请填写卖出份额');
+    await post(API + '/trades', body);
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+async function delTrade(id) {
+  if (!confirm('删除这条交易？')) return;
+  try { await fetch(API + '/trades/' + encodeURIComponent(id), {method:'DELETE'}); location.reload(); }
+  catch (e) { alert(e.message); }
+}
+async function saveCashflow() {
+  const msg = document.getElementById('cfMsg');
+  try {
+    const body = {
+      date: document.getElementById('cDate').value,
+      amount_wan: parseFloat(document.getElementById('cAmt').value),
+      note: document.getElementById('cNote').value
+    };
+    if (!(Math.abs(body.amount_wan) > 0)) throw new Error('请填写金额');
+    await post(API + '/cashflows', body);
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+async function delCashflow(id) {
+  if (!confirm('删除这条流水？')) return;
+  try { await fetch(API + '/cashflows/' + encodeURIComponent(id), {method:'DELETE'}); location.reload(); }
+  catch (e) { alert(e.message); }
+}
+async function saveTarget() {
+  const msg = document.getElementById('targetMsg');
+  try {
+    const v = parseFloat(document.getElementById('targetTotal').value);
+    if (!(v > 0)) throw new Error('请填写正数');
+    await post(API + '/target', {total_wan: v});
+    location.reload();
+  } catch (e) { msg.textContent = '保存失败：' + e.message; }
+}
+</script>
+</body></html>

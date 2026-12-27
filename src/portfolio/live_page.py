@@ -137,6 +137,24 @@ def render(snap):
     hist = snap.get('history') or []
     warnings = snap.get('warnings') or []
 
+    # 页面可参数化（实盘操作 2 复用本渲染器；220 万页不传这些字段，保持原样）
+    api_base = snap.get('api_base') or '/api/portfolio/live'
+    page_h1 = snap.get('page_h1') or '实盘组合'
+    page_title = snap.get('page_title') or f'实盘组合 · {_n(target_total, 0)} 万'
+    page_sub = snap.get('page_sub') or (
+        f'场外 {_n(target_total, 0)} 万 · 数据 {asof} · 刷新 {snap.get("updated") or ""}')
+    nav_brand = snap.get('nav_brand') or '实盘组合'
+    nav_page = snap.get('nav_page') or 'portfolio'
+    goal_html = (f'<p class="hint">{_e(snap.get("goal_text"))}</p>'
+                 if snap.get('goal_text') else '')
+    json_path = snap.get('json_path') or 'data/portfolio/live.json'
+    hist_path = snap.get('hist_path') or 'data/portfolio/live_history.jsonl'
+    generator = snap.get('generator') or 'scripts/portfolio_live_update.py'
+    cfg_src_line = (f'<div>配置：<code>{_e(snap.get("config_path"))}</code></div>'
+                    if snap.get('config_path') else '')
+    pe_src_line = ('<div>PE 分位：本地 <code>index_fundamental_daily</code>（中证红利（000922），'
+                   '自 2016-01-04）。</div>' if pe else '')
+
     # 代码下拉（按基金清单）
     opts = ''.join(
         f'<option value="{_e(f.get("code"))}">{_e(f.get("code"))} · {_e(f.get("name"))}</option>'
@@ -239,9 +257,14 @@ def render(snap):
     else:
         order_tbl = '<p class="muted" style="font-size:13px">当前没有触发再平衡或建仓指令。</p>'
     rb_notes = ''.join(f'<div>{_e(n)}</div>' for n in (rb.get('notes') or []))
-    rb_rule = (f'规则：季末最后 5 个自然日偏离 ±{_n(rb.get("band_pp"), 0)}pp 触发；非季末 ±{_n(rb.get("hard_band_pp") or rb.get("band_pp"), 0)}pp；'
-               f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
-               f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
+    if rb.get('check') == 'annual_last':
+        rb_rule = (f'规则：每年 12 月最后一个工作日检查；任一指数偏离目标权重 ±{_n(rb.get("band_pp"), 0)}pp 即触发，全部调回目标权重；'
+                   f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
+                   f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
+    else:
+        rb_rule = (f'规则：季末最后 5 个自然日偏离 ±{_n(rb.get("band_pp"), 0)}pp 触发；非季末 ±{_n(rb.get("hard_band_pp") or rb.get("band_pp"), 0)}pp；'
+                   f'单笔 ≥ {_n(rb.get("min_order_wan"), 0)} 万；单一指数上限 {_n(rb.get("single_index_cap_pct"), 0)}%。'
+                   f'当前模式：{"建仓期" if snap.get("mode") == "build" else "再平衡期"}。')
     targets_tbl = ''.join(
         f'<tr><td>{_e(t.get("name"))}{"<span class=frozen>冻结</span>" if t.get("frozen") else ""}</td>'
         f'<td>{_n(t.get("weight_target"), 2)}%</td><td>{_n(t.get("target_wan"))}</td>'
@@ -284,11 +307,13 @@ def render(snap):
                    f'数据 {_e(pe.get("date"))}）')
     n_fp = sum(1 for f in funds if str(f.get('target_id')) == 'fixed_plus')
     n_ph = max(0, len(phases) - 1)
-    hold_hint = '按权益 / 固收 / 黄金 / 现金四类分组。'
-    if n_fp:
-        hold_hint += f'固收+ 展开 {n_fp} 只子基金。'
-    hold_hint += '金额单位万元，份额万份，净值元。'
-    phase_hint = f'打底 + 红利 {n_ph} 期。' if phases else ''
+    hold_hint = snap.get('holdings_hint')
+    if not hold_hint:
+        hold_hint = '按权益 / 固收 / 黄金 / 现金四类分组。'
+        if n_fp:
+            hold_hint += f'固收+ 展开 {n_fp} 只子基金。'
+        hold_hint += '金额单位万元，份额万份，净值元。'
+    phase_hint = snap.get('phase_hint') or (f'打底 + 红利 {n_ph} 期。' if phases else '')
 
     history_json = json.dumps(hist, ensure_ascii=False)
 
@@ -298,7 +323,7 @@ def render(snap):
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <script>(function(){{try{{var s=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=s}}catch(e){{}}}})();</script>
-<title>实盘组合 · {_e(target_total)} 万</title>
+<title>{_e(page_title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -310,8 +335,8 @@ def render(snap):
 <div class="app-container">
 <nav id="top-nav"></nav>
 <div class="page-header">
-  <h1>实盘组合</h1>
-  <span class="meta">场外 {_n(target_total, 0)} 万 · 数据 {asof} · 刷新 {_e(snap.get('updated') or '')}</span>
+  <h1>{_e(page_h1)}</h1>
+  <span class="meta">{_e(page_sub)}</span>
 </div>
 <div class="tabs">
   <a class="pill-tab" href="#overview">总览</a><a class="pill-tab" href="#holdings">持仓</a><a class="pill-tab" href="#phases">阶段</a>
@@ -321,6 +346,7 @@ def render(snap):
 <section id="overview">
   <h2>总览</h2>
   <p class="hint">市值 = Σ(份额 × 最新净值) + 待投现金；盈亏 = 市值 − 累计净投入。净值日期 {_e(snap.get('nav_date'))}。</p>
+  {goal_html}
   <div class="kpis">{kpi_html}</div>
   {warn_html}
   <div class="chart-card"><div class="chart-title">净值走势（市值 / 累计投入 / 累计盈亏，单位：万元）</div>
@@ -409,7 +435,7 @@ def render(snap):
     <div class="notes">
       <div>市值 = Σ(份额 × 最新单位净值) + 待投现金；待投现金 = 累计净入金 − 已买成本 + 卖出净额。</div>
       <div>盈亏 = 市值 − 累计净投入；盈亏% = 盈亏 ÷ 累计净投入。</div>
-      <div>达成比例 = 累计投入成本 ÷ 目标金额；目标金额 = 目标权重 × 目标总额（默认 220 万）。</div>
+      <div>达成比例 = 累计投入成本 ÷ 目标金额；目标金额 = 目标权重 × 目标总额（本页 {_n(target_total, 1)} 万）。</div>
       <div>资金加权年化（XIRR）：按每笔出入金的实际日期与现金流求解。</div>
     </div>
   </div>
@@ -418,15 +444,16 @@ def render(snap):
       <div>净值：akshare `fund_open_fund_info_em`（单位净值走势），最新 {_e(snap.get('nav_date'))}。</div>
       <div>分红：同上，「分红送配详情」，按除息日再投为份额。</div>
       <div>费率：天天基金 `jjfl_{{code}}.html`，申购费取「天天基金优惠费率」，赎回按持有天数取档。</div>
-      <div>PE 分位：本地 `index_fundamental_daily`（中证红利（000922），自 2016-01-04）。</div>
-      <div>快照：`data/portfolio/live.json`；历史：`data/portfolio/live_history.jsonl`。</div>
+      {pe_src_line}
+      {cfg_src_line}
+      <div>快照：<code>{_e(json_path)}</code>；历史：<code>{_e(hist_path)}</code>。</div>
     </div>
   </div>
 </section>
 
 <div class="foot">
   数据日期 {asof} · 净值日期 {_e(snap.get('nav_date'))} · 金额单位万元。<br>
-  本页由 scripts/portfolio_live_update.py 生成，交易与流水在页面录入后自动重算。
+  本页由 {_e(generator)} 生成，交易与流水在页面录入后自动重算。
   <a href="../index.html">← 返回首页</a>
 </div>
 </div>
@@ -480,8 +507,9 @@ function toggleTheme() {{
 }}
 </script>
 <script src="../shared/js/nav.js"></script>
-<script>Nav.init({{brandIcon:'💼', brandText:'实盘组合', currentPage:'portfolio'}});</script>
+<script>Nav.init({{brandIcon:'💼', brandText:{json.dumps(nav_brand, ensure_ascii=False)}, currentPage:{json.dumps(nav_page)}}});</script>
 <script>
+const API = {json.dumps(api_base)};
 async function post(url, body) {{
   const r = await fetch(url, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(body)}});
   const j = await r.json().catch(()=>({{}}));
@@ -503,13 +531,13 @@ async function saveTrade() {{
     }};
     if (side === 'buy' && !(body.amount_wan > 0)) throw new Error('请填写买入金额');
     if (side === 'sell' && !(body.shares_wan > 0)) throw new Error('请填写卖出份额');
-    await post('/api/portfolio/live/trades', body);
+    await post(API + '/trades', body);
     location.reload();
   }} catch (e) {{ msg.textContent = '保存失败：' + e.message; }}
 }}
 async function delTrade(id) {{
   if (!confirm('删除这条交易？')) return;
-  try {{ await fetch('/api/portfolio/live/trades/' + encodeURIComponent(id), {{method:'DELETE'}}); location.reload(); }}
+  try {{ await fetch(API + '/trades/' + encodeURIComponent(id), {{method:'DELETE'}}); location.reload(); }}
   catch (e) {{ alert(e.message); }}
 }}
 async function saveCashflow() {{
@@ -521,13 +549,13 @@ async function saveCashflow() {{
       note: document.getElementById('cNote').value
     }};
     if (!(Math.abs(body.amount_wan) > 0)) throw new Error('请填写金额');
-    await post('/api/portfolio/live/cashflows', body);
+    await post(API + '/cashflows', body);
     location.reload();
   }} catch (e) {{ msg.textContent = '保存失败：' + e.message; }}
 }}
 async function delCashflow(id) {{
   if (!confirm('删除这条流水？')) return;
-  try {{ await fetch('/api/portfolio/live/cashflows/' + encodeURIComponent(id), {{method:'DELETE'}}); location.reload(); }}
+  try {{ await fetch(API + '/cashflows/' + encodeURIComponent(id), {{method:'DELETE'}}); location.reload(); }}
   catch (e) {{ alert(e.message); }}
 }}
 async function saveTarget() {{
@@ -535,7 +563,7 @@ async function saveTarget() {{
   try {{
     const v = parseFloat(document.getElementById('targetTotal').value);
     if (!(v > 0)) throw new Error('请填写正数');
-    await post('/api/portfolio/live/target', {{total_wan: v}});
+    await post(API + '/target', {{total_wan: v}});
     location.reload();
   }} catch (e) {{ msg.textContent = '保存失败：' + e.message; }}
 }}
