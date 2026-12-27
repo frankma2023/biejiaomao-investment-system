@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-27 · 220 万报告改为实盘口径：按 live.json 重新生成</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户指出旧《十年收益测算》报告按计划数字生成，没有反映实盘资金变化。新报告 <code>docs/report/220万实盘组合报告/</code>：<code>build_snapshot.py</code> 读 <code>data/portfolio/live.json</code> → <code>data/snapshot.json</code>；<code>make_report.py</code> → <code>index.html</code>（约 45.6 KB，浅色默认）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>快照口径</b>（asof 2026-12-26，nav 2026-12-25）：市值 208.84 万，累计净投入 220.00 万，累计盈亏 −11.16 万（−5.07%），XIRR −5.44%，已投成本 119.50 万（达成 54.32%），待投现金 100.49 万（48.12%）。峰值 229.54 万（03-12），最大回撤 −11.15%（06-30）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结构</b>：一结论 → 二统计口径 → 三账户总览 → 四持仓明细（含固收+ 四只子基金）→ 五净值走势（内联 SVG）→ 六阶段计划（打底逾期，差黄金 5.5 万）→ 七再平衡 → 八与旧版差异 → 九数据核对 → 十交易流水 → 附录 A–E。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>修的错</b>：<code>dd_from_peak</code> 把「分」的峰值除以「元」的市值得到 −99.09，统一单位后为 −9.01；<code>make_report.py</code> 里 A500 亏损曾写成占位 0.0，改为实际的 −0.04 万（−2.51%）；首次跑 make_report 报 KeyError derived —— build_snapshot 在加 derived / trades_detail 之前跑过，重跑即恢复。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核对</b>：分项盈亏 −11.15 vs KPI −11.16（舍入 0.01）；权重合计 99.99% / 100.01%；目标金额合计 219.98 vs 220.00；history 末点 208.85 vs KPI 208.84。Playwright 1280 宽：12 张表、首列换行 0、console error 0；截图 <code>.scratch/220r_0..5.png</code> 目视通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 405</b>：报告必须写明数据是「计划」还是「实盘」。旧报告把钱写成计划数字（现金 128.50 万、固收+ 2.50 万），与 live.json 的 100.49 万、13.97 万差很多。两套数字不在一个报告里混用，用 asof 日期和来源区分。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 406</b>：生成脚本改过字段后要重跑数字层再跑呈现层。本次 snapshot.json 是改脚本之前生成的，make_report 才报 KeyError: 'derived'。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-27 · 100 万 v5：外部评审后改名「长期进取」，家族因子上限 80%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>外部评审的 4 条硬伤</b>：风险预算自相矛盾；六只基金不是六个独立赌注（日收益加权平均两两相关 0.69，第一主成分 72.7%）；回测未扣费；再平衡与家族上限有洞。用户接受评审并选定家族因子上限 <b>80%</b>。</td></tr>
