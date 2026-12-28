@@ -1718,6 +1718,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 场外方案升到 320 万：解冻国证自由现金流（980092），原权重放大</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户指示</b>：用 portfolio-designer-cn 技能把 220 万场外方案按 320 万重做；审阅 A/B 两案后选 A：「同意解冻，按A方案」。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>A 方案数据</b>（2017-03-15 ~ 2026-12-24，日频，月初定权、月末重置，扣费）：年化 12.53%、最大回撤 −22.89%、波动 15.68%；前瞻 7.17% 税前（税后约 6.9%）；十年块自助 P5 505 / P50 969 / P95 1,806 万，P(≥629.5 万)=86%；压力（权益 −30/−40/−50%）−28.0/−36.9/−45.9%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>权重与金额</b>：新建 <code>config/portfolio/offsite_320w.yaml</code>，权重不变 40.45/29.28/18.90/5.00/6.36，基数 308.84 万（12-26 市值 208.84 + 新入 100）。目标 124.93/90.43/58.37/15.44/19.64；<code>frozen: false</code>。总投入 320 与目标合计 308.81 差 11.16 万浮亏 + 0.03 万舍入。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>落盘</b>：<code>portfolio_live_update.py</code> 的 CFG_PATH 改指新配置；<code>live_cashflows.yaml</code> 加 c20261228a（+100 万）；<code>live_target.json</code> 改 308.84；重算 live.json = 市值 308.84、累计投入 320、盈亏 −11.16（−3.49%）、现金 200.49。ADR-0014；ADR-0003 记解冻。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>现在该买的方向</b>（下阶段「打底（含自由现金流补足）」）：980092 35.97、黄金 10.02、固收+ 5.67，合计 51.66 万。余 148.83 万分四期，每期 37.2 万（t1 2027-02-17 起，PE 分位门槛 70/60/50）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 414</b>：目标金额按现值（总投入 − 浮亏）计，不按总投入计；否则目标合计比可用现金多出浮亏那一截。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 用户特批四条指数进可投池：准入有了，估值分不补</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>用户指示</b>：停止再说可以重建；特批中证A500（000510）、中证800红利低波（931848）、国证价值100（980081）、国证自由现金流（980092）进入可投指数池，等待数据完善。</td></tr>

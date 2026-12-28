@@ -26,7 +26,7 @@ if SRC_DIR not in sys.path:
 
 from portfolio.live_engine import build_snapshot, resolve_funds  # noqa: E402
 
-CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'offsite_220w.yaml')
+CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'offsite_320w.yaml')
 FIXED_CFG_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'fixed_plus.yaml')
 TRADES_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'live_trades.yaml')
 CASHFLOWS_PATH = os.path.join(PROJECT_DIR, 'config', 'portfolio', 'live_cashflows.yaml')

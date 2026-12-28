@@ -670,7 +670,7 @@ TASKS.append(("45.自建固收+检查", [PYTHON_EXE, "scripts/fixed_plus_check.p
               {"timeout": 300}))
 
 # 46. 实盘组合（2026-12-17）
-# 读 config/portfolio/offsite_220w.yaml（目标权重 + 阶段）+ live_trades.yaml（交易）
+# 读 config/portfolio/offsite_320w.yaml（目标权重 + 阶段）+ live_trades.yaml（交易）
 # + live_cashflows.yaml（出入金），取单位净值、分红、费率 → 份额 → 市值 → 盈亏
 # → 阶段进度 → 再平衡/建仓建议。
 # 输出 data/portfolio/live.json、live_history.jsonl 与 web/portfolio/live.html。

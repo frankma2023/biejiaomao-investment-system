@@ -1,0 +1,135 @@
+# 场外 320 万 · 稳健复利方案（2026-12-28 第六版：总投入 320 万，解冻国证自由现金流）
+# 只覆盖场外资金；场内 300 万不在本方案内。
+# 本金 320 万：2026-01-19 入 200 万，2026-02-01 入 20 万，2026-12-28 入 100 万。
+# 2026-12-26 市值 208.84 万 + 2026-12-28 新入 100 万 = 308.84 万（权重基数，ADR-0005）。
+# 原权重不变（ADR-0014），目标年化 7.0%（ADR-0009），
+# 单一指数上限 45%（ADR-0003），黄金 5%（ADR-0011），现金清零（ADR-0012）。
+meta:
+  name: 场外 320 万稳健复利方案
+  version: '2026-12-28'
+  total_wan: 320            # 总投入（本金口径）
+  total_now_wan: 308.84     # 2026-12-26 市值 208.84 + 新入 100 万（权重基数，ADR-0005）
+  asof: '2026-12-28'
+  note: 替代 config/portfolio/offsite_220w.yaml（220 万 · 第五版）作为执行方案；二者保留为历史版本。ADR-0014：总投入 320 万，解冻 980092，按原权重放大。
+
+holdings_now:
+  fcf_cost_wan: 100.0      # 2026-01-19 买入 华夏国证自由现金流 023917 的成本
+  fcf_value_wan: 88.96     # 2026-12-26 市值（成本 100 万，浮亏 11.04 万）
+  gold_value_wan: 5.42     # 2026-12-26 市值（成本 5.5 万）
+  fixed_plus_wan: 13.97    # 2026-12-26 市值（成本 14 万）
+  cash_wan: 200.49         # 原现金 100.49 万 + 2026-12-28 新入 100 万
+  note: 本金 320 万（2026-01-19 入 200 万，2026-02-01 入 20 万，2026-12-28 入 100 万），2026-12-26 市值 208.84 万 + 新入 100 万 = 308.84 万。
+
+targets:
+- id: fcf
+  name: 国证自由现金流（980092）
+  fund: '023917'
+  fund_name: 华夏国证自由现金流ETF发起式联接A
+  series: '980092'
+  weight: 40.45
+  amount_wan: 124.93
+  fee: 0.20
+  frozen: false            # 2026-12-28 解冻（ADR-0014）：按原权重补足
+- id: hk_div
+  name: 港股通高股息（930914）
+  fund: '023389'
+  fund_name: 易方达中证港股通高股息投资ETF联接发起式A
+  series: '930914'
+  weight: 29.28
+  amount_wan: 90.43
+  fee: 0.20
+- id: csi_div
+  name: 中证红利（000922）
+  fund: '009051'
+  fund_name: 易方达中证红利ETF联接发起式A
+  series: '000922'
+  weight: 18.90
+  amount_wan: 58.37
+  fee: 0.20
+- id: gold
+  name: 黄金（上海金）
+  fund: '000216'
+  fund_name: 华安黄金ETF联接A
+  series: gold
+  weight: 5.00
+  amount_wan: 15.44
+  fee: 0.60
+- id: fixed_plus
+  name: 自建固收+（90% 债 + 10% A500）
+  fund: 'FIXED_PLUS'
+  fund_name: 见 config/portfolio/fixed_plus.yaml
+  series: fixed_plus
+  weight: 6.36
+  amount_wan: 19.64
+  fee: 0.36
+- id: cash
+  name: 现金与货币基金
+  fund: '014430'
+  fund_name: 南方中证同业存单AAA指数7天持有
+  series: cash
+  weight: 0.00
+  amount_wan: 0.0
+  fee: 0.45
+  note: 2026-12-17 取消现金 20 万（ADR-0012）；现金清零不变。权重合计 99.99%，四舍五入尾差 0.03 万。
+
+equity_pct: 89.3            # 含固收+内的 A500
+equity_in_fixed_plus_pct: 10
+
+rebalance:
+  check: quarter
+  band_pp: 5
+  hard_band_pp: 8
+  min_order_wan: 1
+  cost_one_way_pct: 0.1
+  single_index_cap_pct: 45
+  note: 季末检查；单品种偏离目标 ±5pp 时在季末调回；非季末偏离 ±8pp 时提前调回。单一指数上限 45%，超限不强制减仓，只停止新增（ADR-0009）。2026-12-28 解冻后 fcf 40.45%，未超上限（ADR-0014）。
+
+classes:
+- id: equity
+  name: 权益
+  targets: [fcf, hk_div, csi_div]
+- id: fixed
+  name: 固收
+  targets: [fixed_plus]
+- id: gold
+  name: 黄金
+  targets: [gold]
+- id: cash
+  name: 现金
+  targets: [cash]
+
+# 阶段目标是「累计成本」：当前成本 + 距目标市值的缺口（ADR-0014）。
+phases:
+  anchor: '2026-12-28'
+  pe_index: '000922'
+  pe_start: '2016-01-04'
+  list:
+  - id: base
+    name: 打底（含自由现金流补足）
+    due: '2026-12-28'
+    targets: {fcf: 135.97, gold: 15.52, fixed_plus: 19.67}
+  - id: t1
+    name: 红利第 1 期
+    due: '2027-02-17'
+    targets: {hk_div: 22.60, csi_div: 14.60}
+  - id: t2
+    name: 红利第 2 期
+    due: '2027-04-17'
+    pe_below: 70
+    targets: {hk_div: 45.20, csi_div: 29.20}
+  - id: t3
+    name: 红利第 3 期
+    due: '2027-06-17'
+    pe_below: 60
+    targets: {hk_div: 67.80, csi_div: 43.80}
+  - id: t4
+    name: 红利第 4 期
+    due: '2027-08-17'
+    pe_below: 50
+    targets: {hk_div: 90.43, csi_div: 58.37}
+
+execution:
+  first_batch_wan: 51.66
+  deploy_months: 2
+  split_evenly: true
+  note: 2026-12-28 可用现金 200.49 万。首批 51.66 万按现值缺口：国证自由现金流 35.97、黄金 10.02、固收+ 5.67。余 148.83 万按四期红利计划：2027-02-17 起每期 37.2 万（22.60/14.60、22.60/14.60、22.60/14.60、22.63/14.57）。
