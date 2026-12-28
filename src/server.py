@@ -6563,6 +6563,36 @@ def api_valuation():
         WHERE stock_code = ? AND date >= ? AND date <= ?
         ORDER BY date
     ''', (code, start, end)).fetchall()
+
+    # 隐含收益率 = ROE + 股息率 × (1 − PB)
+    # 推导：总回报 = 股息率 + ROE×(1−分红率)，而 分红率×ROE = 股息率×PB。
+    # ROE 取指数年报（index_financials_annual），按「次年 5 月 1 日生效」滞后，
+    # 对应年报法定披露截止 4 月 30 日，不使用当时尚未披露的数据。
+    ann = db.execute(
+        "SELECT date, roe FROM index_financials_annual WHERE stock_code=? ORDER BY date",
+        (code,)).fetchall()
+    eff = []
+    for a in ann:
+        if a['roe'] is None:
+            continue
+        try:
+            y = int(str(a['date'])[:4])
+        except (TypeError, ValueError):
+            continue
+        eff.append((f'{y + 1}-05-01', a['roe']))
+    implied, implied_roe = [], []
+    j = -1
+    for r in rows:
+        while j + 1 < len(eff) and eff[j + 1][0] <= r['date']:
+            j += 1
+        if j < 0 or r['pb'] is None or r['dyr'] is None or not r['pb'] or r['pb'] <= 0:
+            implied.append(None)
+            implied_roe.append(eff[j][1] if j >= 0 else None)
+            continue
+        roe = eff[j][1]
+        implied.append(round(roe + r['dyr'] * (1 - r['pb']), 6))
+        implied_roe.append(round(roe, 6))
+
     return jsonify({
         'code': code,
         'dates': [r['date'] for r in rows],
@@ -6572,53 +6602,42 @@ def api_valuation():
         'pb_pct': [r['pb_pct'] for r in rows],
         'dyr': [r['dyr'] for r in rows],
         'dyr_pct': [r['dyr_pct'] for r in rows],
+        'implied': implied,
+        'implied_roe': implied_roe,
     })
 
 
 @app.route('/api/valuation/fs')
 def api_valuation_fs():
-    """指数财务数据（年报）"""
+    """指数财务数据（年报）— 读本地 index_financials_annual，不依赖外部接口。
+
+    原实现每次请求都调理杏仁 /index/fs/hybrid；2026-12-28 起该接口返回
+    HTTP 400 ValidationError（metrics 校验失败），整个「估值全景」的财务图全挂。
+    本地表字段与前端所需一一对应（tax 无本地列，返回 None）。
+    """
     code = request.args.get('code', '000300')
     try:
-        import sys, os
-        sys.path.insert(0, os.path.join(PROJECT_DIR, 'scripts'))
-        from common import api_post
-        metrics = [
-            'y.m.npatoshopc_ps.t', 'y.m.roe.t',
-            'y.ps.oi.t', 'y.ps.op.t', 'y.ps.op_s_r.t',
-            'y.ps.np.t', 'y.ps.np_s_r.t',
-            'y.ps.da_om.t', 'y.ps.tas.t',
-        ]
-        raw = api_post('/index/fs/hybrid', {
-            'stockCodes': [code], 'metricsList': metrics,
-            'startDate': '2016-01-01',
-            'endDate': datetime.now().strftime('%Y-%m-%d'),
-        })
-        raw_sorted = sorted(raw, key=lambda x: x.get('date', ''))
+        db = get_db()
+        rows = db.execute('''
+            SELECT date, eps, roe, revenue, operating_profit, op_margin,
+                   net_profit, net_margin, dividend_amount
+            FROM index_financials_annual WHERE stock_code=? ORDER BY date
+        ''', (code,)).fetchall()
         result = {'code': code, 'dates': [],
             'eps': [], 'roe': [], 'revenue': [], 'op_profit': [],
             'op_margin': [], 'net_profit': [], 'net_margin': [],
             'dividend': [], 'tax': [], 'peg': []}
-        for item in raw_sorted:
-            dt = item.get('date', '')[:10]
-            result['dates'].append(dt[:4] if len(dt)>4 else dt)
-            y = item.get('y', {})
-            ps = y.get('ps', {})
-            m = y.get('m', {})
-            def get_nested(d, path):
-                for k in path:
-                    if not isinstance(d, dict): return d
-                    d = d.get(k, {})
-                return d if not isinstance(d, dict) else None
-            result['eps'].append(get_nested(m, ['npatoshopc_ps','t']))
-            result['roe'].append(get_nested(m, ['roe','t']))
-            result['revenue'].append(get_nested(ps, ['oi','t']))
-            result['op_profit'].append(get_nested(ps, ['op','t']))
-            result['op_margin'].append(get_nested(ps, ['op_s_r','t']))
-            result['net_profit'].append(get_nested(ps, ['np','t']))
-            result['net_margin'].append(get_nested(ps, ['np_s_r','t']))
-            result['dividend'].append(get_nested(ps, ['da_om','t']))
-            result['tax'].append(get_nested(ps, ['tas','t']))
+        for r in rows:
+            result['dates'].append(str(r['date'])[:4])
+            result['eps'].append(r['eps'])
+            result['roe'].append(r['roe'])
+            result['revenue'].append(r['revenue'])
+            result['op_profit'].append(r['operating_profit'])
+            result['op_margin'].append(r['op_margin'])
+            result['net_profit'].append(r['net_profit'])
+            result['net_margin'].append(r['net_margin'])
+            result['dividend'].append(r['dividend_amount'])
+            result['tax'].append(None)
             result['peg'].append(None)
         return jsonify(result)
     except Exception as e:

@@ -1718,6 +1718,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 红利指数「估值全景」新增隐含收益率走势：ROE + 股息率 × (1 − PB)</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户要求在红利指数卡片的「估值全景」里加一条隐含收益率走势图，有数据就从 2016 年开始。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：隐含收益率 = ROE + 股息率 × (1 − PB)。ROE 取最近一期已披露年报，次年 5 月 1 日生效；股息率、PB 用当日市值加权值。没有 ROE 或 PB 的日期不出值。它是长期年化回报的推算，不是收益预测。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>覆盖</b>：9 只指数都有图。000922、H30269、000015 从 2016-01-04 起（2,669 点）。930914 从 2017-05-02，930955 从 2018-05-02，931468 从 2021-05-06。980081、932305、931848 从 2025-05-06 起（各 404 点），此前没有可用年报 ROE。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>当前读数</b>（2026-12-28）：000922 9.36%、H30269 9.96%、930955 9.80%、931468 9.61%、980081 10.39%、932305 9.21%、000015 9.20%、931848 9.46%、930914 10.69%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动</b>：<code>src/server.py</code> 的 <code>/api/valuation</code> 返回 <code>implied</code>、<code>implied_roe</code>。<code>web/market-scan/dividend-advice-detail.html</code> 增加「📈 隐含收益率 走势」ECharts 图（折线、均值虚线、tooltip）。顺手把 <code>/api/valuation/fs</code> 从理杏仁接口改读本地 <code>index_financials_annual</code>：原接口返回 HTTP 400，导致估值全景的 ROE、EPS、营收、净利等 8 张柱图全部为空。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：Playwright 全量 9 只，图有 canvas，序列名「隐含收益率」，每只至少 404 个点，console error 0。API 已重启（PID 33388）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 421</b>：用 ROE 算隐含收益率时，当年最新年报不能当天生效，否则用到未披露数据。改成次年 5 月 1 日生效，宁少 120 天，不偷看未来。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 422</b>：图全空先查接口返回码和来源，不先改前端。这次「估值全景」柱图全挂的原因是 <code>/api/valuation/fs</code> 返回 HTTP 400，改读本地表即恢复。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 跌价压力情景：980092 −10%、000922 −20%、930914 −20% 后的估值分位</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：假设 980092 从现价再跌 10%、000922 与 930914 再跌 20%，各项估值将落在近 10 年、近 3 年的什么分位。</td></tr>
