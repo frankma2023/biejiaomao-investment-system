@@ -1718,6 +1718,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 跌价压力情景：980092 −10%、000922 −20%、930914 −20% 后的估值分位</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：假设 980092 从现价再跌 10%、000922 与 930914 再跌 20%，各项估值将落在近 10 年、近 3 年的什么分位。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：现价用最新估值日（2026-12-25，930914 为 12-24），国债收益率保持当期（1.55%）。只动价格：PE、PB 乘 0.9（980092）或 0.8（其余两只），股息率反除。窗口为最近 2,440 行（10 年）与 750 行（3 年），分位与红利估值综合分同法（<code>.scratch/hypo_valcalc.py</code>）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结果</b>：000922 跌 20% 后 PE 7.35，10 年分位 87.1→41.9，3 年 97.4→34.1。930914 跌 20% 后 PE 5.89，10 年 71.5→48.6，3 年 58.8→34.6。两只指数跌 20% 后综合分 C 都落到「偏低」（27.3、39.0 的 10 年期），未到「低估」。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>980092</b>：估值序列仅 551 天（2024-09-18 起），无 3 年、10 年分位。跌 10% 后 PE 11.64，成立以来分位 50.4→1.8；股息率 4.18%，分位 56.4→98.7。不能用短窗口充作 3 年分位。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 419</b>：跌价情景的 PE 应乘跌幅因子、股息率应除以跌幅因子；第一版写反，PE 变贵。算完要用最小值方向回检。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 420</b>：分位是窗口内的相对位置，不是绝对便宜。跌 20% 后 000922 的 PE 7.35 在 3 年窗口只到 34 分位，离 3 年最低 5.76 还远。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 实盘组合页头改为 320 万：方案总投入取 meta.total_wan，目标金额仍按现值基数</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户要求「调整 http://localhost:8772/portfolio/live.html 为最新的320万组合」。页面数据已是 320 方案，但页头取自 <code>target_total</code>（权重基数 308.84）→ 显示「实盘组合 · 309 万」。</td></tr>
