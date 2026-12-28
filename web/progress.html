@@ -1718,6 +1718,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 980092 规则重建对齐：官方历史成分不可得，重建重合 40–68%</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结论</b>：用户选 B（按编制方案重建），从 980092 开始。官方历史成分不可得：理杏仁对 2017-06-30、2020-12-31、2024-01-02 返回 0 行；国证官网（akshare）历史样本只给 2026-11-30 一期，历史调样最早 2024-09-18；中证官网 cons 只有最新一期。现有规则重建（<code>scripts/build_fcf_index_history.py</code>）9 期与官方重合 40–65%，均值 53.8%。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>第一轮诊断</b>（2024-09-18）：池 4900 → 成交额 3920 → ROE CV 3528 → 现金流 1717 → OCF/净利润后 30% 1202 → 前 100 重合 45。未入选的官方股：36 只仍在前 100 名外（排名 101–1000），6 只 OCF≤0，1 只 FCF/EV 不过，12 只被其它条件剔除。命中率低，不是漏了单个小条件。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>取到真营业利润与 capex</b>：理杏仁 <code>/company/fs/non_financial</code> 可查 <code>y.ps.op.t</code>（营业利润）、<code>y.cfs.cpfpfiaolta.t</code>（购建固定资产等支付的现金）、<code>y.cfs.crfdofiaolta.t</code>（处置固定资产等收到的现金）。经验证：<code>free_cash_flow = 经营现金流 − 购建支付 + 处置收到</code>（000333/600170/000951/600814/000651 对得上）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>已排除的口径</b>（四快照 2024-09-18 / 2024-12-16 / 2025-03-17 / 2025-06-16 重合）：原 OCF/净利润 30% 切 → 45/40/40/65；改 OCF/营业利润 30% → 45/41/42/65；不切 → 41/38/38/63；OCF 条件改为三年合计为正 → 42/39/37/59；年度 FCF 并去掉处置收益 → 39/37/34/57；流通市值 EV → 30/34/37/56；EV 用总负债或总市值 → 更差。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 410</b>：规则文本「近三年经营活动现金流均正」断句不同，结果差 5–8 只；要逐字对齐原文定义，不能凭感觉写条件。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · portfolio-designer-cn v2.0：注册表按全收益定核心池，候选排序分（未校准）首版，技能 41KB → 19.6KB</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户读完技能后指出，按当前注册表 §4.2.3 的推荐分算不出来，核心池也漏了国证自由现金流（980092）与国证价值100（980081）。原因是 <code>has_10y/has_3y</code> 用的是估值行数，不是全收益年限。用户同意 9 条修改 + 6 项缺口。</td></tr>
