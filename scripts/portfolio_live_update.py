@@ -308,6 +308,19 @@ def main():
                           nav=nav, div=div, fee=fee, pe=pe, today=date.today(),
                           target_total=target_total)
     snap['updated'] = datetime.now().strftime('%Y-%m-%d %H:%M')
+    # 页头显示方案口径（总投入），不显示权重基数（现值）
+    meta = cfg.get('meta') or {}
+    plan_total = meta.get('total_wan')
+    if plan_total:
+        snap['page_title'] = f'实盘组合 · {plan_total:g} 万'
+        snap['page_sub'] = (f'场外 {plan_total:g} 万 · 数据 {snap["asof"]} · '
+                            f'刷新 {snap["updated"]}')
+        base_total = meta.get('total_now_wan')
+        if base_total:
+            snap['goal_text'] = (
+                f'方案：{meta.get("name") or "—"}。总投入 {plan_total:g} 万；'
+                f'目标金额按 {meta.get("asof") or snap["asof"]} 现值 {base_total:g} 万 × 目标权重计（ADR-0005）。')
+        snap['target_total_note'] = f'按现值基数 {target_total:g} 万'
     snap['data_sources'] = {
         'nav_file': 'data/portfolio/live_nav.json',
         'div_file': 'data/portfolio/live_div.json',

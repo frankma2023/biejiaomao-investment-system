@@ -2115,7 +2115,11 @@
   }
  ],
  "warnings": [],
- "updated": "2026-12-28 12:19",
+ "updated": "2026-12-28 16:20",
+ "page_title": "实盘组合 · 320 万",
+ "page_sub": "场外 320 万 · 数据 2026-12-28 · 刷新 2026-12-28 16:20",
+ "goal_text": "方案：场外 320 万稳健复利方案。总投入 320 万；目标金额按 2026-12-28 现值 308.84 万 × 目标权重计（ADR-0005）。",
+ "target_total_note": "按现值基数 308.84 万",
  "data_sources": {
   "nav_file": "data/portfolio/live_nav.json",
   "div_file": "data/portfolio/live_div.json",

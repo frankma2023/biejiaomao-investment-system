@@ -1718,6 +1718,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 实盘组合页头改为 320 万：方案总投入取 meta.total_wan，目标金额仍按现值基数</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户要求「调整 http://localhost:8772/portfolio/live.html 为最新的320万组合」。页面数据已是 320 方案，但页头取自 <code>target_total</code>（权重基数 308.84）→ 显示「实盘组合 · 309 万」。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动</b>：<code>scripts/portfolio_live_update.py</code> 从 <code>offsite_320w.yaml</code> 的 <code>meta.total_wan</code>（320）与 <code>meta.total_now_wan</code>（308.84）生成 <code>page_title</code>=「实盘组合 · 320 万」、<code>page_sub</code>=「场外 320 万 · 数据 … · 刷新 …」、<code>goal_text</code>（方案名与口径）与 <code>target_total_note</code>=「按现值基数 308.8 万」。<code>src/portfolio/live_page.py</code> 的 KPI 副标题支持 snapshot 覆盖，默认值不变（live2 不受影响）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>口径</b>：目标金额仍按 ADR-0014 / ADR-0005 的现值基数 308.84 万计：124.93 / 90.43 / 58.37 / 15.44 / 19.64 万。总投入 320、市值 308.84、权重基数 308.84；320 与 308.84 之差 = 11.16 万浮亏 + 0.03 万舍入，不额外补钱。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验收</b>：<code>python scripts/portfolio_live_update.py --no-fetch</code> → 市值 308.84、累计投入 320.00、盈亏 −11.16（−3.49%）、XIRR −5.41%、达成 38.69%、订单 3 条、告警 0 条；HTTP 200，title「实盘组合 · 320 万」，meta「场外 320 万 · 数据 2026-12-28 · 刷新 2026-12-28 16:20」；Playwright 1280×1000 scrollWidth 1280、console error 0（<code>.scratch/shots/live_320_top.png</code>）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 418</b>：页面标题沿用「目标总额」会随权重基数漂移（220 → 309 万），不等于方案名。方案名取配置的 <code>meta.total_wan</code>，基数另标「按现值基数」，两个数不可混用。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 320 万实盘组合报告：按 live.json 重新生成，复盘基线写成表</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户要求按 220 万实盘组合报告的做法，为 320 万方案重新生成一份报告，供以后复盘。目录 <code>docs/report/320万实盘组合报告/</code>：<code>build_snapshot.py</code> 读 <code>live.json</code> + <code>offsite_320w.yaml</code> → <code>data/snapshot.json</code>（70 KB）；<code>make_report.py</code> → <code>index.html</code>（58 KB，默认浅色）。</td></tr>

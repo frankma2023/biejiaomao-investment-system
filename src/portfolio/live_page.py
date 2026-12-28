@@ -142,6 +142,7 @@ def render(snap):
     api_base = snap.get('api_base') or '/api/portfolio/live'
     page_h1 = snap.get('page_h1') or '实盘组合'
     page_title = snap.get('page_title') or f'实盘组合 · {_n(target_total, 0)} 万'
+    target_total_note = snap.get('target_total_note') or f'目标 {_n(target_total, 1)} 万'
     page_sub = snap.get('page_sub') or (
         f'场外 {_n(target_total, 0)} 万 · 数据 {asof} · 刷新 {snap.get("updated") or ""}')
     nav_brand = snap.get('nav_brand') or '实盘组合'
@@ -167,7 +168,7 @@ def render(snap):
         ('累计净投入', _n(k.get('net_in_wan')), '万元'),
         ('累计盈亏', _sign(k.get('pnl_wan')), f'{_sign(k.get("pnl_pct"))}% · 已实现 {_sign(k.get("realized_wan"))} 万'),
         ('资金加权年化', ('—' if k.get('xirr_pct') is None else f'{k["xirr_pct"]:+.2f}%'), 'XIRR'),
-        ('目标达成', _pct(k.get('progress_pct'), 1), f'目标 {_n(target_total, 1)} 万'),
+        ('目标达成', _pct(k.get('progress_pct'), 1), target_total_note),
         ('待投现金', _n(k.get('cash_wan')), '万元待投'),
     ]
     kpi_html = ''.join(
