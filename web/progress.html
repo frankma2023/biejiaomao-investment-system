@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 用户特批四条指数进可投池：准入有了，估值分不补</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户指示</b>：停止再说可以重建；特批中证A500（000510）、中证800红利低波（931848）、国证价值100（980081）、国证自由现金流（980092）进入可投指数池，等待数据完善。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>注册表 v2.1</b>（<code>scripts/build_index_registry.py</code>）：<code>index_registry</code> 加 <code>user_admitted</code>、<code>user_admitted_date</code>，4 只为 1（2026-12-28）；<code>registry_meta</code> 加 <code>user_admitted_count=4</code>、日期与说明；schema 2.0→2.1，score_version registry-v2.1-2026-12-28。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>可投池定义</b>（写进技能 §4.1）：核心池 ∩（<code>val_3y=1</code> 或 <code>user_admitted=1</code>）。特批只改准入，不补分：<code>val_3y</code> 仍为 0，<code>valuation_score</code> 与 <code>rank_score</code> 仍为 NULL（<code>missing=valuation</code>）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>排序表 v0.2</b>（<code>scripts/build_index_ranking.py</code>）：<code>index_candidate_rank</code> 加 <code>user_admitted</code>、<code>user_admitted_date</code>、<code>pool_status</code>。18 只中 14 只 <code>scored</code>，4 只 <code>user_admitted_unscored</code>（rank_score 仍 NULL）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>估值窗口余量</b>：价值100（980081）493 天，距 750 天差 257 天; 中证A500（000510）548 天，距 750 天差 202 天; 自由现金流（980092）551 天，距 750 天差 199 天; 800红利低波（931848）634 天，距 750 天差 116 天。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>边界</b>：特批不等于放宽 750 天窗口，也不等于可以用重建估值。报告引用这 4 只时必须写「用户特批入池 · 估值窗口 N 天 · 3 年分位不可得」；不得用 0 或 50 填补估值分。满 750 天后 <code>val_3y=1</code>，自动转入正常评分。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 413</b>：准入资格和数据完整度是两件事。用户可以给准入，但门槛不因准入而降低。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 980092 规则重建对齐：官方历史成分不可得，重建重合 40–68%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>结论</b>：用户选 B（按编制方案重建），从 980092 开始。官方历史成分不可得：理杏仁对 2017-06-30、2020-12-31、2024-01-02 返回 0 行；国证官网（akshare）历史样本只给 2026-11-30 一期，历史调样最早 2024-09-18；中证官网 cons 只有最新一期。现有规则重建（<code>scripts/build_fcf_index_history.py</code>）9 期与官方重合 40–65%，均值 53.8%。</td></tr>

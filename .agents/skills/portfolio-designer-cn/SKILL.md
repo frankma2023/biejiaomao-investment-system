@@ -65,9 +65,16 @@ description: >-
 - **核心池按全收益年限准入**：`core_eligible=1` 即 `return_years ≥ 10`（`full_days ≥ 2440`）。
   2026-12-27 的核心池为 18 只，含国证自由现金流（980092）、国证价值100（980081）。
   `valuation_years`（`fund_days/244`）与 `return_years` 是两个独立字段，不得混用。
+- **可投池 = 核心池 ∩（`val_3y=1` 或 `user_admitted=1`）**。`user_admitted=1` 是用户 2026-12-28 的特批：
+  中证A500（000510）、中证800红利低波（931848）、国证价值100（980081）、国证自由现金流（980092）。
+  特批只改「能不能投」，不补分：它们 `val_3y=0`，估值分与候选排序分仍是 NULL（`missing=valuation`），
+  不得用 0、50 或重建估值填。报告写「用户特批入池 · 估值窗口 N 天 · 3 年分位不可得」。
+  估值日数满 750 天后 `val_3y=1`，自动转正常评分，`user_admitted` 仍在。`index_candidate_rank.pool_status`：
+  `scored` / `user_admitted_unscored` / `insufficient_data`。
 - **估值窗口另设下限**：`val_10y=1` 用 10 年分位；`val_3y=1` 用 3 年分位并标「3y」；
   不足 3 年 → 估值分记缺失，不给分，不用 0 或 50 填。该指数仍在核心池；缺项使排序分为空。
-  3–10 年全收益的指数只能进卫星；不足 3 年只观察，不进正式排名。
+  3–10 年全收益的指数只能进卫星；不足 3 年只观察，不进正式排名
+  （`user_admitted=1` 的 4 只是用户特批例外：可进可投池，排序分仍为空）。
 - **全样本与实盘段分开报**：`index_full_return_stats.publish_date`、`live_start`（发布或修订实施日）、
   `live_days`、`live_cagr`、`live_vol`、`live_mdd` 必报；全期 `cagr/vol/max_drawdown` 标「含回溯段」。
   禁止只报含回溯段的年化。
@@ -103,7 +110,7 @@ description: >-
 
 - **名字与边界**：权重是专家默认，**未做 rank IC 或分组检验**，不得叫「推荐分」，不得当成收益预测。
   要改称「推荐」，必须先补 IC 与分组检验并升版本号。
-- 分项（`scripts/build_index_ranking.py` 的 v0.1，2026-12-28）：
+- 分项（`scripts/build_index_ranking.py` 的 v0.2，2026-12-28）：
   - **估值**：`100 − 估值分`（cash_return 用 C，其余用 B；10y 优先，其次 3y）。
   - **质量**：`index_financials_annual` 近 5 年 ROE 中位数（可再加 ROA、现金流兑现、分红可持续性）。
   - **风险收益**：`live_cagr / |live_mdd|`（Calmar，发布后区段）。样本短要标注。

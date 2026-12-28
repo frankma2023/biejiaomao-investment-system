@@ -2784,6 +2784,8 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 | valuation_years | REAL | 估值年限 = `fund_days / 244`（与 return_years 是两个独立字段） |
 | core_eligible | INTEGER | 核心池准入：`return_years ≥ 10`（`full_days ≥ 2440`）且非别名。2026-12-27 为 18 只，含 980092、980081 |
 | val_10y / val_3y | INTEGER | 估值窗口：≥2440 / ≥750 个交易日（估值分另设 3 年下限；不足 3 年估值记缺失） |
+| user_admitted | INTEGER | 用户特批可投池：2026-12-28 起 000510、931848、980081、980092 为 1。只改「能不能投」，不补估值分 |
+| user_admitted_date | TEXT | 特批日期 2026-12-28；未特批为 NULL |
 
 ### 87.3 index_valuation_score — 估值分（0–100，越高越贵）
 
@@ -2818,8 +2820,9 @@ GROUP BY stock_code HAVING COUNT(*) >= 3;
 
 ### 87.5 registry_meta — 元数据
 
-`key/value`：`schema_version=2.0`、`score_version=registry-v2.0-2026-12-28`、`source_db`、`as_of`、`row_count`、
-`score_row_count`、`core_eligible_count=18`、`note`，以及候选排序分：`ranking_version=candidate-rank-v0.1-2026-12-28`、
+`key/value`：`schema_version=2.1`、`score_version=registry-v2.1-2026-12-28`、`source_db`、`as_of`、`row_count`、
+`score_row_count`、`core_eligible_count=18`、`user_admitted_count=4`、`user_admitted_date=2026-12-28`、
+`user_admitted_note`、`note`，以及候选排序分：`ranking_version=candidate-rank-v0.2-2026-12-28`、
 `ranking_as_of`、`ranking_weights`、`ranking_note`。
 
 ### 87.6 读取示例
@@ -2845,6 +2848,12 @@ rows = con.execute("""
 全样本与实盘段（`live_*`）分开报。C 低分只说明估值便宜，还要过质量、风险收益、可投资性三关
 （见 `portfolio-designer-cn` §4.2–§4.4）。
 
+**可投池 = 核心池 ∩（`val_3y=1` 或 `user_admitted=1`）**。2026-12-28 用户特批 000510 中证A500、
+931848 中证800红利低波、980081 国证价值100、980092 国证自由现金流进入可投池。特批只改变准入，
+不补数据：这 4 只 `val_3y=0`，估值分与候选排序分仍为 NULL（`missing=valuation`），不得用 0、50 或
+重建估值填报。估值数据满 750 天后 `val_3y=1`，自动转正常评分。`index_candidate_rank.pool_status`：
+`scored` / `user_admitted_unscored` / `insufficient_data`。
+
 ### 87.7 index_candidate_rank — 候选排序分（未校准，2026-12-28）
 
 > 生成：`python scripts/build_index_ranking.py`
@@ -2869,6 +2878,9 @@ rows = con.execute("""
 | investability_score | fund_open 的横截面分位 |
 | rank_score | 四项加权分；有缺项时为 NULL |
 | missing | 缺失分项，逗号分隔（如 `valuation`） |
+| user_admitted / user_admitted_date | 同主表；2026-12-28 特批的 4 只为 1 |
+| pool_status | `scored` 有排序分；`user_admitted_unscored` 特批可投但无排序分；`insufficient_data` 未入可投池 |
 
 2026-12-28 快照：18 只核心池中 14 只有 `rank_score`；000510、931848、980081、980092 因估值不足
-（`val_3y=0`）缺 valuation。估值可投项为粗筛口径，只用于排序展示。
+（`val_3y=0`）缺 valuation；这 4 只是 `user_admitted_unscored`（用户特批可投，排序分为 NULL）。
+估值可投项为粗筛口径，只用于排序展示。

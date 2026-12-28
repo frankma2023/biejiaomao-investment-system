@@ -34,7 +34,7 @@ REG_DB = ROOT / "data" / "index_registry.db"
 SRC_DB = ROOT / "data" / "lixinger.db"
 OUT_CSV = ROOT / "data" / "index_ranking.csv"
 FUND_CSV = ROOT / "data" / "fund_purchase_snapshot.csv"
-RANK_VERSION = "candidate-rank-v0.1-2026-12-28"
+RANK_VERSION = "candidate-rank-v0.2-2026-12-28"
 WEIGHTS = {"valuation": 0.35, "quality": 0.20, "risk": 0.25, "investability": 0.20}
 
 # Fund-name keywords per index code: (must contain one of, must not contain).
@@ -132,6 +132,8 @@ def collect(funds: list[dict]) -> list[dict]:
             "live_mdd": fs["live_mdd"] if fs else None,
             "calmar": calmar,
             "fund_matches": n_fund, "fund_open": n_open,
+            "user_admitted": r.get("user_admitted", 0),
+            "user_admitted_date": r.get("user_admitted_date"),
         })
     con.close()
     src.close()
@@ -155,6 +157,14 @@ def collect(funds: list[dict]) -> list[dict]:
         else:
             r["rank_score"] = sum(WEIGHTS[c] * r[f"{c}_score"]
                                   for c in ("valuation", "quality", "risk", "investability"))
+        # 可投池：核心池中，估值窗口达标或用户特批（2026-12-28）的指数。
+        # 特批只改「能不能投」，不补分：rank_score 仍为 NULL。
+        if r["rank_score"] is not None:
+            r["pool_status"] = "scored"
+        elif r.get("user_admitted"):
+            r["pool_status"] = "user_admitted_unscored"
+        else:
+            r["pool_status"] = "insufficient_data"
     out.sort(key=lambda x: (x["rank_score"] is None, -(x["rank_score"] or 0)))
     return out
 
@@ -164,12 +174,13 @@ def write(rows: list[dict], as_of: str) -> None:
             "valuation_window", "valuation_cheap", "valuation_score",
             "roe_med5", "quality_score", "live_start", "live_days", "live_cagr", "live_mdd",
             "calmar", "risk_score", "fund_matches", "fund_open", "investability_score",
-            "rank_score", "missing"]
+            "rank_score", "missing", "user_admitted", "user_admitted_date", "pool_status"]
     con = sqlite3.connect(REG_DB)
     con.execute("DROP TABLE IF EXISTS index_candidate_rank")
-    sql_cols = ", ".join(f'"{c}" ' + ("INTEGER" if c in ("live_days", "fund_matches", "fund_open") else
+    sql_cols = ", ".join(f'"{c}" ' + ("INTEGER" if c in ("live_days", "fund_matches", "fund_open", "user_admitted") else
                                        "TEXT" if c in ("index_code", "index_name", "category", "eval_profile",
-                                                       "publish_date", "valuation_window", "live_start", "missing")
+                                                       "publish_date", "valuation_window", "live_start", "missing",
+                                                       "user_admitted_date", "pool_status")
                                        else "REAL")
                          for c in cols)
     con.execute(f"CREATE TABLE index_candidate_rank ({sql_cols}, PRIMARY KEY (index_code))")
@@ -180,7 +191,9 @@ def write(rows: list[dict], as_of: str) -> None:
         ("ranking_version", RANK_VERSION), ("ranking_as_of", as_of),
         ("ranking_weights", "valuation 0.35 / quality 0.20 / risk 0.25 / investability 0.20"),
         ("ranking_note", "候选排序分（未校准）。横截面分位，仅 18 只核心池；权重为经验默认，未做 IC 或分组检验。"
-                         "质量=近5年 ROE 中位数；风险收益=发布后 live_cagr/|live_mdd|；可投资性=名称匹配的开放申购基金数。"),
+                         "质量=近5年 ROE 中位数；风险收益=发布后 live_cagr/|live_mdd|；可投资性=名称匹配的开放申购基金数。"
+                         "pool_status: scored=有排序分；user_admitted_unscored=用户 2026-12-28 特批入可投池但估值窗口不足，"
+                         "估值分与排序分为 NULL；insufficient_data=未入可投池。"),
     ])
     con.commit()
     con.close()

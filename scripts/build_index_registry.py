@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC_DB = ROOT / "data" / "lixinger.db"
 OUT_DB = ROOT / "data" / "index_registry.db"
 OUT_CSV = ROOT / "data" / "index_registry.csv"
-SCORE_VERSION = "registry-v2.0-2026-12-28"
+SCORE_VERSION = "registry-v2.1-2026-12-28"
 
 # Publication date (or latest methodology revision effective date).
 # Sources: csindex.com.cn index-detail pages, cnindex.com.cn revisions, and
@@ -58,6 +58,17 @@ PUBLISH_DATES = {
     "000688": "2020-07-23",   # 科创50
     "932305": "2024-09-30",   # 中证智选高股息
 }
+
+# 用户特批的可投池（2026-12-28）：估值窗口不足 3 年，用户明确点名允许投资。
+# 特批只改变「能不能投」，不补估值分：val_3y 仍按数据算（当前 0），估值分与
+# 排序分仍是 NULL。估值数据满 750 天后 val_3y=1，自动转为正常评分。
+USER_ADMITTED = {
+    "000510": "中证A500",
+    "931848": "中证800红利低波",
+    "980081": "国证价值100",
+    "980092": "国证自由现金流",
+}
+USER_ADMITTED_DATE = "2026-12-28"
 
 # Names are present for 444 codes in stock_index. The 45 codes below appear
 # only in index_fundamental_daily / index_full_return_daily; names were
@@ -341,6 +352,8 @@ def build() -> dict:
             "valuation_years": round(f["rows"] / 244.0, 1) if f else 0.0,
             "core_eligible": int(bool(fr and fr["rows"] >= 2440 and code not in ALIASES)),
             "val_10y": 0, "val_3y": 0,
+            "user_admitted": int(code in USER_ADMITTED),
+            "user_admitted_date": USER_ADMITTED_DATE if code in USER_ADMITTED else None,
         })
 
         if not f:
@@ -459,7 +472,8 @@ def build() -> dict:
             publish_date TEXT,
             return_years REAL DEFAULT 0, valuation_years REAL DEFAULT 0,
             core_eligible INTEGER DEFAULT 0,
-            val_10y INTEGER DEFAULT 0, val_3y INTEGER DEFAULT 0
+            val_10y INTEGER DEFAULT 0, val_3y INTEGER DEFAULT 0,
+            user_admitted INTEGER DEFAULT 0, user_admitted_date TEXT
         );
         CREATE TABLE index_valuation_score (
             index_code TEXT NOT NULL,
@@ -502,13 +516,18 @@ def build() -> dict:
          for code, v in sorted(full_stats.items())],
     )
     out.executemany("INSERT INTO registry_meta VALUES (?,?)", [
-        ("schema_version", "2.0"),
+        ("schema_version", "2.1"),
         ("score_version", SCORE_VERSION),
         ("source_db", str(SRC_DB)),
         ("as_of", as_of),
         ("row_count", str(len(registry_rows))),
         ("score_row_count", str(len(score_rows))),
         ("core_eligible_count", str(sum(r["core_eligible"] for r in registry_rows))),
+        ("user_admitted_count", str(sum(r["user_admitted"] for r in registry_rows))),
+        ("user_admitted_date", USER_ADMITTED_DATE),
+        ("user_admitted_note",
+         "用户特批可投池（2026-12-28）：000510 中证A500、931848 中证800红利低波、980081 国证价值100、980092 国证自由现金流。"
+         "准入不补估值分：val_3y 仍为 0，估值分与排序分为 NULL，直到估值数据满 750 天。"),
         ("note", "C/B scores are 0-100 and higher = more expensive. C is only for cash_return profiles; B is valuation-only for broad and peers. core_eligible uses full-return history only (return_years>=10); valuation windows have their own 3-year minimum (val_3y). publish_date is the index launch date or latest methodology revision effective date. See docs/DATABASE_SCHEMA.md."),
     ])
     out.commit()
