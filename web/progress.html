@@ -1729,7 +1729,10 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>被硬条件打掉的官方成分</b>（2024-09-18）：官方 100 只里 10 只被我们的 ROE 稳定性过滤剔除（如 600170 上海建工 CV 1.14 &gt; 截断 0.915），24 只被 OCF/净利润后 30% 剔除（如 000333 美的 1.60 &lt; 截断 1.68）。去掉 ROE 过滤重合 45→46，去掉 30% 过滤 45→41，两者都去掉 42，三个都去掉 37。不是过滤器的问题。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>EV 变体再测</b>（2024-09-18，其余口径不变，重合只数）：mc 35、mc+ibd 38、mc+ibd−cash 45、mc+tl−cash 37、mc+tl 32、mc−cash 39、mc+ibd+tl−cash 34。原口径仍最好，EV 仍未对上。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 411</b>：先拿「官方权重对候选因子」做相关检验，再猜口径。权重若是按某因子加权，秩相关能一次验证因子算法（本轮 FCF 0.997），剩下的差异就只可能在 EV 或排序。</td></tr>
-</table>
+
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>第三轮：EV 与排序继续排除</b>（四期重合 2024-09-18 / 2024-12-16 / 2025-03-17 / 2025-06-16）：营业利润口径（<code>y.ps.op.t</code>）切后 30% → 45/41/42/65；去掉 30% 切 → 41/38/38/63；流通市值 EV → 30/34/37/56，自由流通市值 EV（2024-09-18）→ 26；按总市值 / 净利润 / OCF / 1/EV / FCF 总资产 / FCF 营收 / OCF·EV 排序 → 18/11/14/2/7/5/32；只留净利润&gt;0 → 43（原 41）。没有一种变体把重合度推上去。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结论</b>：自由现金流算式已由官方权重验证（秩相关 0.965–0.997）；选样名单 9 期重合 40–68（均值 54）。公开数据 + 编制方案文本不足以对齐官方选样，停止猜口径。重建的 PE/PB/股息率与官方相关 0.44 / 0.40 / 0.21，只能当低保真参考，不进候选排序分。终稿：<code>docs/analysis/980092成分股历史/重建对齐_2026-12-28.md</code>。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 412</b>：七八个独立口径的测试全部不提高，就该停止猜。把已排除的口径写清楚，比再测一个变体有用。</td></tr></table>
 </div>
 
 <div class="pg-section">
