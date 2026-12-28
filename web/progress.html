@@ -1718,6 +1718,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-28 · 320 万实盘组合报告：按 live.json 重新生成，复盘基线写成表</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>起因</b>：用户要求按 220 万实盘组合报告的做法，为 320 万方案重新生成一份报告，供以后复盘。目录 <code>docs/report/320万实盘组合报告/</code>：<code>build_snapshot.py</code> 读 <code>live.json</code> + <code>offsite_320w.yaml</code> → <code>data/snapshot.json</code>（70 KB）；<code>make_report.py</code> → <code>index.html</code>（58 KB，默认浅色）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>快照口径</b>（asof 2026-12-28，nav 2026-12-25）：市值 308.84 万、累计投入 320.00 万、累计盈亏 −11.16 万（−3.49%）、XIRR −5.41%、已投成本 119.50 万、待投现金 200.49 万（64.92%）。今日待买 51.66 万（980092 35.97 / 黄金 10.02 / 固收+ 5.67）；余 148.83 万分红利四期。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>回测主口径</b>（年数 = 自然日 / 365.25，每日定权、年费逐日扣）：2017-03-15 至 2026-12-24，2,486 个交易日、9.78 年，年化 12.53%、最大回撤 −22.89%、波动 15.68%、终值 3.17 倍、月胜率 61.5%。对照：无费 12.79% / −22.51%；月末再平衡 + 0.1% 单边成本 12.42% / −22.96%；2024-08-15 之后 13.07% / −17.48%（2.36 年）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>前瞻 / 蒙特卡洛 / 压力</b>：前瞻中性 7.17% 税前、6.86% 税后。蒙特卡洛 1,000 条 × 120 个月，终值 P5 / P50 / P95 = 504.5 / 968.6 / 1,806.7 万，达标（≥629.5 万）概率 86.1%，中位 CAGR 12.11%，中位 MDD −20.00%，最差 5% −30.70%。压力（权益 −30 / −40 / −50%）温和 −27.82% / −36.75% / −45.67%，严重 −28.36% / −37.28% / −46.21%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结构</b>：一结论 → 二统计口径 → 三方案 → 四为什么选 / 五为什么不选（18 只候选表）→ 六回测（分腿、相关、修订分段）→ 七前瞻/MC/压力 → 八实盘现状与执行 → 九复盘对照（11 项基线留「待填」）→ 十数据核对 → 附录 A–E。旧 220 万报告保留不动。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>修正</b>：ADR-0014 写的「月初按目标权重、月末重置、扣 0.1%」与 <code>offsite_plan_eval.plan_path</code> 实现（每日定权、未扣成本）不一致。本报告把「每日定权 + 年费」作主口径，另算月末再平衡 + 0.1% 作对照。ADR-0014 的压力数 −28.0 / −36.9 / −45.9 也按当前假设重算为 −27.82% / −36.75% / −45.67%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验收</b>：1280×900 Playwright，scrollWidth == clientWidth 1280，console error 0，页面高 15317；<code>&lt;tr</code> 转义残留 0，表格行 169 / 单元格 725；深色切换可用（点击后 data-theme=dark，body 底色 rgb(15,15,18)）。截图 <code>.scratch/shots/320_s*.png</code> 目视通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 415</b>：同一序列，交易日 / 252 算年化得 15.72%，自然日 / 365.25 得 15.87%。两种都对，但不能混用。报告里所有年化统一用自然日 / 365.25，并在统计口径中写明。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 416</b>：HTML 里有一个按钮不等于按钮能用。旧 220 万报告只有 thm 的 span，没有主题切换脚本；本轮补上。生成后要真点一次，看 data-theme 与底色是否改变。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 417</b>：table() 的行参数必须传 list。把多行 ''.join 成一整串传入，会被逐字符拆开，页面出现原始 tr/td 文本。生成后查转义残留 <code>&amp;lt;tr</code> 是否为 0。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 场外方案升到 320 万：解冻国证自由现金流（980092），原权重放大</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>用户指示</b>：用 portfolio-designer-cn 技能把 220 万场外方案按 320 万重做；审阅 A/B 两案后选 A：「同意解冻，按A方案」。</td></tr>
