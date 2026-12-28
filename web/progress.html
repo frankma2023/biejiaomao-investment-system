@@ -1725,6 +1725,10 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>取到真营业利润与 capex</b>：理杏仁 <code>/company/fs/non_financial</code> 可查 <code>y.ps.op.t</code>（营业利润）、<code>y.cfs.cpfpfiaolta.t</code>（购建固定资产等支付的现金）、<code>y.cfs.crfdofiaolta.t</code>（处置固定资产等收到的现金）。经验证：<code>free_cash_flow = 经营现金流 − 购建支付 + 处置收到</code>（000333/600170/000951/600814/000651 对得上）。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>已排除的口径</b>（四快照 2024-09-18 / 2024-12-16 / 2025-03-17 / 2025-06-16 重合）：原 OCF/净利润 30% 切 → 45/40/40/65；改 OCF/营业利润 30% → 45/41/42/65；不切 → 41/38/38/63；OCF 条件改为三年合计为正 → 42/39/37/59；年度 FCF 并去掉处置收益 → 39/37/34/57；流通市值 EV → 30/34/37/56；EV 用总负债或总市值 → 更差。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 410</b>：规则文本「近三年经营活动现金流均正」断句不同，结果差 5–8 只；要逐字对齐原文定义，不能凭感觉写条件。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>第二轮：权重反推</b>：用 980092 官方月末权重（<code>.scratch/fcf980092_changes.json</code> 的 weights，2025-09 至 2026-09）与我们算的 TTM 自由现金流比，Spearman 秩相关 0.965–0.997。官方权重确实按自由现金流绝对额加权（单只上限 10%）。FCF 算式对上了。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>被硬条件打掉的官方成分</b>（2024-09-18）：官方 100 只里 10 只被我们的 ROE 稳定性过滤剔除（如 600170 上海建工 CV 1.14 &gt; 截断 0.915），24 只被 OCF/净利润后 30% 剔除（如 000333 美的 1.60 &lt; 截断 1.68）。去掉 ROE 过滤重合 45→46，去掉 30% 过滤 45→41，两者都去掉 42，三个都去掉 37。不是过滤器的问题。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>EV 变体再测</b>（2024-09-18，其余口径不变，重合只数）：mc 35、mc+ibd 38、mc+ibd−cash 45、mc+tl−cash 37、mc+tl 32、mc−cash 39、mc+ibd+tl−cash 34。原口径仍最好，EV 仍未对上。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 411</b>：先拿「官方权重对候选因子」做相关检验，再猜口径。权重若是按某因子加权，秩相关能一次验证因子算法（本轮 FCF 0.997），剩下的差异就只可能在 EV 或排序。</td></tr>
 </table>
 </div>
 
