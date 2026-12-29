@@ -1718,6 +1718,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-29 · ROE 归因并入《红利指数隐含收益率研究》：新增 6.4–6.6 三节</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户要求把中证红利（000922）ROE 十年下降的归因研究并入《红利指数隐含收益率研究》报告。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>数据层</b>：<code>build_snapshot.py</code> 加 <code>build_roe_attr()</code>，读 12 月调样后成分子集、个股年报、申万行业。所有 SQL 加 <code>date &lt;= ASOF</code>（2026-12-28）钳制；快照 280,031 → 287,784 字节。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>§6.4 杜邦</b>：净利率 13.15% → 16.42%（+3.27pp），权益周转 1.028 → 0.545。权益 11.632 → 30.415 万亿元（+161.5%，年化 10.09%），净利 +73.3%（5.65%/年），营收 +38.7%（3.33%/年）。2016–2025 留存利润解释权益增量 70.4%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>§6.5 行业</b>：银行贡献 10.39 → 6.53pp（−3.86pp），占自算总降幅 4.76pp 的 81.1%；权重 64.8% → 73.8%，加权 ROE 16.03% → 8.84%，家数 13 → 23。采掘 +0.76pp、非银金融 +0.42pp 抵消了公用事业 −0.58pp 等。银行 ROA 0.98% → 0.66%，权益乘数 13.69 → 12.78，营收/总资产 2.72 → 1.72。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>§6.6 shift-share</b>：within −7.32pp、weight +0.23pp、entry +6.11pp、exit −3.77pp，合计 −4.76pp。换样净 +2.34pp，不是下跌来源。复算 11 年 ROE 平均绝对误差 0.12pp，最大 0.85pp（2016）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>数据订正</b>：因拉齐到 2026-12-28，价值100（980081）补进 1 个交易日：n250 153 → 154，250 日 IC 0.575 → 0.581，tr250 11.74 → 11.72。其余指数不变。附录 D 记增补，附录 C 加 3 条限制，来源增 S7–S11。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：8 张新表（6.4 两张、6.5 三张、6.6 两张、同行对照）；Playwright 1280 宽 scrollWidth=1280，console error 0；截图 <code>.scratch/shots/imp_roe_64/65/66.png</code> 目视通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 432</b>：报告的 asOf 要钉死，不能跟着数据库最新日期走。DB 已推进到 12-29，而本报告口径是 12-28；在 SQL 里加 <code>date &lt;= ASOF</code> 才让快照前后可比。同时还发现价值100 之前停在 12-25。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 433</b>：Playwright 截图定位用 <code>window.scrollTo({top:y, behavior:'instant'})</code>。scrollIntoView 或平滑滚动会被 sticky 头部挡住、停在上一屏。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 中证红利 ROE 十年下降归因：银行贡献 81%，不是调样拖累</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户问，中证红利（000922）的 ROE 为什么十年从 13.51% 降到 8.95%：是中国经济不行、普遍内卷，还是发展到一定阶段的必然结果？</td></tr>
@@ -1725,7 +1740,7 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>不是净利率</b>：合计净利率 13.15% → 16.42%（+3.27pp），没有内卷式塌陷；跌的是权益周转：收入/权益 1.028 → 0.545。权益 11.6 → 30.4 万亿元（+161%，CAGR 10.1%），收入 11.95 → 16.58 万亿元（+38.7%，CAGR 3.33%），净利 1.57 → 2.72 万亿元（+73.3%，CAGR 5.65%）。</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>银行解释 81%</b>：2015 年银行占权益 64.8%、ROE 16.03%；2025 年占 73.8%、ROE 8.84%。贡献 10.39 → 6.53pp，Δ −3.86pp，占总降幅（自算 −4.76pp）的 81%。银行 ROE 效应 −4.66pp、权重效应 +1.45pp、交叉 −0.65pp。银行净资产 7.42 → 22.43 万亿元（3.0×），净利 1.19 → 1.98 万亿元（+67%），收入 3.36 → 5.17 万亿元（+54%）。</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>其他行业</b>：合计 −0.90pp；采掘 +0.76pp（ROE 3.8% → 11.1%）、非银金融 +0.42pp，抵消公用事业 −0.58、汽车 −0.34、房地产 −0.33、建筑装饰 −0.32 等。</td></tr>
-<tr><td><span class="pg-dot dot-done"></span></td><td><b>调样在托住 ROE</b>：邻年 shift-share 累计，留存公司自身 −7.32pp、换入 +6.11pp、换出 −3.77pp、权重 +0.23pp；合计 −4.76pp。换样净 +2.57pp，不是下跌原因。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>调样在托住 ROE</b>：邻年 shift-share 累计，留存公司自身 −7.32pp、换入 +6.11pp、换出 −3.77pp、权重 +0.23pp；合计 −4.76pp。换样净 +2.34pp，不是下跌原因。</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>留存稀释</b>：2016–2025 累计净利 21.01 万亿元，按年末股息率×总市值估算累计分红 7.69 万亿元，留存 13.33 万亿元（约 63%）；权益增量 18.93 万亿元，留存解释约 70%，余下来自股权融资等。</td></tr>
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>普遍但不必然</b>：同期 沪深300（000300）12.69→9.34、中证全指（000985）10.77→7.49、中证500（000905）6.31→6.20、创业板指（399006）13.79→13.30。中证红利跌得更多，因为银行权重更高。外部资料：42 家 A 股上市银行 ROE 均值 2021 年 11.26% → 2025 年 9.61%，2025 年商业银行净息差 1.42%（21 世纪经济报道，2026-05-12）；方正证券（2025-09-07）A 股非金融 ROE 2011Q1 13.4% → 2025Q1 6.6%，31 个行业 25 个下降；张鹏（2025-11）全体上市公司 ROE 2007 年 15.6% → 2024 年 7.3%。对照：国信证券（2026-09-11）标普 500 ROE 约从 8% 升到 20%，不是所有经济体都下行。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 429</b>：打印行业“贡献”时把权重列当成了贡献列（权重 × ROE 才是贡献，单位 pp）。看列名和量纲，别只看数。银行权重 64.8% 与贡献 10.39pp 差 6 倍。</td></tr>
