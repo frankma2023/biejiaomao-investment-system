@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-29 · 中证红利「剔除银行」隐含收益率曲线（2016-05-12 起）</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，排除银行股后，中证红利（000922）的隐含收益率从有数据以来是什么曲线，画出来看看。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：从当日成分中剔除申万一级「银行」（2026-12-28 为 24/100 只）后重算：ROE = Σ净利润 ÷ Σ净资产（年报，次年 5 月 1 日生效）、PB = Σ市值 ÷ Σ(市值 ÷ PB)、股息率 = Σ(股息率 × 市值) ÷ Σ市值，隐含收益率 = ROE + 股息率 × (1 − PB)。个股级日度 PB、股息率 2016-05-12 才完整，橙线从该日起。全指数线用官方 index_fundamental_daily 与 index_financials_annual。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结果</b>：2026-12-28 全指数 9.36%，剔除银行 8.35%，差 1.01pp（同一重建口径为 9.46% vs 8.35%，差 1.11pp）。样本 2,577 个交易日：均值 10.41%，最高 13.66%（2020-03-23），最低 7.89%（2026-10-30），现值处 7.8% 分位。起点 2016-05-12 为 8.70%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：用同一套算法回算 100 只全指数，对官方序列：PB 相关 0.9998、股息率 0.9971、隐含收益率 0.962、MAE 0.213pp（误差来自重建 ROE）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>产物</b>：<code>docs/analysis/中证红利_剔除银行_隐含收益率/</code>：<code>exbank_im_curve.png</code>（+ svg）、<code>make_chart.py</code>、<code>data/exbank_im_daily.csv</code>（2,577 行 × 11 列，含 official_im）。docs 不入库。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 436</b>：自建指标必须先拿同一套算法回算「全样本」和官方值对账，再谈剔除项；只比单个字段的相关不够。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 437</b>：matplotlib 的 <code>set_yticklabels</code> 要在 <code>set_ylim</code> / <code>set_yticks</code> 之后调用，否则标签沿用旧的自动刻度，和曲线错位（首版把 13.66% 画在 10.9% 的格线上）；右侧末端标签要在 xlim 外留出余量。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 小红书笔记 01《隐含收益率 9.36%，能预测中证红利吗？》</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求围绕「隐含收益率能不能指导判断中证红利未来走势」写一篇小红书笔记：≤3000 字、说人话、多图表，必须回答 ROE 为什么降。</td></tr>
