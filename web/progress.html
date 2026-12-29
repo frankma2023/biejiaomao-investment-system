@@ -1718,6 +1718,19 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-29 · 小红书笔记 01《隐含收益率 9.36%，能预测中证红利吗？》</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求围绕「隐含收益率能不能指导判断中证红利未来走势」写一篇小红书笔记：≤3000 字、说人话、多图表，必须回答 ROE 为什么降。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>产出</b>：<code>docs/article/红利隐含收益率笔记/01_隐含收益率能预测中证红利吗/</code>：<code>make_note.py</code>（自包含）、<code>index.html</code>、<code>images/p1–p6.png|svg</code>（240 dpi，2592×3456）。正文 7 节，3 张设计表，5 张图。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>结论</b>：IM 9.36% = ROE 8.95% × (1 − 39.9%) + 3.98%；IC 20/60/120/250/500 日 = 0.222 / 0.267 / 0.343 / 0.438 / 0.568（250 日 CI [0.069, 0.685]，n=2,829）；Q1 最贵 4.38% → Q5 最便宜 27.14%（n 366–616，独立段 3–6）——方向对但弱；2015-06-12 IM 14.58%（全样本 84% 分位）之后一年 −38.9%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>归因</b>：IM 从 17.34% 跌 7.99pp：ROE −5.56 / 分红率 −0.68 / 股息率 −1.75；近三年 −3.23pp 里股息率 −2.22pp。ROE 13.51 → 8.95：净利率 13.15 → 16.42（升），周转 1.028 → 0.545（降）；权益 +161.5%、净利 +73.3%、营收 +38.7%，留存解释 70.4%。银行贡献 81.1%，shift-share 换样净 +2.34pp 不是元凶。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>校验</b>：去标签 2,638 字（汉字 1,098），7 节 / 5 图 / 3 表；Playwright 430px：scrollWidth=430，3 张表 scrollWidth=clientWidth=390，0 控制台错误；6 张图逐张目检，修了页脚溢出、底部卡片贴字、副标题压卡片、表格换行。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 434</b>：FancyBboxPatch 的 <code>pad=0.012</code> 会把卡片向外扩 0.012 数据单位；按 (y, y+h) 留白仍会压字。算间距要把 pad 算进去。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 435</b>：手机 430px 六列表格，td nowrap + 13px 字号 + 左右 6px padding 才放得下；长日期「2014-05-05 → 2026-12-28」比容器宽 28px，缩短成「2014-05 → 2026-12」。用 <code>scrollWidth &gt; clientWidth</code> 自动检查。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · ROE 归因并入《红利指数隐含收益率研究》：新增 6.4–6.6 三节</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户要求把中证红利（000922）ROE 十年下降的归因研究并入《红利指数隐含收益率研究》报告。</td></tr>
