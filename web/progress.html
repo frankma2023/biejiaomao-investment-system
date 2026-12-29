@@ -1718,6 +1718,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-29 · 红利指数隐含收益率研究：9 只指数读数、IC 检验与三段分解</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户问能否做隐含收益率曲线、历史分红率能否查到。核实：股息率（近 12 月）、年报加权 ROE、PB 都有长历史；分红率无直接字段，用 DYR × PB ÷ ROE 反推。用户要求写成正式研究报告。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：IM = ROE + 股息率 × (1 − PB) = ROE × (1 − 分红率) + 股息率。ROE 用年报、次年 5 月 1 日生效；9 只红利/高股息指数；各指数起点不同，最早 000922 2014-05-05，最晚 980081/932305/931848 2025-05-06（404 天）。前瞻收益用全收益指数（未扣税）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>当前读数</b>（2026-12-28）：9 只在 9.20%–10.69% 之间。中证红利（000922）9.36%，是 2014-05-05 以来 0.7 分位（n=3,079）；红利低波（H30269）9.96%、红利低波100（930955）9.80%、红利质量（931468）9.61%、红利指数（000015）9.20%、港股通高股息（930914）10.69%（税前）。价值100（980081）10.39%、智选高股息（932305）9.21%、800红利低波（931848）9.46%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>预测力</b>：6 只长样本 250 日 IC 在 0.27–0.55；95% 块自助 CI 不含 0 的 2/6，500 日为 4/6。中证红利 250 日 IC 0.44 [0.069, 0.685]，n=2,829。按全样本 IM 五等分：中证红利 Q5 之后 250 日平均 27.14%，全样本 12.46%；五组不单调（Q1 4.38% > Q2 2.99%），Q5 的 616 天只有 6 段独立行情。in-sample 描述，不是择时规则。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>分解</b>：中证红利 17.34%（2014-05-05）→ 9.36%，−7.99pp；ROE 效应 −5.56pp、分红率 −0.68pp、股息率 −1.75pp。近三年（2023-12-28 起）−3.23pp 中 −2.22pp 来自股息率（PB 0.648→0.898）。ROE 从 2013 年报 17.18% 降到 2025 年报 8.95%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>国债锚</b>：10 年期国债 1.5456%（2026-12-28）；中证红利利差 7.81pp，2018 年以来 4.4 分位（n=2,181），均值 9.37pp；水平相关 0.63，20 日变化相关 −0.18。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>产物</b>：<code>docs/report/红利指数隐含收益率研究/</code>：<code>build_snapshot.py</code>、<code>make_report.py</code>、<code>data/snapshot.json</code>（280 KB）、<code>index.html</code>（107 KB，3 张 SVG 图：IM 走势、Q1–Q5 柱图、IM−10Y 利差）。9 章正文 + 附录 A–E；深色切换可用；Playwright 1280 宽无溢出，console error 0。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 423</b>：无条件基准必须与分档同一 IM 可用样本。起初 <code>uncond</code> 取全 f['tr250']，含 IM 为空的早年，000922 显示 13.89%（分档加权约 12.7%）；改为只用 IM 非空的样本后为 12.46%。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 424</b>：块自助块数 nb = n//h；nb=1 时每次重抽即原样本，CI 退化成点（980081 250 日 [0.575, 0.575]）。n &lt; 2h 改返回 No CI，三只短样本 250 日只列示 n=153–154，不作推断。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 425</b>：图例在 f-string 里拼了两次（current 与 chart1 各一次），渲染后同一图例出现 4 条重复线。靠截图发现；删掉 current 内那一个后恢复单份。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-28 · 红利指数「估值全景」新增隐含收益率走势：ROE + 股息率 × (1 − PB)</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户要求在红利指数卡片的「估值全景」里加一条隐含收益率走势图，有数据就从 2016 年开始。</td></tr>
