@@ -1718,6 +1718,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-29 · 红利隐含收益率预测力研究：ROE 能不能续，IM 对 250 日收益有没有预测力</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户续问「红利隐含收益率对下一周期走势有无大方向指导性」，并要求单独成一份研究报告。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：IM = ROE × (1 − 分红率) + 股息率 = ROE + 股息率 × (1 − PB)。9 只红利/高股息指数逐日，2016-01-04 至 2026-12-28（各指数自数据起点）；ROE 用年报、次年 5 月 1 日生效；前瞻收益用全收益指数，20/60/120/250 日；IC 为 Spearman。个股面板：A 股 5,480 只、115 个月末横截面（2016-05-31 至 2025-11-28）、386,343 行，ROE 按公告日 as-of。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>ROE 能续，但高 ROE 会回落</b>：指数层 ROE 自相关 Spearman 0.945（61 对，9 只）。三档均值回归：高组 16.50% → 15.61%（−0.89pp），中组 11.44% → 10.90%，低组 9.88% → 9.72%。个股层秩相关 0.742（56,956 对），Pearson 只有 0.028（极端值主导）。用 5 年均值预测下一年的 MAE 22.51pp 低于上一年的 23.62pp，但中位绝对误差 6.10 vs 4.50、Spearman 0.392 vs 0.513，更差。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>指数层预测力弱</b>：250 日 IC 9 只均值 0.43（0.265–0.575）；6 只长样本中 95% 循环块自助 CI 不含 0 的只有 2 只——中证红利（000922）0.438 [0.069, 0.685]、红利指数（000015）0.440 [0.143, 0.651]。3 只短样本 n=153–154，只列示不作推断。IC 随持有期拉长上升（000922：20 日 0.222 → 60 日 0.267 → 120 日 0.343 → 250 日 0.438）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>谁在预测</b>：6 只长样本里，只有 3 只（000922、H30269、000015）的 IM IC 高于它最强单一分量。红利低波100（930955）股息率 IC 0.385 高于 IM 0.347；红利质量（931468）0.519 对 0.265；港股通高股息（930914）0.424 对 0.292。个股层 IM IC −0.051（95% CI [−0.101, −0.002]），ROE −0.047 [−0.107, 0.011]，股息率 +0.126 [0.057, 0.190]，PB −0.146 [−0.234, −0.047]。IM 最高组未来 250 日均值 4.66%，最低组 8.20%。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>分解</b>：中证红利近三年 IM 从 12.56% 降到 9.36%（−3.21pp）：ROE −0.89pp、分红率 −0.13pp、股息率 −2.19pp。自 2016-01-04 为 −6.53pp：ROE −5.06pp、分红率 −1.42pp、股息率 −0.05pp。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>产物</b>：<code>docs/report/红利隐含收益率预测力研究/</code>：<code>build_snapshot.py</code>、<code>build_stock_panel.py</code>、<code>make_report.py</code>、<code>data/snapshot.json</code>、<code>index.html</code>（43 KB，7 章 + 附录 A–E，15 张表）。Playwright 1280 宽无溢出，console 空，深色切换可用。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 426</b>：个股面板的 386,343 是「股票-月」样本，独立段只有 115 个月。做置信区间用月度 IC 的块自助（块长 12 个月）+ Newey-West，不把 386,343 当独立样本。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 427</b>：指数 ROE 用年报、次年 5 月 1 日生效；个股 ROE 按公告日 as-of；成分 IC 用同一份样本。先前把个股 ROE 按 report_date 加 4 个月延后，等于用了早于公告日的数据。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 428</b>：MAE 低不等于更好。5 年均值的 MAE 比上一年低 1.1pp，但中位绝对误差差 1.6pp、Spearman 低 0.12；是极端组（Q4：70.23 → 63.24）把均值拉低了。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 红利指数隐含收益率研究：9 只指数读数、IC 检验与三段分解</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>问题</b>：用户问能否做隐含收益率曲线、历史分红率能否查到。核实：股息率（近 12 月）、年报加权 ROE、PB 都有长历史；分红率无直接字段，用 DYR × PB ÷ ROE 反推。用户要求写成正式研究报告。</td></tr>
