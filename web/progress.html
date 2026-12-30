@@ -1810,6 +1810,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-31 · 欧奈尔体系对照审查：7 组 53 条 PRD / 引擎问题，只写文档不改代码</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求对照《像欧奈尔信徒一样交易》审查 docs/product 下的形态、量价、强势指数 PRD 与引擎，把可改之处写成一份文档，逐项讨论。本轮只审查，不改引擎、不跑回测。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>审查</b>：7 组并行静态核对（顶部、口袋支点、杯柄与碟形、量价与吸筹、双底与突破失败、基部与箱体、RS），每组按「PRD 行 / 代码行 / 书稿行」给证据。共 <b>53 条编号问题：P0 42 条、P1 11 条</b>，另有杂项约 40 条。P1 全部是「PRD 与书不符或把自定阈值写成欧奈尔规则」；P0 大多是代码没做到 PRD。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>最大根因</b>：<code>scripts/daily_pattern_scan.py</code> 全市场日扫读未复权 <code>daily_kline</code>，只取 date/open/high/low/close/volume。没有 stock_code、RPS、change_pct、amount，还只取 400 自然日（约 270 根）。同一处喂数问题造成多个引擎恒无信号：base_breakout_v2 传空代码无笔、box 用错价、volume_stall 缺字段、climax_top 400 根门槛达不到、pocket v2/v3 缺 RS 与均线斜率。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>典型 P0</b>：杯柄独立 API 仍走旧 v1（恒无信号）；碟形用未来周线、斜率量纲错；<code>build_div_result</code> 未定义（背离缓存命中即 500）；双底确认取中峰以来最高收盘价；跌破箱体用次日数据覆写跌破日；base_detector 用未来破位删历史信号；RS 的 5000 万元流动性过滤没读 config。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>典型 P1</b>：「铁轨线」书稿 0 次却称欧奈尔原著；头肩顶在书里是熊市卖空形态，PRD 改成通用卖出；高潮见顶的 100%、25-50%、2 倍量书里没有；放量滞涨、量价背离、吸筹日阈值均自定；「跌破箱体」不是原书术语。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>文档</b>：<code>docs/product/欧奈尔体系对照审查_2026-12-31.md</code>（204 行）。结构：摘要 → 先议的 5 条全局原则 → 7 组逐条表 → 待你定的 6 个问题（D1–D6）→ 审查边界。原始分组证据在 <code>docs/analysis/欧奈尔体系审查_2026-12-31/review-*.md</code>（7 份）。docs 不入库。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>抽取复核</b>：主审抽了 13 项，与分组结论一致：climax_top.py:125 子查询与 server 未传代码、daily_pattern_scan.py:177 过滤、400 自然日 vs 400 根、sma50_slope_enabled false、rs_threshold 30、high_65 过滤、<code>if rs_info:</code>、<code>'b1_date': None</code>、saucer YAML 值、server.py:5329 旧 import、base_breakout_v2 的 <code>and</code>、double_bottom.py:105、daily_pattern_scan 只取 volume、build_div_result 无定义。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 451</b>：P0 和 P1 要分开读。P0 是工程 bug（代码没做 PRD），可以排期修。P1 是口径决定（PRD 没做原书），要你先定改不改。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 452</b>：同一个批量喂数入口，会同时喂坏多个引擎。daily_pattern_scan 少取四列、一个未复权数据源，就造成 5 个引擎恒无信号。修引擎之前先核对输入字段是否齐全。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 453</b>：归因要拿书稿原文。写「欧奈尔规则」之前先在手工整理版 grep 关键词和行号；没命中就标「约定」，不能把 PRD 自定阈值说成原书规则。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 中证红利「剔除银行」隐含收益率曲线（2016-05-12 起）</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，排除银行股后，中证红利（000922）的隐含收益率从有数据以来是什么曲线，画出来看看。</td></tr>
