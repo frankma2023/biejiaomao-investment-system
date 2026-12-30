@@ -1718,6 +1718,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 报告并入 §6.7：中证红利剔除银行隐含收益率 8.35%，全指数 9.36%</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求把「剔除银行后的中证红利隐含收益率」并入《红利指数隐含收益率研究》报告。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>口径</b>：从当日 100 只成分中剔除申万一级「银行」（2026-12-28 为 24 只）后重算：ROE = Σ净利 ÷ Σ(净利 ÷ ROE)，PB、股息率按市值加权，IM = ROE + 股息率 × (1 − PB)。个股级日度 PB、股息率 2016-05-12 起完整，剔除银行线从该日起，共 2,577 个交易日。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>读数</b>：2026-12-28 剔除银行 8.35%，官方全指数 9.36%，差 1.01pp。同算法重建全指数 9.46%，差 1.11pp。剔除后全期均值 10.41%，最高 13.66%（2020-03-23），最低 7.89%（2026-10-30），现值处 7.8% 分位；起点 2016-05-12 为 8.70%。官方 − 剔除差均值 1.69pp，最小 −0.16pp（2025-12-18），最大 4.96pp（2016-12-01）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>校验</b>：用同一套算法回算全部 100 只：PB 相关 0.9998，股息率相关 0.9971，IM 相关 0.962，MAE 0.213pp；差异来自 ROE 重算。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动</b>：<code>build_snapshot.py</code> 新增 <code>build_exbank()</code> 与 <code>EXBANK_CSV</code>，快照新增 <code>exbank</code> 键；<code>make_report.py</code> 新增 §6.7「剔除银行后的隐含收益率」（图 2 + 里程碑表 + 校验），摘要、口径表、附录 A–E、来源 S12/C3 同步更新。快照 280,031 → 287,784 字节，报告 135,997 字节。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：Playwright 1280 宽：scrollWidth 1280，console 0 错误，无横向溢出；快照旧 22 键逐字段比对未变（generated 除外）；截图目检通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 438</b>：重建全指数 9.46% 与官方 9.36% 差 0.10pp，不能当同一序列用。展示用官方线，重建只做校验；剔除线的差值要用两条基线各报一次。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 439</b>：CSV 读进来的 date 是 object，数据库出来的是 Timestamp；merge 前先统一 dtype，否则直接报 ValueError。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 中证红利「剔除银行」隐含收益率曲线（2016-05-12 起）</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，排除银行股后，中证红利（000922）的隐含收益率从有数据以来是什么曲线，画出来看看。</td></tr>
