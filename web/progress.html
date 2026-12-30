@@ -1718,6 +1718,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 红利隐含收益率报告：折线图例可点击隐藏 / 显示曲线</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求报告中的折线图支持点击隐藏或显示某条曲线。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动</b>：<code>make_report.py</code> 的 <code>legend()</code> 改成可聚焦的 <code>&lt;button aria-pressed&gt;</code>，<code>line_svg()</code> 的每条 <code>&lt;polyline&gt;</code> 加 <code>class="sr" data-s="cN:i"</code>；新增 <code>cid</code> 参数。三张折线图各一套：c1 §4.2 主要红利（4 条）、c2 §6.7 全指数 vs 剔除银行（2 条）、c3 §7 利差（4 条）。点击或 Enter / Space 切换；隐藏态图例 opacity .4 + 删除线，曲线 <code>display:none</code>。图例末尾加提示「点击图例可隐藏或显示曲线」。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>顺手修</b>：§7 利差图原来外面又包了一层 <code>&lt;div class="lg"&gt;</code>（legend 自带 div），页面上有两份图例。去掉多余 wrapper。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：Playwright 三组逐一点击：display inline → none，aria-pressed true → false，opacity .4，同图其它曲线保持 inline；再点恢复；Enter 与 Space 都能切换；console error 0，横向溢出 0；截图 <code>.scratch/shots/legend_c1_off2.png</code> 目视：蓝线消失，图例置灰加删除线。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 440</b>：可点击的图例用 <code>&lt;button&gt;</code>，不用 span，这样键盘可聚焦、读屏可操作；用 <code>aria-pressed</code> 表达显示状态。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 441</b>：生成器里 legend 自带一个 div，外层不要再包一层 div.lg，否则出双份图例。验收看页面上的图例组数是否等于图数。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-30 · 报告并入 §6.7：中证红利剔除银行隐含收益率 8.35%，全指数 9.36%</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求把「剔除银行后的中证红利隐含收益率」并入《红利指数隐含收益率研究》报告。</td></tr>
