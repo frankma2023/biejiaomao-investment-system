@@ -6593,9 +6593,27 @@ def api_valuation():
         implied.append(round(roe + r['dyr'] * (1 - r['pb']), 6))
         implied_roe.append(round(roe, 6))
 
+    # 叠加用：指数价格（index_daily_kline）与全收益（index_full_return_daily），
+    # 按估值日期逐日对齐；该日缺数据就给 None，前端口径为「首个共同交易日 = 100」。
+    dates = [r['date'] for r in rows]
+    krows = db.execute('''
+        SELECT date, close FROM index_daily_kline
+        WHERE stock_code = ? AND kline_type = 'normal' AND date >= ? AND date <= ?
+        ORDER BY date
+    ''', (code, start, end)).fetchall()
+    trows = db.execute('''
+        SELECT date, close FROM index_full_return_daily
+        WHERE stock_code = ? AND date >= ? AND date <= ?
+        ORDER BY date
+    ''', (code, start, end)).fetchall()
+    kmap = {r['date']: r['close'] for r in krows}
+    tmap = {r['date']: r['close'] for r in trows}
+    price = [kmap.get(d) for d in dates]
+    full_return = [tmap.get(d) for d in dates]
+
     return jsonify({
         'code': code,
-        'dates': [r['date'] for r in rows],
+        'dates': dates,
         'pe': [r['pe_ttm'] for r in rows],
         'pe_pct': [r['pe_ttm_pct'] for r in rows],
         'pb': [r['pb'] for r in rows],
@@ -6604,6 +6622,8 @@ def api_valuation():
         'dyr_pct': [r['dyr_pct'] for r in rows],
         'implied': implied,
         'implied_roe': implied_roe,
+        'price': price,
+        'full_return': full_return,
     })
 
 

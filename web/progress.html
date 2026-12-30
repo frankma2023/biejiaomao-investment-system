@@ -1718,6 +1718,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 红利指数详情页：隐含收益率曲线叠加指数价格与全收益</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：所有指数卡片的「估值全景 → 隐含收益率 走势」图叠加指数价格曲线与全收益曲线，并支持点击图例隐藏 / 显示。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动 · 数据</b>：<code>src/server.py</code> 的 <code>/api/valuation</code> 新增 <code>price</code>（<code>index_daily_kline</code> normal 收盘）与 <code>full_return</code>（<code>index_full_return_daily</code> 收盘），与 <code>dates</code> 等长，缺值写 null。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动 · 前端</b>：<code>web/market-scan/dividend-advice-detail.html</code> 的 <code>renderImpliedYield()</code> 新增两条线，走右轴「首日=100」（首个共同交易日归一）。左轴仍是隐含收益率 %。图例居中（原先右侧图例压到右轴名）。tooltip 增加两条曲线的当日数值。说明文字写明叠加与归一规则。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：9 只指数全部检查通过：三条序列名、<code>yAxisIndex [0,1,1]</code>、首日 100.00、末值与原始收盘换算一致、console error 0。图例逐一点击：图例置灰加删除线，曲线 <code>display:none</code>，同图其它线不变，再点恢复；隐藏像素差 16977 / 5367 / 22446，恢复残差 5 px。浅色主题与 tooltip 六字段正常。API 已重启（PID 36036）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 443</b>：叠加入归一化曲线时，图例位置要避开右轴名；验收不能只比截图 sha——ECharts 重绘有抗锯齿差异（约 5 px），用像素差阈值判断隐藏 / 恢复。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-30 · index-research v1.2.5：折线图图例可点击隐藏 / 恢复写入硬性规范</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求把「折线图可点击图例隐藏或恢复曲线」写入指数研究 skill，成为以后所有报告的硬性要求。</td></tr>

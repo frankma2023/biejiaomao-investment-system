@@ -77,7 +77,7 @@ html[data-theme="light"] .tab.active{background:var(--accent-subtle);color:var(-
     <div class="chart-card"><div class="ct">📊 PB 走势与十年分位</div><div id="val-chart-pb" style="height:480px"></div><div id="val-text-pb" class="analysis-text"></div></div>
     <div class="chart-card"><div class="ct">🔍 沪深300 估值分位对照（同一窗口，各自历史分位）</div><div id="val-chart-hs-cmp" style="height:400px"></div><div class="cs" style="font-size:0.62rem;line-height:1.9">两条序列都取 2016-01-04 起的同一窗口（2,644 个交易日），各自相对<b>自身历史</b>算滚动分位。<br>刻度可比、水平不可直接相减：同样的 50%，对红利是贵，对沪深300 可能只是中性。</div></div>
 <div class="chart-card"><div class="ct">📊 股息率 走势与十年分位</div><div id="val-chart-dyr" style="height:420px"></div><div id="val-text-dyr" class="analysis-text"></div></div>
-    <div class="chart-card"><div class="ct">📈 隐含收益率 走势</div><div id="val-chart-implied" style="height:420px"></div><div id="val-text-implied" class="analysis-text"></div><div class="cs" style="font-size:0.62rem;line-height:1.9">口径：隐含收益率 = ROE + 股息率 × (1 − PB)。它是在 ROE、分红率、PB 都不变的假设下，长期年化回报的锚，不是收益预测。ROE 取指数最近一期已披露年报，按次年 5 月 1 日生效（对应年报法定披露截止 4 月 30 日，避免使用当时尚未披露的数据）。股息率与 PB 用当日市值加权值。早年没有年报 ROE 的指数，从有数据的日期开始画。</div></div>
+    <div class="chart-card"><div class="ct">📈 隐含收益率 走势</div><div id="val-chart-implied" style="height:420px"></div><div id="val-text-implied" class="analysis-text"></div><div class="cs" style="font-size:0.62rem;line-height:1.9">口径：隐含收益率 = ROE + 股息率 × (1 − PB)。它是在 ROE、分红率、PB 都不变的假设下，长期年化回报的锚，不是收益预测。ROE 取指数最近一期已披露年报，按次年 5 月 1 日生效（对应年报法定披露截止 4 月 30 日，避免使用当时尚未披露的数据）。股息率与 PB 用当日市值加权值。早年没有年报 ROE 的指数，从有数据的日期开始画。<br/>图中同时叠加 <b>指数价格</b> 与 <b>全收益</b> 两条曲线（右轴，均以首个共同交易日 = 100 归一）。点击图例可隐藏 / 显示任一条曲线。</div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div class="chart-card"><div class="ct">📊 ROE（%）</div><div id="val-chart-roe" style="height:360px"></div><div id="val-text-roe" class="analysis-text"></div></div>
       <div class="chart-card"><div class="ct">📊 EPS（元/股）</div><div id="val-chart-eps" style="height:360px"></div><div id="val-text-eps" class="analysis-text"></div></div>
@@ -1235,6 +1235,7 @@ function renderHsCmp(me, hs, tx, sp) {
 }
 
 // 隐含收益率 = ROE + 股息率 × (1 − PB)，序列由 /api/valuation 的 implied 字段给出（小数）
+// 同图叠加指数价格与全收益（右轴，首个共同交易日 = 100 归一）。三条线用 ECharts 图例点击隐藏/恢复。
 function renderImpliedYield(data, tx, sp) {
   const dom = document.getElementById('val-chart-implied');
   const box = document.getElementById('val-text-implied');
@@ -1250,30 +1251,53 @@ function renderImpliedYield(data, tx, sp) {
   const ch = echarts.init(dom);
   const map = {};
   data.dates.forEach((d, i) => { map[d] = i; });
+
+  // 指数价格 / 全收益：按估值日期对齐，以首个共同交易日 = 100 归一
+  const price = data.price || [];
+  const tr = data.full_return || [];
+  let baseI = -1;
+  for (let i = 0; i < data.dates.length; i++) {
+    if (price[i] != null && price[i] > 0 && tr[i] != null && tr[i] > 0) { baseI = i; break; }
+  }
+  const pBase = baseI >= 0 ? price[baseI] : (price.find(v => v != null && v > 0) || 0);
+  const tBase = baseI >= 0 ? tr[baseI] : (tr.find(v => v != null && v > 0) || 0);
+  const pN = pBase ? data.dates.map((_, i) => price[i] != null ? +(price[i] / pBase * 100).toFixed(2) : null) : null;
+  const tN = tBase ? data.dates.map((_, i) => tr[i] != null ? +(tr[i] / tBase * 100).toFixed(2) : null) : null;
+
   const avg = vv.reduce((a, b) => a + b, 0) / vv.length;
   const lastI = im.reduce((acc, v, i) => v != null ? i : acc, -1);
   const firstI = im.findIndex(v => v != null);
+  const series = [{name: '隐含收益率', type: 'line', data: im, smooth: true, showSymbol: false, symbol: 'none',
+    lineStyle: {color: '#8b5cf6', width: 1.6},
+    markLine: {silent: true, symbol: 'none', data: [{yAxis: +avg.toFixed(2), label: {formatter: '均值 ' + avg.toFixed(2) + '%', color: tx, fontSize: 9, position: 'insideEndTop'}, lineStyle: {color: '#8f8f97', type: 'dashed'}}]}}
+  ];
+  if (pN) series.push({name: '指数价格', type: 'line', yAxisIndex: 1, data: pN, smooth: false, showSymbol: false, symbol: 'none', connectNulls: true, lineStyle: {width: 1.2}});
+  if (tN) series.push({name: '全收益', type: 'line', yAxisIndex: 1, data: tN, smooth: false, showSymbol: false, symbol: 'none', connectNulls: true, lineStyle: {width: 1.2}});
+  const leg = ['隐含收益率']; if (pN) leg.push('指数价格'); if (tN) leg.push('全收益');
+  const yAxis = [{type: 'value', scale: true, axisLabel: {color: tx, fontSize: 9, formatter: v => v.toFixed(1) + '%'}, splitLine: {lineStyle: {color: sp}}}];
+  if (pN || tN) yAxis.push({type: 'value', scale: true, name: '首日=100', nameTextStyle: {color: tx, fontSize: 9}, axisLabel: {color: tx, fontSize: 9, formatter: v => v.toFixed(0)}, splitLine: {show: false}});
   ch.setOption({
     backgroundColor: chartBg,
     tooltip: {trigger: 'axis', formatter: ps => {
       const i = map[ps[0].axisValue];
       if (i == null) return ps[0].axisValue;
+      const one = nm => ps.filter(x => x.seriesName === nm)[0];
+      const mi = one('隐含收益率') || ps[0];
       let s = ps[0].axisValue;
-      s += '<br/>' + ps[0].marker + '隐含收益率: ' + (im[i] != null ? im[i].toFixed(2) + '%' : '—');
+      s += '<br/>' + mi.marker + '隐含收益率: ' + (im[i] != null ? im[i].toFixed(2) + '%' : '—');
       s += '<br/>ROE（年报）: ' + (data.implied_roe && data.implied_roe[i] != null ? (data.implied_roe[i] * 100).toFixed(2) + '%' : '—');
       s += '<br/>股息率: ' + (data.dyr && data.dyr[i] != null ? (data.dyr[i] * 100).toFixed(2) + '%' : '—');
       s += '<br/>PB: ' + (data.pb && data.pb[i] != null ? Number(data.pb[i]).toFixed(2) : '—');
+      if (pN) { const mp = one('指数价格'); s += '<br/>' + (mp ? mp.marker : '') + '指数价格（首日=100）: ' + (pN[i] != null ? pN[i].toFixed(2) : '—'); }
+      if (tN) { const mt = one('全收益'); s += '<br/>' + (mt ? mt.marker : '') + '全收益（首日=100）: ' + (tN[i] != null ? tN[i].toFixed(2) : '—'); }
       return s;
     }},
-    legend: {data: ['隐含收益率'], top: 4, right: 12, textStyle: {color: tx, fontSize: 10}},
-    grid: {left: '8%', right: '4%', top: 44, bottom: 92},
+    legend: {data: leg, top: 4, left: 'center', textStyle: {color: tx, fontSize: 10}},
+    grid: {left: '8%', right: (pN || tN) ? '7%' : '4%', top: 44, bottom: 92},
     xAxis: {type: 'category', data: data.dates, axisLabel: {color: tx, fontSize: 9, formatter: v => v.slice(0, 7)}, axisLine: {lineStyle: {color: sp}}},
-    yAxis: {type: 'value', scale: true, axisLabel: {color: tx, fontSize: 9, formatter: v => v.toFixed(1) + '%'}, splitLine: {lineStyle: {color: sp}}},
+    yAxis: yAxis,
     dataZoom: [{type: 'inside', start: 0, end: 100}, {type: 'slider', start: 0, end: 100, height: 10, bottom: 52, dataBackground: {lineStyle: {opacity: 0}, areaStyle: {opacity: 0}}, selectedDataBackground: {lineStyle: {opacity: 0}, areaStyle: {opacity: 0}}, borderColor: 'rgba(139,139,144,.25)', fillerColor: 'rgba(139,139,144,.12)', handleSize: '80%', showDetail: false}],
-    series: [{name: '隐含收益率', type: 'line', data: im, smooth: true, showSymbol: false, symbol: 'none',
-      lineStyle: {color: '#8b5cf6', width: 1.6},
-      markLine: {silent: true, symbol: 'none', data: [{yAxis: +avg.toFixed(2), label: {formatter: '均值 ' + avg.toFixed(2) + '%', color: tx, fontSize: 9, position: 'insideEndTop'}, lineStyle: {color: '#8f8f97', type: 'dashed'}}]}}
-    ]
+    series: series
   });
   dom._echart = ch;
   if (box) {
