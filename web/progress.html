@@ -1766,6 +1766,22 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 个股体检：卫星化学（002648）与中远海控（601919）</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求用九大师个股体检技能，分别判断卫星化学（002648）与中远海控（601919）在 2026-12-30 能否买入。卫星化学当日涨 2.66%，本地库缺当日数据。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>数据补齐</b>：先抓 2026-12-30 日线（5,654 只）。<code>fetch_stock_daily_kline.py</code> 不写复权列，<code>daily_kline_adj</code> 当日 close 全 NULL，导致 stock_rs 的收益全为 −1、RPS 全给 99。跑 <code>sync_price_caliber_daily.py --apply</code>（828 秒，5,654 只）后重算：stock_rs 5,461 只有效（RPS_250 5,388）；pattern_scan 1,430 条信号；pocket_pivot 19 只；CANSLIM 5,348 / 5,460 只；CPA 增量写入 5,461 行。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>大盘闸门</b>：2026-12-30 健康分 33 · E 级。MA50 上方 18.5%，涨跌比 2.75，涨停 47 只、跌停 51 只，融资 5 日 −2.12%，恐贪 41.4。闸门 E 级，两只股票都不允许直接追买。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>卫星化学（002648）</b>：收 26.64，+2.66%；量比 0.76，距 52 周高 −12.1%，250 日位置 73%。RPS 20/60/120/250 = 91/85/89/97；CANSLIM 61.7（C）；CPA ③ EMA Crossback（12-08 起，16 天），结构支撑与失效位同为 23.81。九大师：<b>买 3 · 等 4 · 回避 2</b>，终裁「中性 · 观察，等右侧确认」。入条件 3 条（距 52 周高 ≥ −3%、量比 ≥ 1.5、CANSLIM ≥ 65），当前 0/3。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>中远海控（601919）</b>：收 19.27，+2.23%；量比 0.98，250 日位置 100.0%（250 日高点就在当日）。RPS 20/60/120/250 = 89/96/97/94；CANSLIM 65.9（B）；CPA ② Wedge Pop（12-22 起，6 天），结构支撑 16.88，失效位为空。九大师：<b>买 1 · 等 5 · 回避 3</b>，终裁「观望 · 不追高」。入条件 3 条（站上 MA20、量比 ≥ 1.5、CANSLIM ≥ 70），当前 1/3（仅站上 MA20 达成）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>产物</b>：<code>web/stock-health/reports/002648_20261230.html</code>、<code>web/stock-health/reports/601919_20261230.html</code>（九大师投票 + 否决筛查 + 财务 + 定价 + 技术 + 情景）。入条件经 <code>scripts/eval_entry_conditions.py</code> 写入（source = 2026-12-30 个股体检报告）；中远海控新加入自选（review_status = reviewed）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：两份 HTML 均无 None / undefined；Playwright 1280 宽无横向溢出，console error 0；截图目检通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 444</b>：日更只补了 daily_kline 的 close，没补 16 个复权列。daily_kline_adj 的 close 为 NULL 时，收益率全落到 −1，RPS 排名并列后一律给 99 —— 先跑 sync_price_caliber_daily --apply，再算 RPS。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 445</b>：pocket_pivot_v2 在复权价有 NULL 时抛 TypeError，CANSLIM 与 CPA 则把 None 除成错值，脚本退出码仍是 0。看 rc 不够，还要看评分行数和当日日线是否齐全。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 446</b>：大盘 E 级闸门下，个股技术再强也先写「观察」。中远海控站在 250 日高点（位置 100%）时，趋势派与均值回归派必然冲突，终裁用「不追高」化解。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 中证红利「剔除银行」隐含收益率曲线（2016-05-12 起）</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，排除银行股后，中证红利（000922）的隐含收益率从有数据以来是什么曲线，画出来看看。</td></tr>
