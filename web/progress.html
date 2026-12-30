@@ -1782,6 +1782,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 重建 trade-like-oneil 技能：按原书校准规则，新增 oneil_audit.py 门槛初判</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求重读《像欧奈尔信徒一样交易》，按欧奈尔思想重建 trade-like-oneil 技能；同时审视 CAN SLIM、market_health 大盘健康分、stock-rs-backtest 三工具并写意见。用户明确：本次不改计算引擎。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>交付 · 技能</b>：<code>C:\Users\74295\.hanako\skills\trade-like-oneil\</code>。重写 <code>SKILL.md</code>（164 行：核心顺序 / 数据准备 / M 闸门 / 四道硬门槛 / 标准突破与口袋支点 / 止损 / 四档结论 / 输出模板 / 禁忌）；新增 <code>references/rules.md</code>（原书规则带手工整理稿行号，原书没给的阈值标「约定」）、<code>references/tool_notes.md</code>（三工具审视）、<code>scripts/oneil_audit.py</code>。删除旧 chapters.md、cheatsheet.md（含「135 章」「调整 ≥7 周」等错）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>脚本</b>：<code>oneil_audit.py --code 002648 [--date] [--json]</code>。读 daily_kline_adj、cansim_scores、stock_rs_daily、market_health_daily、pattern_scan_signals、pocket_pivot_daily、follow_through_days，并 import <code>distribution_day.detect</code> 现算 000985 抛盘日 → 输出 M 闸门、CAN SLIM 分项、RPS、均线、52 周高距离、量比、复权价判定的口袋支点量能、门槛初判与差距。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证 · 卫星化学（002648）</b>：收 26.64 涨 2.66%。健康分 33 E，抛盘日 4（警戒），CAN SLIM 61.7 C，RPS250 97，距 52 周高 −10.4%，量比 0.90。当日有 pocket_pivot(10ma_bounce) 信号。初判：只观察（M 未过、CAN SLIM 差 3.3 分）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证 · 中远海控（601919）</b>：收 19.27 涨 2.23%。健康分 33 E，抛盘日 4，CAN SLIM 65.9 B，RPS250 94，距 52 周高 −0.1%，量比 1.00。当日无 base_breakout / pocket_pivot 信号。初判：只观察（M 未过、形态未触发）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>三工具审视要点</b>：① market_health 是 7 项广度温度计，不含抛盘日 / 追盘日，自述对下 1–3 日无领先性 → 只作仓位上限参考；② stock_rs 用 3 年窗口百分位 RPS，无 40/20/20/20 加权 RS Rating，<code>rs_line</code> 每天滚动归一，不能当长期 RS 线；③ stock-rs-backtest 页面只是当日筛选器，没有持有期收益 / 胜率；④ cansim_score 的 M 不进总分，S 只看 5 日 / 50 日均量比，不看突破日量；阈值是本地约定，原书未给分数门槛。⑤ 另发现 <code>src/cockpit/oneil_eval.py</code> 另有旧「8 条规则」硬编码副本（低价股判失败、头寸集中恒通过、止损 ≤10% 通过），与新版不一致。以上只写意见，未改代码。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 447</b>：RPS 百分位是跨股票排名，<code>rs_line</code> 是各自窗口归一，两者不是一回事；窗口每天滚动，<code>rs_line</code> 的 100 基准也每天变。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 448</b>：<code>daily_kline_adj.change_pct</code> 存的是小数（0.0266 即 2.66%），显示前要 ×100。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-29 · 中证红利「剔除银行」隐含收益率曲线（2016-05-12 起）</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，排除银行股后，中证红利（000922）的隐含收益率从有数据以来是什么曲线，画出来看看。</td></tr>
