@@ -1,19 +1,20 @@
-# 追盘日 Follow-Through Day 参数配置
-# 所有阈值可调，通过回测看板实时生效
+# 追盘日 Follow-Through Day 参数配置（对齐 docs/product/追盘日_v4.md）
+# 所有阈值可调；改后需重跑 backfill_follow_through_days.py
 
 rally:
   new_low_days: 20
-  close_strength: either
-  protection_days: 1
+  close_strength: either        # 收盘强势：收涨 or 收盘 > (高+低)/2
+  min_gain_pct: 0.01            # 百分数；收盘强势最小涨幅阈值 > 0.01%
+  protection_days: 0            # PRD v4 无保护期条款
 
 ftd:
-  window_start: 4
+  window_start: 4               # 第 N 天（Day 1 为第 1 天）
   window_end: 10
-  min_gain_pct: 0
-  min_vol_ratio_prev: 1
+  min_gain_pct: 1.0             # 涨幅 > 1.0%
+  min_vol_ratio_prev: 1.0       # 成交量 > 前一日
   vol_ratio_ma10_enabled: false
   vol_ratio_ma10: 0
-  close_position_min: 50
+  close_position_min: 0         # PRD v4 无收盘位置条款
 
 rally_failure:
   reset_window_start: 2
@@ -22,14 +23,19 @@ rally_failure:
 
 failure:
   breakdown_days: 5
-  weak_continuation_days: 5
-  weak_continuation_min_gain: 1
+  weak_continuation_days: 10
+  weak_continuation_min_gain: 2.0
   retracement_enabled: true
-  min_retracement_pct: 2.0
+  min_retracement_pct: 0.0
   retracement_days: 15
-  retracement_ratio: 0.618
+  retracement_ratio: 0.5
   distribution_cover_days: 20
   distribution_cover_count: 3
+
+success:
+  gain_confirm_days: 10
+  gain_confirm_pct: 4.0
+  ma_confirm_days: 15
 
 manual_annotations:
   - rally_date: "2024-09-18"

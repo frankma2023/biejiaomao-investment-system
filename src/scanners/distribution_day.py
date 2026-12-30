@@ -85,12 +85,28 @@ def load_params():
 
 # ─── 单日判定 ──────────────────────────────────────────
 
-def _classify_day(k: Dict, prev_k: Dict) -> Optional[Dict]:
+def _classify_day(k: Dict, prev_k: Dict, p: Optional[Dict] = None) -> Optional[Dict]:
     """
-    对单个交易日进行抛盘日分类。
-    返回 {'type': 'standard'|'fake_yang'|'intraday_rev'|'heavy', 'weight': 1|2} 或 None
-    优先级：反转 > 特殊 > 标准；重抛盘日可与标准叠加（权重×2）
+    对单个交易日进行抛盘日分类（PRD：docs/product/抛盘日_v3.md）。
+
+    规则（阈值全部来自 params，可用 load_params() 读取 distribution_day.yaml）：
+      - 平盘过滤：|涨跌幅| < flat_day_threshold → 不计为任何抛盘日（对所有类型生效）
+      - 盘中反转：收<开 + 盘中最高 ≥ 前收×(1+intraday_surge_min)
+                  + 量 > 前日×intraday_vol_ratio
+                  + 上影 ≥ 实体×intraday_wick_body（仅实体口径，无振幅分支）
+                  + 收盘 ≤ (最高+最低)/2
+      - 特殊抛盘日（假阳线滞涨）：fake_yang_gain_min < 涨跌幅 < fake_yang_gain_max
+                  + 盘中最高涨幅 ≥ fake_yang_surge_min
+                  + 量 > 前日×fake_yang_vol_ratio
+                  + 上影 ≥ 实体×fake_yang_wick_body 或 上影 ≥ 振幅×fake_yang_wick_amp
+      - 标准抛盘日：收盘 < 前收 + 涨跌幅 ≤ standard_decline_min + 量 ≥ 前日×standard_vol_ratio
+      - 优先级：反转 > 特殊 > 标准（同一天只计 1 个）
+      - 重抛盘日：涨跌幅 ≤ heavy_decline_min 且 量 ≥ 前日×heavy_vol_ratio → 权重 2
+    返回 {'type': ..., 'weight': 1|2} 或 None。
     """
+    if p is None:
+        p = load_params()
+
     close = k['close']
     high = k['high']
     low = k['low']
@@ -108,39 +124,42 @@ def _classify_day(k: Dict, prev_k: Dict) -> Optional[Dict]:
     intraday_surge = (high - prev_close) / prev_close if prev_close > 0 else 0
     vol_ratio = volume / prev_volume if prev_volume > 0 else 0
 
-    is_flat = abs(change_pct) < 0.0005  # |涨跌| < 0.05%
+    # ── 平盘过滤：对所有类型生效 ──
+    if abs(change_pct) < p['flat_day_threshold']:
+        return None
 
     result_type = None
-    weight = 1
 
-    # ── 1. 盘中反转抛盘日（优先级最高） ──
-    wick_ok = (body > 0 and upper_wick >= body * 1.5) or (amplitude > 0 and upper_wick >= amplitude * 0.5)
-    if (close < open_p                                          # 收<开
-            and intraday_surge >= 0.005                          # 盘中冲高≥前收×0.5%
-            and vol_ratio > 1.1                                  # 量>前日×1.1
-            and wick_ok                                          # 长上影
-            and close <= midpt):                                 # 收≤中位
+    # ── 1. 盘中反转抛盘日（优先级最高）：上影 ≥ 实体×1.5，不含振幅分支 ──
+    wick_body = body > 0 and upper_wick >= body * p['intraday_wick_body']
+    if (close < open_p
+            and intraday_surge >= p['intraday_surge_min']
+            and vol_ratio > p['intraday_vol_ratio']
+            and wick_body
+            and (not p['intraday_midpt_rule'] or close <= midpt)):
         result_type = 'intraday_rev'
 
-    # ── 2. 特殊抛盘日（假阳线滞涨） ──
-    elif (change_pct >= -0.003 and change_pct < 0.002            # 涨跌∈[-0.3%,0.2%]
-            and intraday_surge >= 0.005                           # 冲高≥0.5%
-            and vol_ratio > 1.1                                   # 量>前日×1.1
-            and wick_ok):                                         # 长上影
+    # ── 2. 特殊抛盘日（假阳线滞涨）：涨幅 ∈ (min, max) 严格夹 ──
+    elif (p['fake_yang_gain_min'] < change_pct < p['fake_yang_gain_max']
+            and intraday_surge >= p['fake_yang_surge_min']
+            and vol_ratio > p['fake_yang_vol_ratio']
+            and (wick_body
+                 or (amplitude > 0 and upper_wick >= amplitude * p['fake_yang_wick_amp']))):
         result_type = 'fake_yang'
 
     # ── 3. 标准抛盘日 ──
-    elif (change_pct <= -0.001                                   # 跌≥0.1%
-            and vol_ratio >= 1.0                                  # 量≥前日
-            and not is_flat):                                     # 非平盘
+    elif (close < prev_close
+            and change_pct <= p['standard_decline_min']
+            and vol_ratio >= p['standard_vol_ratio']):
         result_type = 'standard'
 
     else:
         return None
 
-    # ── 重抛盘日检查 ──
-    if (change_pct <= -0.015                                     # 跌≥1.5%
-            and vol_ratio >= 1.0):                                # 放量
+    # ── 重抛盘日：权重 2 ──
+    weight = 1
+    if (change_pct <= p['heavy_decline_min']
+            and vol_ratio >= p['heavy_vol_ratio']):
         weight = 2
 
     return {'type': result_type, 'weight': weight}
@@ -148,15 +167,17 @@ def _classify_day(k: Dict, prev_k: Dict) -> Optional[Dict]:
 
 # ─── 确认日判定 ────────────────────────────────────────
 
-def _is_confirmation_day(k: Dict, prev_k: Dict) -> bool:
-    """检查是否为升势确认日（可抵消1个抛盘日）"""
+def _is_confirmation_day(k: Dict, prev_k: Dict, p: Optional[Dict] = None) -> bool:
+    """升势确认日：涨幅 ≥ ftd_gain_min 且 量 ≥ 前日×ftd_vol_ratio（抵消 1 个抛盘日，当天不计抛盘日）"""
+    if p is None:
+        p = load_params()
     close = k['close']
     volume = k['volume']
     prev_close = prev_k['close']
     prev_volume = prev_k['volume']
     change_pct = (close - prev_close) / prev_close if prev_close > 0 else 0
     vol_ratio = volume / prev_volume if prev_volume > 0 else 0
-    return change_pct >= 0.015 and vol_ratio >= 1.0
+    return change_pct >= p['ftd_gain_min'] and vol_ratio >= p['ftd_vol_ratio']
 
 
 # ─── 主检测 ────────────────────────────────────────────
@@ -182,8 +203,10 @@ def detect(
 
         if i > 0:
             prev_k = klines[i - 1]
-            dist_info = _classify_day(k, prev_k)
-            is_ftd = _is_confirmation_day(k, prev_k)
+            is_ftd = _is_confirmation_day(k, prev_k, p)
+            # PRD：确认日当天不计抛盘日
+            if not is_ftd:
+                dist_info = _classify_day(k, prev_k, p)
 
         # 标签
         label = ''
@@ -205,22 +228,28 @@ def detect(
         })
 
     # ── 25日滚动窗口计数（含确认日抵消） ──
+    # PRD：确认日只能抵消「此前已出现」的 1 个抛盘日，且只能抵消窗口内的；
+    # 抵消按时间顺序从最早的抛盘日开始。重抛盘日有 2 个单位，可被抵消 1 个。
+    # residual[j] 是第 j 天被抵消后剩余的权重。
+    residual = [d['dist_weight'] for d in daily_results]
+    for i in range(n):
+        if not daily_results[i]['is_ftd']:
+            continue
+        lo = max(0, i - p['window_days'] + 1)
+        for j in range(lo, i):
+            if residual[j] > 0:
+                residual[j] -= 1
+                break
+
     counts = []
     signals = []
     prev_level = 'none'
 
     for i in range(n):
         start = max(0, i - p['window_days'] + 1)
-        window = daily_results[start:i + 1]
-
-        # 加权计数
-        raw_count = sum(d['dist_weight'] for d in window)
-
-        # 确认日抵消：从最早的抛盘日开始抵消
-        ftp_indices = [j for j, d in enumerate(window) if d['is_ftd'] and d['date'] == klines[start + j]['date']]
-        offset = len(ftp_indices)  # 每个确认日抵消1个
-
-        cnt = max(0, raw_count - offset)
+        raw_count = sum(d['dist_weight'] for d in daily_results[start:i + 1])
+        cnt = sum(residual[start:i + 1])
+        offset = raw_count - cnt
 
         level = 'none'
         if cnt >= p['confirmed_count']:

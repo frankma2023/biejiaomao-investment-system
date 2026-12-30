@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
 os.chdir(PROJECT_DIR)
 
 from scripts.common import log as logger
-from detectors.distribution_day import detect as detect_dist
+from scanners.distribution_day import detect as detect_dist
 from detectors.follow_through_day import detect as detect_ftd
 from detectors.accumulation_day import detect as detect_acc
 from server import enrich_klines as server_enrich
@@ -141,8 +141,7 @@ def compute(target_date):
 
 
 def _compute_distribution(conn, target_date):
-    """用 distribution_day.yaml 配置检测近30天抛盘日"""
-    config = load_yaml_config('distribution_day')
+    """抛盘日（PRD v3，scanners.distribution_day）：25 日窗口加权计数 + 确认日抵消。"""
     rows = conn.execute("""
         SELECT date, open, high, low, close, volume, amount, change
         FROM index_daily_kline WHERE stock_code='000985' AND kline_type='normal'
@@ -152,24 +151,25 @@ def _compute_distribution(conn, target_date):
     if len(rows) < 10:
         return {'dist_30d_count': 0, 'dist_30d_dates': '', 'dist_detail': ''}
 
-    klines_raw = [dict(r) for r in rows]
-    for k in klines_raw: k['stock_code'] = '000985'
-    klines = server_enrich(klines_raw)
-    sigs = detect_dist(klines, config)
-
-    recent = [s for s in sigs if s['date'] >= klines[-30]['date']] if len(klines) > 30 else sigs
-    dates = sorted(list({s['date'] for s in recent}))
-    cnt = len(dates)
+    daily = [dict(r) for r in rows]
+    res = detect_dist(daily)
+    counts = res.get('counts') or []
+    if not counts:
+        return {'dist_30d_count': 0, 'dist_30d_dates': '', 'dist_detail': ''}
+    latest = counts[-1]
+    cnt = latest['count']
+    level = latest['level']
+    dates = sorted({d['date'] for d in res.get('daily', [])[-30:] if d.get('dist_weight')})
     dates_str = ', '.join(dates) if dates else ''
-
-    if cnt >= 5:
-        level = 'danger'; desc = f'近30天{cnt}个抛盘日，市场面临持续抛压。建议大幅降低仓位，暂停新开仓。'
-    elif cnt >= 3:
-        level = 'warning'; desc = f'近30天{cnt}个抛盘日，市场存在一定抛压。注意持仓品种是否放量破位。'
+    level = level or 'none'
+    if level == 'confirmed':
+        desc = f'25日窗口抛盘日加权计数 {cnt}（≥5，含确认日抵消），抛压已确认，建议降低仓位。'
+    elif level == 'warning':
+        desc = f'25日窗口抛盘日加权计数 {cnt}（≥3，含确认日抵消），抛压增加，注意持仓是否放量破位。'
     elif cnt >= 1:
-        level = 'ok'; desc = f'近30天{cnt}个抛盘日，属于正常范围，可继续操作。'
+        desc = f'25日窗口抛盘日加权计数 {cnt}（含确认日抵消），属于正常范围。'
     else:
-        level = 'ok'; desc = '近30天无抛盘日信号，市场抛压极轻，环境健康。'
+        desc = '25日窗口无抛盘日计数，市场抛压极轻。'
 
     return {'dist_30d_count': cnt, 'dist_30d_dates': dates_str, 'dist_detail': desc, 'dist_level': level}
 
@@ -195,7 +195,9 @@ def _compute_signal(conn, target_date, signal_type, prefix, detector):
 
     klines_60d = [k for k in klines if k['date'] >= klines[-60]['date']]
     try:
-        dist_sigs = detect_dist(klines_60d, config) if klines_60d else []
+        dist_res = detect_dist(klines)
+        dist_sigs = [{'date': d['date'], 'weight': d['dist_weight']}
+                     for d in dist_res.get('daily', []) if d.get('dist_weight')]
     except:
         dist_sigs = []
 

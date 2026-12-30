@@ -1782,6 +1782,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · 追盘日 v4 与抛盘日 v3：引擎、配置、回填、看板全部对齐 PRD</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：先对照 <code>docs/product/追盘日_v4.md</code> 与抛盘日 PRD 读 <code>src</code> 实际引擎、列出差别，用户确认后修。不改口径之外的东西。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>追盘日引擎 v4.0</b>：重写 <code>src/detectors/follow_through_day.py</code>。Day 1 = 最低价 &lt; 前 20 日最低价（严格）且收盘强势（涨幅 &gt; 0.01% 或 收盘 &gt; (高+低)/2）；第 2~10 天更低低点 + 收盘强势 → 重置；第 4~10 天无 FTD → 反弹失败；FTD = 涨幅 &gt; 1.0% + 量 &gt; 前日 + Day 1 以来每日最低价 ≥ Day 1 最低价，且当天不能同时是抛盘日。失效四条：破位（之后 5 日收盘 &lt; FTD 最低价）、无力上涨（10 日内从 FTD 收盘起最大涨幅 &lt; 2%）、抛盘覆盖（20 日内加权抛盘日 ≥ 3）、回撤过深（15 日内从最高点回撤 &gt; 迄今最大涨幅的 50%）。确认不影响 is_valid：10 日内最大涨幅 ≥ 4%，或 15 日内 5/10/20 日均线多头交叉。窗口未走完不提前判失效。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>抛盘日 v3.0</b>：<code>src/scanners/distribution_day.py</code> 改为标准抛盘日、特殊抛盘日（假阳线）、盘中反转、重抛盘日 ×2 权重、确认日抵消 1 个、平盘日过滤、25 日加权滚动窗口。<code>/api/backtest</code> 的 follow_through_day 分支改走这个 v3 扫描器并按权重传信号（原来用旧的 4 卡片 detector，没有权重）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>配置与前端对齐</b>：<code>config/market/follow_through_day.yaml</code>：protection_days 0、min_gain_pct 1.0、close_position_min 0、weak_continuation_days 10、weak_continuation_min_gain 2.0、min_retracement_pct 0.0、retracement_ratio 0.5，新增 success 块（10 / 4.0 / 15）。<code>web/follow-through-day/index.html</code> 默认值同步（保护窗口 0、最小涨幅 1.00%、收盘位置 0%、无力延续 10、最小涨幅 2.00%）；<code>js/main.js</code> 保存时不再丢 success 块。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>回填</b>：<code>backfill_follow_through_days.py --index 000985 --start 2005-01-01</code>，K 线 5,342 条（2005-01-04 ~ 2026-12-30），写出 FTD 80 个（有效 5 / 失效 75）。最近失效 2026-10-28（10-29 收盘 5,070.47，跌破 FTD 最低价 5,110.81）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：<code>py_compile</code> 通过；POST <code>/api/backtest</code> 2026 年 → signals 0 / failed 3 / rally 20；2025 年起 → 0 / 5 / 27，失效明细 2026-07-31 破位、2026-09-16 回撤过深、2026-10-28 破位；<code>/api/distribution-day?index=000985&amp;date=2026-12-30</code> → count 7、level confirmed、offset 0；Playwright 2025 年回测 → total 484、rally 27、ftd 5、ftd-fail 5，console error 0，截图目检通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 449</b>：引擎口径同时写在 detector 默认参数、yaml、前端 HTML 的 value 和 main.js 的 saveConfig 里。改口径要四处一起改，否则看板会拿旧值跑新规则；保存时重建 config 还会丢掉表单里没有的键（success 块）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 450</b>：追盘日分支原来调用的是旧的 <code>detectors.distribution_day</code>（4 卡片版），没有权重和确认日抵消；新规则必须改走 <code>scanners.distribution_day.detect</code>，否则「当天不能同时是抛盘日」判错。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-30 · 重建 trade-like-oneil 技能：按原书校准规则，新增 oneil_audit.py 门槛初判</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求重读《像欧奈尔信徒一样交易》，按欧奈尔思想重建 trade-like-oneil 技能；同时审视 CAN SLIM、market_health 大盘健康分、stock-rs-backtest 三工具并写意见。用户明确：本次不改计算引擎。</td></tr>

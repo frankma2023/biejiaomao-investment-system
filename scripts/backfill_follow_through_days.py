@@ -24,19 +24,13 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, 'src'))
 sys.path.insert(0, PROJECT_DIR)
 
 from detectors.follow_through_day import detect  # noqa: E402
+from scanners.distribution_day import detect as detect_dist  # noqa: E402
 
 DB = os.path.join(PROJECT_DIR, 'data', 'lixinger.db')
 CFG = os.path.join(PROJECT_DIR, 'config', 'market', 'follow_through_day.yaml')
 NAME = {'000985': '中证全指', '000001': '上证指数', '000300': '沪深300',
         '399001': '深证成指', '399006': '创业板指', '000688': '科创50'}
 
-
-def _inv_date(ftd):
-    """从 failure_reason 中提取失效日期。score_ftd_failure 只认
-    invalidated_date IS NOT NULL 的已失效 FTD，缺这个字段等于没写。"""
-    import re
-    m = re.search(r'(\d{4}-\d{2}-\d{2})', ftd.get('failure_reason') or '')
-    return m.group(1) if m else None
 
 def main():
     ap = argparse.ArgumentParser()
@@ -66,20 +60,30 @@ def main():
     kl = []
     for i, x in enumerate(rows):
         d = dict(x)
-        d['change_pct'] = d.pop('change')
-        if d['change_pct'] is None and i > 0 and rows[i - 1]['close']:
+        # index_daily_kline.change 不可靠（近期为 0）；优先用前收现算，单位为百分数
+        chg = d.pop('change', None)
+        if i > 0 and rows[i - 1]['close']:
             d['change_pct'] = (d['close'] / rows[i - 1]['close'] - 1) * 100
-        if d['change_pct'] is None:
+        elif chg is not None:
+            d['change_pct'] = chg * 100
+        else:
             d['change_pct'] = 0.0
         d['prev_close'] = rows[i - 1]['close'] if i > 0 else d['open']
         kl.append(d)
 
-    _, active, failed = detect(kl, cfg)
+    # PRD v4：追盘日当天不能同时是抛盘日；失效条件「抛盘覆盖」也数抛盘日
+    dist_res = detect_dist(kl)
+    dist_sigs = [{'date': d['date'], 'weight': d['dist_weight']}
+                 for d in dist_res.get('daily', []) if d.get('dist_weight')]
+    _, active, failed = detect(kl, cfg, dist_sigs)
     all_ftd = list(active) + list(failed)
     print(f'  检测到 FTD {len(all_ftd)} 个（有效 {len(active)} / 失效 {len(failed)}）')
 
     now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     written = 0
+    # 回补窗口内以引擎为准，先删旧行，避免规则收紧后残留已不再触发的旧记录
+    con.execute("DELETE FROM follow_through_days WHERE index_code=? AND ftd_date>=?",
+                (a.index, start))
     for f in all_ftd:
         d = f.get('date')
         if not d or d < start:
@@ -87,12 +91,14 @@ def main():
         con.execute(
             "INSERT OR REPLACE INTO follow_through_days "
             "(ftd_date, low_point_date, day_count, index_code, index_name, close, "
-            " gain_pct, is_valid, invalidated_date, invalidated_reason, created_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-            (d, f.get('rally_date'), f.get('days_from_d1'), a.index,
+             " gain_pct, volume, prev_volume, volume_ratio, is_valid, invalidated_date, "
+             " invalidated_reason, created_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (d, f.get('rally_date'), f.get('day_number'), a.index,
              NAME.get(a.index, a.index), f.get('close'), f.get('gain_pct'),
+             f.get('volume'), f.get('prev_volume'), f.get('volume_ratio'),
              0 if f.get('failed') else 1,
-             _inv_date(f), (f.get('failure_reason') or None), now))
+             f.get('invalidated_date'), (f.get('failure_reason') or None), now))
         written += 1
     con.commit()
 

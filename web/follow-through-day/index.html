@@ -143,8 +143,8 @@
             </div>
             <div class="slider-row">
               <span class="s-label">保护窗口</span>
-              <input type="range" id="c1-protection" min="1" max="20" step="1" value="5" oninput="syncSliderInt('c1-protection')">
-              <span class="s-val" id="c1-protection-v">5</span>
+              <input type="range" id="c1-protection" min="0" max="20" step="1" value="0" oninput="syncSliderInt('c1-protection')">
+              <span class="s-val" id="c1-protection-v">0</span>
             </div>
           </div>
         </div>
@@ -193,8 +193,8 @@
             </div>
             <div class="slider-row">
               <span class="s-label">最小涨幅</span>
-              <input type="range" id="c3-min-gain" min="0" max="5" step="0.05" value="0" oninput="syncSliderPct('c3-min-gain')">
-              <span class="s-val" id="c3-min-gain-v">0.00%</span>
+              <input type="range" id="c3-min-gain" min="0" max="5" step="0.05" value="1.0" oninput="syncSliderPct('c3-min-gain')">
+              <span class="s-val" id="c3-min-gain-v">1.00%</span>
             </div>
             <div class="slider-row">
               <span class="s-label">量比(前日)</span>
@@ -212,8 +212,8 @@
             </div>
             <div class="slider-row">
               <span class="s-label">收盘位置</span>
-              <input type="range" id="c3-close-pos" min="30" max="70" step="1" value="50" oninput="syncSliderPctInt('c3-close-pos')">
-              <span class="s-val" id="c3-close-pos-v">50%</span>
+              <input type="range" id="c3-close-pos" min="0" max="100" step="1" value="0" oninput="syncSliderPctInt('c3-close-pos')">
+              <span class="s-val" id="c3-close-pos-v">0%</span>
             </div>
           </div>
         </div>
@@ -227,13 +227,13 @@
           <div class="param-card-body" id="card4-body">
             <div class="slider-row">
               <span class="s-label">无力延续N</span>
-              <input type="range" id="c4-weak-days" min="3" max="20" step="1" value="5" oninput="syncSliderInt('c4-weak-days')">
-              <span class="s-val" id="c4-weak-days-v">5</span>
+              <input type="range" id="c4-weak-days" min="3" max="20" step="1" value="10" oninput="syncSliderInt('c4-weak-days')">
+              <span class="s-val" id="c4-weak-days-v">10</span>
             </div>
             <div class="slider-row">
               <span class="s-label">最小涨幅</span>
-              <input type="range" id="c4-weak-gain" min="0.5" max="5.0" step="0.1" value="1.0" oninput="syncSliderPct('c4-weak-gain')">
-              <span class="s-val" id="c4-weak-gain-v">1.00%</span>
+              <input type="range" id="c4-weak-gain" min="0.5" max="5.0" step="0.1" value="2.0" oninput="syncSliderPct('c4-weak-gain')">
+              <span class="s-val" id="c4-weak-gain-v">2.00%</span>
             </div>
             <div class="slider-row">
               <span class="s-label">抛盘日窗口</span>

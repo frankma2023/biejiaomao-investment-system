@@ -55,6 +55,10 @@ def main():
           f'{sum(1 for d in daily if d["dist_type"])} 天')
 
     now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    # 旧表没有权重列：重抛盘日 ×2 需要落库（PRD v3）
+    cols = [r[1] for r in con.execute("PRAGMA table_info(distribution_days_detail)")]
+    if 'dist_weight' not in cols:
+        con.execute("ALTER TABLE distribution_days_detail ADD COLUMN dist_weight INTEGER DEFAULT 0")
     written = 0
     # 计算 change_pct 与 volume_ratio（相对前一日）
     for i, d in enumerate(daily):
@@ -71,11 +75,12 @@ def main():
         con.execute(
             "INSERT OR REPLACE INTO distribution_days_detail "
             "(date, index_code, index_name, close, change_pct, volume, prev_volume, "
-            " volume_ratio, is_distribution, distribution_type, decline_threshold_used, "
-            " created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+             " volume_ratio, is_distribution, distribution_type, dist_weight, "
+             " decline_threshold_used, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (d['date'], a.index, NAME.get(a.index, a.index), d['close'], chg,
              d['volume'], daily[i - 1]['volume'] if i > 0 else None, vr,
              1 if d['dist_type'] else 0, d['dist_type'],
+             d.get('dist_weight', 0) or 0,
              'v3.0', now))
         written += 1
     con.commit()

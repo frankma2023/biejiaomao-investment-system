@@ -359,7 +359,15 @@ def api_backtest():
 
     # Route to detector
     if signal_type == 'follow_through_day':
-        dist_signals = detect_distribution_days(klines_in_range, params) if params.get('use_distribution_signals', True) else []
+        # 抛盘日信号必须走 PRD v3 扫描器（scanners/distribution_day.py）：
+        # 它实现 25 日窗口加权计数与确认日抵消；旧的 detectors.distribution_day 是 4 卡片版，已不再更新。
+        if params.get('use_distribution_signals', True):
+            from scanners.distribution_day import detect as detect_distribution_v3
+            _dd = detect_distribution_v3(klines)
+            dist_signals = [{'date': x['date'], 'weight': x['dist_weight']}
+                            for x in _dd['daily'] if x.get('dist_weight')]
+        else:
+            dist_signals = []
         rally_attempts, signals, failed_ftds = detect_follow_through_days(klines, params, dist_signals)
         signals = [s for s in signals if start <= s.get('date','') <= end]
         failed_ftds = [s for s in failed_ftds if start <= s.get('date','') <= end]
