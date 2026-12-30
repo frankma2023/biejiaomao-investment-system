@@ -1718,6 +1718,17 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </table></div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-30 · index-research v1.2.5：折线图图例可点击隐藏 / 恢复写入硬性规范</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求把「折线图可点击图例隐藏或恢复曲线」写入指数研究 skill，成为以后所有报告的硬性要求。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改动</b>：<code>.agents/skills/index-research/SKILL.md</code> 版本 1.2.4 → 1.2.5：§5.0 新增 ⑧「折线图图例可点击隐藏 / 显示曲线（硬性）」；§3.2.1 交互要求加引用；§八自检清单加一条。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>规范要点</b>：图例项用 <code>&lt;button&gt;</code> + <code>aria-pressed</code>，点击 / Enter / Space 切换；每条曲线有唯一 <code>data-s</code>，隐藏时该曲线 <code>display:none</code>、图例置灰加删除线；同图多条线互不影响；图例只渲染一份；图例旁放提示；交付前用 Playwright 逐一点击验证。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>依据</b>：本轮先在《红利指数隐含收益率研究》的三张折线图实现并验证（c1/c2/c3，display inline → none，再点恢复，console error 0）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 442</b>：规范要写成可验收的动作：按钮、aria 状态、display 变化、验收方法都写清，下一次才能照做。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-30 · 红利隐含收益率报告：折线图例可点击隐藏 / 显示曲线</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求报告中的折线图支持点击隐藏或显示某条曲线。</td></tr>
