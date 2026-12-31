@@ -1810,6 +1810,18 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2026-12-31 · live.html「阶段计划」与「目标与偏离」口径：累计成本 vs 目标市值</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户问，live.html「阶段计划」中国证自由现金流（980092）写「115.0 / 136.0 万」，而「目标与偏离」的目标金额是 124.93 万，两边口径是否对不上。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>查证</b>：两个数各有出处，不是算错。目标市值 124.93 = 308.84 × 40.45%；阶段成本目标 135.97 = 基准日成本 100.00 + 缺口 35.97（124.93 − 88.96）。两者差 11.04 万，等于 12-26 的浮亏。ADR-0014 明定阶段目标为累计成本。页面没有写「累计成本」，读者会把 136 当成目标市值。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>现状</b>：12-29 买入 5 万、12-30 买入 10 万，980092 成本 115.0 万、市值 105.72 万。成本口径还差 20.97 万；市值口径只差 19.21 万。差额 1.76 万来自 12-26 以来的净值上涨。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>修改</b>：<code>src/portfolio/live_page.py</code> 阶段卡写「累计成本 x / y 万」与「累计成本还差」；加一行口径说明；两处表头「目标金额」改「目标市值」；脚注同步。用现有快照重渲染 <code>live.html</code> 与 <code>live2.html</code>（不联网，不改数）。<code>tests/test_live_engine.py</code> 19 项通过；Playwright 确认 #phases 新文案，console 错误 0。建仓建议仍按 ADR-0014 成本缺口。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 454</b>：同一页面的两个「目标」一个是成本、一个是市值时，口径要写在数字旁边。「目标金额」这个词会被读成「要买到多少市值」。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 455</b>：阶段成本目标 = 目标市值 + 锚定日浮亏（135.97 = 124.93 + 11.04）。净值变化后，两种口径的缺口不再相等（20.97 vs 19.21），引用必须带 as of 日期。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-31 · 欧奈尔体系对照审查：7 组 53 条 PRD / 引擎问题，只写文档不改代码</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求对照《像欧奈尔信徒一样交易》审查 docs/product 下的形态、量价、强势指数 PRD 与引擎，把可改之处写成一份文档，逐项讨论。本轮只审查，不改引擎、不跑回测。</td></tr>

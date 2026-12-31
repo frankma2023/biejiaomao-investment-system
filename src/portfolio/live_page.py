@@ -237,7 +237,7 @@ def render(snap):
     for p in phases:
         label, cls = STATUS.get(p.get('status'), (p.get('status'), 'waiting'))
         items = ''.join(
-            f'<li><span>{_e(it.get("name"))}</span><span class="num">{_n(it.get("cost_wan"), 1)} / '
+            f'<li><span>{_e(it.get("name"))}</span><span class="num">累计成本 {_n(it.get("cost_wan"), 1)} / '
             f'{_n(it.get("need_wan"), 1)} 万</span></li>' for it in (p.get('items') or []))
         pe_txt = ''
         if p.get('pe_below'):
@@ -245,7 +245,7 @@ def render(snap):
                       f'当前 {_n(pe.get("pct"), 1)}% · {"满足" if p.get("pe_ok") else "未满足"}</div>')
         phase_cards.append(
             f'<div class="glass-card ph"><h4><span>{_e(p.get("name"))}</span><span class="pill {cls}">{_e(label)}</span></h4>'
-            f'<div class="due">最晚 {_e(p.get("due"))}{" · 还差 " + _n(p.get("gap_wan")) + " 万" if float(p.get("gap_wan") or 0) > 0 else ""}</div>'
+            f'<div class="due">最晚 {_e(p.get("due"))}{" · 累计成本还差 " + _n(p.get("gap_wan")) + " 万" if float(p.get("gap_wan") or 0) > 0 else ""}</div>'
             f'<ul>{items}</ul>{pe_txt}</div>')
 
     # ── 再平衡 ──
@@ -369,7 +369,7 @@ def render(snap):
   <p class="hint">{_e(hold_hint)}</p>
   <div class="table-shell">
     <table class="data-table"><thead><tr>
-      <th>标的</th><th>目标权重</th><th>目标金额</th><th>份额</th><th>净值</th>
+      <th>标的</th><th>目标权重</th><th>目标市值</th><th>份额</th><th>净值</th>
       <th>市值</th><th>成本</th><th>盈亏</th><th>盈亏%</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th>
     </tr></thead><tbody>{''.join(hold_rows)}</tbody></table>
   </div>
@@ -378,6 +378,7 @@ def render(snap):
 <section id="phases">
   <h2>阶段计划</h2>
   <p class="hint">{_e(phase_hint)}{_e(pe_line)}</p>
+  <p class="hint">阶段卡金额按累计成本计：x 为已投入成本，y 为阶段成本目标。阶段成本目标 = 基准日成本 + 距目标市值的缺口（ADR-0014）；目标市值见「目标与偏离」。</p>
   <div class="phases n{len(phases)}">{''.join(phase_cards)}</div>
 </section>
 
@@ -386,7 +387,7 @@ def render(snap):
   <p class="hint">{_e(rb_rule)}</p>
   <div class="glass-card">{order_tbl}<div class="notes">{rb_notes}</div></div>
   <div class="glass-card"><h3>目标与偏离</h3>
-    <div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>目标权重</th><th>目标金额</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>标的</th><th>目标权重</th><th>目标市值</th><th>市值</th><th>当前权重</th><th>偏离</th><th>达成</th><th>建议</th></tr></thead>
     <tbody>{targets_tbl}</tbody></table></div>
     <div class="notes" style="margin-top:10px">
       <label style="font-size:10px;color:var(--muted)">目标总额（万元）</label>
@@ -445,7 +446,7 @@ def render(snap):
     <div class="notes">
       <div>市值 = Σ(份额 × 最新单位净值) + 待投现金；待投现金 = 累计净入金 − 已买成本 + 卖出净额。</div>
       <div>盈亏 = 市值 − 累计净投入；盈亏% = 盈亏 ÷ 累计净投入。</div>
-      <div>达成比例 = 累计投入成本 ÷ 目标金额；目标金额 = 目标权重 × 目标总额（本页 {_n(target_total, 1)} 万）。</div>
+      <div>达成比例 = 累计投入成本 ÷ 目标市值；目标市值 = 目标权重 × 目标总额（本页 {_n(target_total, 1)} 万）。</div>
       <div>资金加权年化（XIRR）：按每笔出入金的实际日期与现金流求解。</div>
     </div>
   </div>
