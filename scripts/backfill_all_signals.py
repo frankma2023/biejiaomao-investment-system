@@ -68,10 +68,9 @@ def quarter_to_range(q):
 
 def set_all_caches(conn, scan_date):
     """批量预加载所有引擎需要的缓存数据"""
-    import scanners.pocket_pivot_v2 as ppv2
     t0 = time.time()
 
-    # 1. 缠论笔缓存 → mw + ppv2 + base_breakout 共用
+    # 1. 缠论笔缓存 → mw + base_breakout 共用
     mw_sig_mod._chanlun_cache = {}
     for row in conn.execute(
         "SELECT stock_code, bi_json FROM chanlun_bi_json WHERE scan_date=?",
@@ -83,9 +82,8 @@ def set_all_caches(conn, scan_date):
             pass
     print(f'  缠论笔缓存: {len(mw_sig_mod._chanlun_cache)} 只, {time.time()-t0:.1f}s'); t0 = time.time()
 
-    # 2. 个股 RS 缓存 → mw + ppv2 + base_breakout 共用
+    # 2. 个股 RS 缓存 → mw + base_breakout 共用
     mw_sig_mod._rs_cache = {}
-    ppv2._rs_cache = mw_sig_mod._rs_cache  # 共享 MW 的 RS 缓存
     rows = conn.execute(
         "SELECT stock_code, rps_20, rps_250, date FROM stock_rs_daily WHERE date<=? ORDER BY date DESC",
         (scan_date,)
@@ -181,20 +179,6 @@ def scan_pp_v1(conn, stocks):
         conn.commit()
         saved = len(signals)
     return saved
-
-
-def scan_pp_v2(conn, stocks, scan_date):
-    """口袋支点 V2"""
-    from scanners.pocket_pivot_v2 import scan_date as ppv2_scan, save_to_db
-    # ppv2 scan_date 是全量扫描函数
-    signals = ppv2_scan(scan_date)
-    if signals:
-        for s in signals:
-            # save_to_db 内部写 engine_version='V2'
-            pass
-        save_to_db(signals)
-        return len(signals)
-    return 0
 
 
 def scan_base_breakout_v2(conn, stocks, scan_date):
@@ -342,14 +326,13 @@ if __name__ == '__main__':
                 b1_total = b1_b2 = b1_pure = 0
 
             # 买入信号
-            ppv1 = ppv2 = bo = 0
+            ppv1 = bo = 0
             if not args.skip_buy:
                 t_pp = time.time()
-                ppv2 = scan_pp_v2(conn, stocks, scan_date)
                 ppv1 = scan_pp_v1(conn, stocks)
                 bo = scan_base_breakout_v2(conn, stocks, scan_date)
             else:
-                ppv1 = ppv2 = bo = 0
+                ppv1 = bo = 0
 
             # 卖出信号
             sell = 0
@@ -363,7 +346,7 @@ if __name__ == '__main__':
             avg = (time.time() - t_start) / completed
             eta = avg * (len(dates) - i - 1)
             print(f'  MW: B1={b1_total} B2={b1_b2} 纯B1={b1_pure}  |  '
-                  f'PP: V1={ppv1} V2={ppv2}  |  BO_V2={bo}  |  Sell={sell}  '
+                  f'PP: V1={ppv1}  |  BO_V2={bo}  |  Sell={sell}  '
                   f'({elapsed:.0f}s) ETA {eta/3600:.1f}h')
 
         except Exception as e:

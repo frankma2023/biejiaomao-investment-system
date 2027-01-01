@@ -31,7 +31,6 @@
     15. 大盘扫描快照    (compute_market_snapshot)
   形态引擎层：
     16. 全A形态扫描    (daily_pattern_scan --all)
-    17. 口袋支点V2      (pocket_pivot_v2)
   基本面层：
     18. 个股基本面增量  (fetch_fundamental_nonfinancial)
     19. 机构持股(周一)  (fetch_institutional_holdings)
@@ -465,11 +464,9 @@ TASKS.extend([
     ("15.大盘扫描快照",   [PYTHON_EXE, "scripts/compute_market_snapshot.py", "--date", today_str]),
 ])
 
-# 步骤 16~17：形态引擎层（依赖个股 RS 完成，检测买入/卖出信号）
+# 步骤 16：形态引擎层（依赖个股 RS 完成，检测买入/卖出信号）
 # 16. 全 A 股形态扫描（MW/基部突破/口袋支点/卖出信号，依赖个股 RS）
 TASKS.append(("16.全A形态扫描", [PYTHON_EXE, "scripts/daily_pattern_scan.py", "--date", today_str, "--all"]))
-# 17. 口袋支点 V2（多周期扫描，依赖 MW 结构的 H/L/C）
-TASKS.append(("17.口袋支点V2", [PYTHON_EXE, "src/scanners/pocket_pivot_v2.py", "--date", today_str, "--save"]))
 
 # 步骤 18~19：基本面层（财务/机构数据，周一全量，每日增量）
 # 18. 个股基本面增量（季度财报数据）

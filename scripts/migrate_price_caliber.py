@@ -256,8 +256,6 @@ RULES = [
          note='形态结构：MA5-60 + H/L/C/B1B2', find='FROM daily_kline', repl='FROM daily_kline_adj'),
     dict(step=5, file='src/scanners/pocket_pivot.py', expect=1,
          note='口袋支点 V1', find='FROM daily_kline', repl='FROM daily_kline_adj'),
-    dict(step=5, file='src/scanners/pocket_pivot_v2.py', expect=2,
-         note='口袋支点 V2', find='FROM daily_kline', repl='FROM daily_kline_adj'),
     dict(step=5, file='src/scanners/railroad_tracks.py', expect=1,
          note='铁轨线', find='FROM daily_kline', repl='FROM daily_kline_adj'),
     dict(step=5, file='src/scanners/recommend.py', expect=1,

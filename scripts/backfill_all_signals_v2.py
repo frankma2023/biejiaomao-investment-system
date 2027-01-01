@@ -66,13 +66,11 @@ def get_existing_dates():
 def get_engine_status(scan_date):
     """检查每个引擎在指定日期是否已有数据（增量模式下按引擎粒度跳过）。"""
     db = sqlite3.connect(DB)
-    status = {'mw': False, 'pp_v1': False, 'pp_v2': False, 'bo_v2': False, 'sell': False}
+    status = {'mw': False, 'pp_v1': False, 'bo_v2': False, 'sell': False}
     r = db.execute("SELECT COUNT(*) FROM mw_signal_daily WHERE scan_date=?", (scan_date,)).fetchone()
     status['mw'] = r[0] > 0
     r = db.execute("SELECT COUNT(*) FROM pocket_pivot_daily WHERE date=? AND engine_version='V1'", (scan_date,)).fetchone()
     status['pp_v1'] = r[0] > 0
-    r = db.execute("SELECT COUNT(*) FROM pocket_pivot_daily WHERE date=? AND engine_version='V2'", (scan_date,)).fetchone()
-    status['pp_v2'] = r[0] > 0
     try:
         r = db.execute("SELECT COUNT(*) FROM market_breakout_v2_daily WHERE date=?", (scan_date,)).fetchone()
         status['bo_v2'] = r[0] > 0
@@ -263,15 +261,6 @@ def scan_pp_v1(conn, stocks, scan_date):
         saved = len(signals)
     print(f'  PP_V1: {saved} 信号 ({t_elapsed:.0f}s)', flush=True)
     return saved
-
-
-def scan_pp_v2(conn, stocks, scan_date):
-    from scanners.pocket_pivot_v2 import scan_date as ppv2_scan, save_to_db
-    signals = ppv2_scan(scan_date)
-    if signals:
-        save_to_db(signals)
-        return len(signals)
-    return 0
 
 
 def scan_base_breakout_v2(conn, stocks, scan_date):
@@ -686,7 +675,7 @@ if __name__ == '__main__':
                 time.sleep(wait)
             try:
                 # ── 增量模式：按引擎粒度检查 ──
-                eng = get_engine_status(scan_date) if args.incremental else {'mw': False, 'pp_v1': False, 'pp_v2': False, 'bo_v2': False, 'sell': False}
+                eng = get_engine_status(scan_date) if args.incremental else {'mw': False, 'pp_v1': False, 'bo_v2': False, 'sell': False}
                 all_done = all(eng.values())
                 if all_done:
                     try:
@@ -719,14 +708,12 @@ if __name__ == '__main__':
                     b1_total = b2_total = 0
 
                 # ── 买入 ──
-                ppv1 = ppv2 = bo = 0
-                need_buy = not args.skip_buy and (not eng['pp_v1'] or not eng['pp_v2'] or not eng['bo_v2'])
+                ppv1 = bo = 0
+                need_buy = not args.skip_buy and (not eng['pp_v1'] or not eng['bo_v2'])
                 if need_buy:
                     conn = sqlite3.connect(DB, timeout=120)
                     conn.row_factory = sqlite3.Row
                     conn.execute("PRAGMA busy_timeout=120000")
-                    if not eng['pp_v2']: ppv2 = scan_pp_v2(conn, stocks, scan_date)
-                    else: ppv2 = -1
                     if not eng['pp_v1']: ppv1 = scan_pp_v1(conn, stocks, scan_date)
                     else: ppv1 = -1
                     if not eng['bo_v2']: bo = scan_base_breakout_v2(conn, stocks, scan_date)
@@ -758,7 +745,7 @@ if __name__ == '__main__':
                 eta = avg * (len(dates) - i - 1)
                 def _v(x): return '-' if x == -1 else str(x)
                 print(f'  MW: B1={_v(b1_total)} B2={_v(b2_total)}  |  '
-                      f'PP: V1={_v(ppv1)} V2={_v(ppv2)}  |  BO_V2={_v(bo)}  |  Sell={_v(sell)}')
+                      f'PP: V1={_v(ppv1)}  |  BO_V2={_v(bo)}  |  Sell={_v(sell)}')
                 print(f'  全天 {elapsed:.0f}s | ETA {eta/3600:.1f}h')
                 last_error = None
                 break  # 成功，跳出重试循环

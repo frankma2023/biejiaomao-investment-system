@@ -1822,6 +1822,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2027-01-01 · 删除口袋支点第三套日更扫描器 pocket_pivot_v2.py</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>决定</b>：用户确认删除日更用的 <code>pocket_pivot_v2.py</code>。口袋支点保留两个版本：V1 <code>src/scanners/pocket_pivot.py</code>，以及 pattern-scan 的「口袋支点V2」<code>src/scanners/pocket_pivot_v2_engine.py</code>（版本 3.2，对应 PRD V3）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>核实</b>：pattern-scan 的「口袋支点V2」注册名是 <code>pocket_pivot_v2</code>，版本 3.2。PRD V3 §10.1 写的文件名是 <code>pocket_pivot_v3_engine.py</code>，实际文件是 <code>pocket_pivot_v2_engine.py</code>。日更用的 <code>pocket_pivot_v2.py</code> 没有 <code>ENGINE_META</code>，不在 pattern-scan 的引擎列表里。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>删除</b>：<code>src/scanners/pocket_pivot_v2.py</code>（449 行）、<code>scripts/backfill_pocket_pivot_v2.py</code>、<code>scripts/test_ppv2_batch.py</code>。<code>scripts/daily_update.py</code> 删除第 17 步（任务清单与 <code>TASKS</code> 条目）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>改引用</b>：<code>scripts/backfill_all_signals.py</code> 与 <code>scripts/backfill_all_signals_v2.py</code> 移除对它的 import 和 <code>scan_pp_v2</code> 调用。<code>scripts/migrate_price_caliber.py</code> 删除该文件条目。<code>pocket_pivot_v2_engine.py</code> 的两处 docstring 去掉对已删文件的引用。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：5 个改动脚本 <code>py_compile</code> 通过。<code>discover_engines()</code> 仍有 <code>pocket_pivot</code>（1.0）与 <code>pocket_pivot_v2</code>（3.2）。全仓搜索无 <code>pocket_pivot_v2</code> 模块 import 残留。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>影响</b>：<code>pocket_pivot_daily</code> 表保留历史数据（V2 77,896 行，至 2026-12-31）。以下入口仍读旧表，停写后不再更新：<code>src/cockpit/pipeline.py:300</code>、<code>src/cockpit/oneil_deep.py:253</code>、<code>/api/pocket-pivot-v2</code>（<code>src/server.py:5192</code>）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 456</b>：文件名和引擎注册名不是一回事。删掉日更的 <code>pocket_pivot_v2.py</code> 之后，pattern-scan 的引擎 <code>pocket_pivot_v2</code>（3.2）仍由 <code>pocket_pivot_v2_engine.py</code> 注册。按名字搜索时不要连注册名一起删。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 457</b>：停掉写入器后，读旧表的地方还在。删除前要先列出读这张表的入口。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-31 · 欧奈尔体系对照审查：7 组 53 条 PRD / 引擎问题，只写文档不改代码</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求对照《像欧奈尔信徒一样交易》审查 docs/product 下的形态、量价、强势指数 PRD 与引擎，把可改之处写成一份文档，逐项讨论。本轮只审查，不改引擎、不跑回测。</td></tr>

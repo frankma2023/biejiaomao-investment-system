@@ -1,7 +1,6 @@
 """
 口袋支点 V3 识别引擎 — 供 pattern-scan 实时使用
 
-基于 pocket_pivot_v2.py 的检测逻辑，包装为标准引擎接口。
 v3.2: 多周期扫描，遍历所有历史 bi 峰谷对，捕获各周期口袋支点
 """
 import sys, os, sqlite3
@@ -82,7 +81,7 @@ def _get_all_structures(code, klines):
 
 
 def _evaluate(klines, idx, structure, rps20, rps250):
-    """复刻 pocket_pivot_v2.evaluate_stock 的核心逻辑"""
+    """口袋支点 V3 的核心判定逻辑"""
     n = len(klines)
     today = klines[idx]
     o, h, l, c, v = today['open'], today['high'], today['low'], today['close'], today['volume']
