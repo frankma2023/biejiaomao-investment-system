@@ -165,6 +165,10 @@ def scan_stock(code, date_str):
         return []
 
     klines = [dict(r) for r in rows]
+    # 引擎通过 klines[0]['stock_code'] 拿到代码（run_all_engines 会注入 stock_code 形参）。
+    # climax_top 需要它去查前期涨幅基准（最近一次突破信号）。
+    for k in klines:
+        k['stock_code'] = code
 
     try:
         from engine_registry import run_all_engines

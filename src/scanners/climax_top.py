@@ -16,7 +16,7 @@
   RS(250)≥95         7%
 """
 
-import sys, os, argparse, sqlite3, yaml
+import sys, os, argparse, sqlite3, yaml, json
 from datetime import datetime, timedelta
 from typing import Optional, Dict, List
 
@@ -112,9 +112,15 @@ def _find_baseline(weekly: List[Dict], daily: List[Dict], date_str: str,
                    db_path: str = None, stock_code: str = None) -> Optional[float]:
     """
     多层 fallback 查找前期涨幅起点：
-      1. 最近一次基部突破或口袋支点突破信号
-      2. 20 周整理区间后最高点
+      1. 最近一次基部突破或口袋支点突破信号：
+         - 基部突破：pattern_scan_signals 中 source=base_breakout 的信号
+         - 口袋支点：pattern_scan_signals 中 source=pocket_pivot 的信号，
+           以及 pocket_pivot_daily（V1 / V2）的信号
+      2. 20 周整理区间后最高点（尚未实现）
       3. 52 周低点
+
+    第一优先级按 PRD §B 选择：取日期最近的那个；同一天取量比更大的。
+    量比缺失按 0 处理。
     """
     # Fallback 3: 52 周低点
     fallback_price = None
@@ -122,32 +128,80 @@ def _find_baseline(weekly: List[Dict], daily: List[Dict], date_str: str,
         fallback_price = min(w['low'] for w in weekly[-52:])
 
     # Fallback 1: 查数据库中的突破信号
-    if db_path and stock_code:
-        try:
-            conn = sqlite3.connect(db_path)
-            conn.row_factory = sqlite3.Row
-            # 查 base_breakout 信号
-            bb = conn.execute("""SELECT signal_date, buy_point FROM base_breakout_signals
-                WHERE stock_code=? AND signal_date<=?
-                ORDER BY signal_date DESC LIMIT 1""",
-                (stock_code, date_str)).fetchone()
-            # 查 pocket_pivot 信号
-            pp = conn.execute("""SELECT signal_date, close FROM pocket_pivot_signals
-                WHERE stock_code=? AND signal_date<=?
-                ORDER BY signal_date DESC LIMIT 1""",
-                (stock_code, date_str)).fetchone()
-            conn.close()
+    if not (db_path and stock_code):
+        return fallback_price
 
-            candidates = []
-            if bb:
-                candidates.append((bb['signal_date'], bb['buy_point']))
-            if pp:
-                candidates.append((pp['signal_date'], pp['close']))
-            if candidates:
-                candidates.sort(key=lambda x: x[0], reverse=True)
-                return candidates[0][1]
-        except:
-            pass
+    try:
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+
+        # (1) 形态扫描信号表：base_breakout / pocket_pivot（JSON 信号）
+        rows = conn.execute(
+            "SELECT date, signals_json FROM pattern_scan_signals "
+            "WHERE stock_code=? AND date<=? "
+            "AND (signals_json LIKE '%base_breakout%' OR signals_json LIKE '%pocket_pivot%') "
+            "ORDER BY date DESC",
+            (stock_code, date_str)).fetchall()
+        latest_base = None
+        latest_pocket = None
+        for r in rows:
+            try:
+                sigs = json.loads(r['signals_json'] or '[]')
+            except (TypeError, ValueError):
+                continue
+            for s in sigs:
+                if not isinstance(s, dict):
+                    continue
+                src = s.get('source', '') or ''
+                sig_date = s.get('signal_date') or s.get('date') or r['date']
+                if not sig_date or sig_date > date_str:
+                    continue
+                try:
+                    if src == 'base_breakout':
+                        price = float(s.get('buy_point'))
+                        vr = float(s.get('breakout_vol_ratio') or 0)
+                        best_attr = 'latest_base'
+                    elif src == 'pocket_pivot' or src.startswith('pocket_pivot_'):
+                        price = float(s.get('close'))
+                        vr = float(s.get('vol_ratio') or 0)
+                        best_attr = 'latest_pocket'
+                    else:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+                if price <= 0:
+                    continue
+                cand = (sig_date, vr, price)
+                cur = latest_base if best_attr == 'latest_base' else latest_pocket
+                if cur is None or cand[:2] > cur[:2]:
+                    if best_attr == 'latest_base':
+                        latest_base = cand
+                    else:
+                        latest_pocket = cand
+
+        # (2) pocket_pivot_daily（V1 / V2 都算口袋支点引擎）
+        pp = conn.execute(
+            "SELECT date, close, vol_ratio FROM pocket_pivot_daily "
+            "WHERE stock_code=? AND date<=? "
+            "ORDER BY date DESC, COALESCE(vol_ratio, 0) DESC LIMIT 1",
+            (stock_code, date_str)).fetchone()
+        conn.close()
+        if pp is not None:
+            try:
+                cand = (pp['date'], float(pp['vol_ratio'] or 0), float(pp['close']))
+            except (TypeError, ValueError):
+                cand = None
+            if cand and cand[2] > 0 and (latest_pocket is None or cand[:2] > latest_pocket[:2]):
+                latest_pocket = cand
+
+        best = None
+        for cand in (latest_base, latest_pocket):
+            if cand is not None and (best is None or cand[:2] > best[:2]):
+                best = cand
+        if best is not None:
+            return best[2]
+    except sqlite3.Error:
+        pass
 
     return fallback_price
 
@@ -207,7 +261,8 @@ def detect(
 
     # 基线价格
     if baseline_price is None:
-        baseline_price = min(w['low'] for w in weekly[-52:]) if nw >= 52 else min(w['low'] for w in weekly)
+        baseline_price = _find_baseline(
+            weekly, daily, daily[-1]['date'], DB_PATH, stock_code or None)
     if baseline_price is None or baseline_price <= 0:
         return []
 
