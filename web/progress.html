@@ -1825,7 +1825,8 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 <div class="section-title">📌 2027-01-01 · 引擎参数三处同源规则：需求书为准</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>规则</b>：同一个参数可能出现在三处：需求书、配置文件（<code>config/market/*.yaml</code>）、代码默认值。三处必须一致，<b>以需求书为准</b>。需求书要改时先改需求书，再同步另两处。</td></tr>
-<tr><td><span class="pg-dot dot-warn"></span></td><td><b>做法</b>：逐引擎讨论。每改一个引擎，交付前给出逐参数三列对照表（需求书值 / 配置值 / 代码默认值）。三列一致才算完成。参数名不同但含义相同的先统一命名。需求书没写的参数标「自定」。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>做法</b>：逐引擎讨论。每改一个引擎，交付前给出逐参数三列对照表（需求书值 / 配置值 / 代码默认值）。三列一致才算完成。参数名不同但含义相同的先统一命名。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>定位（2027-01-01 22:14 用户确定）</b>：这些引擎是欧奈尔思想在 A 股的落地，MW 自用。阈值与原始定义不同属正常。不做「原书 / 约定 / 引擎自定」的逐项归因，不把用语差异列为待修项。参数以 A 股回测与实盘效果为准。</td></tr>
 <tr><td><span class="pg-dot dot-warn"></span></td><td><b>落地</b>：已写入 <code>AGENTS.md</code> §八 与 <code>docs/dev/欧奈尔体系对照审查_待办.md</code> 顶部。本轮只定规则，未改任何引擎。</td></tr>
 </table>
 </div>
