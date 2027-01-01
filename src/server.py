@@ -5821,8 +5821,8 @@ def api_climax_top():
         WHERE {code_col}=? {kf} AND date<=? AND date>=date(?,'-600 days')
         ORDER BY date""", (code, date_str, lb_date)).fetchall()
     
-    if len(klines) < 390:
-        return jsonify({'weekly': [], 'signals': [], 'error': f'K线不足 ({len(klines)}条, 需要 >= 390)'})
+    if len(klines) < 400:
+        return jsonify({'weekly': [], 'signals': [], 'error': f'K线不足 ({len(klines)}条, 需要 >= 400)'})
     
     daily = [dict(r) for r in klines]
     
@@ -5830,7 +5830,7 @@ def api_climax_top():
     params = load_params()
     
     weekly = _aggr_weekly(daily)
-    baseline = _find_baseline(weekly, daily, date_str, DB_PATH)
+    baseline = _find_baseline(weekly, daily, date_str, DB_PATH, stock_code=code)
     
     signals = detect(daily, params, baseline_price=baseline, stock_code=code)
     if start:
@@ -5855,8 +5855,8 @@ def api_climax_top_diag():
         WHERE {code_col}=? {kf} AND date<=? AND date>=date(?, '-600 days')
         ORDER BY date""", (code, date_str, date_str)).fetchall()
     
-    if len(klines) < 390:
-        return jsonify({'error': f'K线不足 ({len(klines)}条, 需要 >= 390)'})
+    if len(klines) < 400:
+        return jsonify({'error': f'K线不足 ({len(klines)}条, 需要 >= 400)'})
     
     daily = [dict(r) for r in klines]
     
@@ -5865,7 +5865,7 @@ def api_climax_top_diag():
     params = load_params()
     
     weekly = _aggr_weekly(daily)
-    baseline = _find_baseline(weekly, daily, date_str, DB_PATH)
+    baseline = _find_baseline(weekly, daily, date_str, DB_PATH, stock_code=code)
     
     signals = detect(daily, params, baseline_price=baseline, stock_code=code)
     

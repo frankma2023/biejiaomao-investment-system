@@ -75,7 +75,11 @@ def _sma(arr: List[float], n: int) -> float:
 
 
 def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
-    """日线 → 周线聚合。周一为每周日期标识。"""
+    """日线 → 周线聚合。
+
+    date 为该周最后一个实际交易日（信号日期用），week_start 为该周首个实际交易日。
+    周一分组键只用于聚合，不写入 date。
+    """
     weeks = {}
     for k in daily:
         d_str = k['date']
@@ -88,11 +92,13 @@ def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
         wk = monday.strftime('%Y-%m-%d')
         if wk not in weeks:
             weeks[wk] = {
-                'date': wk, 'open': k['open'], 'high': k['high'],
+                'date': k['date'], 'week_start': k['date'],
+                'open': k['open'], 'high': k['high'],
                 'low': k['low'], 'close': k['close'], 'volume': k['volume'],
             }
         else:
             w = weeks[wk]
+            w['date'] = max(w['date'], k['date'])
             w['high'] = max(w['high'], k['high'])
             w['low'] = min(w['low'], k['low'])
             w['close'] = k['close']
@@ -103,7 +109,7 @@ def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
 # ─── 基准点查找 ────────────────────────────────────────
 
 def _find_baseline(weekly: List[Dict], daily: List[Dict], date_str: str,
-                   db_path: str = None) -> Optional[float]:
+                   db_path: str = None, stock_code: str = None) -> Optional[float]:
     """
     多层 fallback 查找前期涨幅起点：
       1. 最近一次基部突破或口袋支点突破信号
@@ -116,20 +122,20 @@ def _find_baseline(weekly: List[Dict], daily: List[Dict], date_str: str,
         fallback_price = min(w['low'] for w in weekly[-52:])
 
     # Fallback 1: 查数据库中的突破信号
-    if db_path:
+    if db_path and stock_code:
         try:
             conn = sqlite3.connect(db_path)
             conn.row_factory = sqlite3.Row
             # 查 base_breakout 信号
             bb = conn.execute("""SELECT signal_date, buy_point FROM base_breakout_signals
-                WHERE stock_code=(SELECT stock_code FROM daily_kline_adj WHERE date=? LIMIT 1)
-                AND signal_date<=? ORDER BY signal_date DESC LIMIT 1""",
-                (date_str, date_str)).fetchone()
+                WHERE stock_code=? AND signal_date<=?
+                ORDER BY signal_date DESC LIMIT 1""",
+                (stock_code, date_str)).fetchone()
             # 查 pocket_pivot 信号
             pp = conn.execute("""SELECT signal_date, close FROM pocket_pivot_signals
-                WHERE stock_code=(SELECT stock_code FROM daily_kline_adj WHERE date=? LIMIT 1)
-                AND signal_date<=? ORDER BY signal_date DESC LIMIT 1""",
-                (date_str, date_str)).fetchone()
+                WHERE stock_code=? AND signal_date<=?
+                ORDER BY signal_date DESC LIMIT 1""",
+                (stock_code, date_str)).fetchone()
             conn.close()
 
             candidates = []
@@ -159,7 +165,7 @@ def detect(
     检测高潮见顶信号。
 
     Args:
-        daily: 日线数据（至少 78 周 × 5 = 390 条）
+        daily: 日线数据（至少 400 条交易日，覆盖 78 周并留缓冲）
         params: 参数覆盖
         baseline_price: 前期涨幅起点价格。None 则 fallback 到 52 周低点
         rs_data: {'rs20': float, 'rs250': float} 或 None
@@ -215,7 +221,7 @@ def detect(
     signals = []
 
     # 扫描每个可能的"高潮窗口"结束点
-    for end_idx in range(p['climax_weeks_min'] + 1, nw - 1):
+    for end_idx in range(p['climax_weeks_min'] + 1, nw):
         for start_idx in range(max(0, end_idx - p['climax_weeks_max'] + 1), end_idx - p['climax_weeks_min'] + 1):
             seg = weekly[start_idx:end_idx + 1]
             if len(seg) < p['climax_weeks_min']:
@@ -378,7 +384,7 @@ def detect(
 
 def _check_daily_accel(daily, weekly, wk_start, wk_end, p) -> bool:
     """检查高潮周内是否存在日线加速（连续N天涨幅>3%+放量）"""
-    seg_start_date = weekly[wk_start]['date']
+    seg_start_date = weekly[wk_start].get('week_start', weekly[wk_start]['date'])
     seg_end_date = weekly[wk_end]['date']
     seg_daily = [k for k in daily if seg_start_date <= k['date'] <= seg_end_date]
     if len(seg_daily) < 5:
@@ -408,7 +414,7 @@ def _check_daily_accel(daily, weekly, wk_start, wk_end, p) -> bool:
 
 def _check_daily_reversal(daily, weekly, wk_start, wk_end, p) -> bool:
     """日线危险信号：放量冲高回落 或 连续新高后收低"""
-    seg_start_date = weekly[wk_start]['date']
+    seg_start_date = weekly[wk_start].get('week_start', weekly[wk_start]['date'])
     seg_end_date = weekly[wk_end]['date']
     seg_daily = [k for k in daily if seg_start_date <= k['date'] <= seg_end_date]
     if len(seg_daily) < 3:
@@ -463,8 +469,8 @@ if __name__ == '__main__':
         ORDER BY date""", (args.stock, args.date, args.date)).fetchall()
     conn.close()
 
-    if len(klines) < 390:
-        print(f"K线不足: {len(klines)} 条 (需要 ≥ 390)")
+    if len(klines) < 400:
+        print(f"K线不足: {len(klines)} 条 (需要 ≥ 400)")
         sys.exit(1)
 
     daily = [dict(r) for r in klines]
@@ -473,7 +479,8 @@ if __name__ == '__main__':
     # 尝试找 baseline
     baseline = args.baseline
     if baseline is None:
-        baseline = _find_baseline(_aggr_weekly(daily), daily, args.date, DB_PATH)
+        baseline = _find_baseline(_aggr_weekly(daily), daily, args.date, DB_PATH,
+                                  stock_code=args.stock)
 
     signals = detect(daily, params, baseline_price=baseline, stock_code=args.stock)
 

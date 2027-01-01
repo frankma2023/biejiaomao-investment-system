@@ -151,14 +151,14 @@ def scan_stock(code, date_str):
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
 
-    # 取最近400天K线（覆盖 climax_top 78周需求）
-    start_date = (datetime.strptime(date_str, '%Y-%m-%d') - timedelta(days=400)).strftime('%Y-%m-%d')
+    # 取最近 400 条有效交易日 K 线（climax_top 需要 ≥ 400 条）
     rows = conn.execute("""
         SELECT date, open, high, low, close, volume
         FROM daily_kline
-        WHERE stock_code=? AND date>=? AND date<=?
-        ORDER BY date
-    """, (code, start_date, date_str)).fetchall()
+        WHERE stock_code=? AND date<=?
+        ORDER BY date DESC LIMIT 400
+    """, (code, date_str)).fetchall()
+    rows = rows[::-1]
     conn.close()
 
     if len(rows) < 50:

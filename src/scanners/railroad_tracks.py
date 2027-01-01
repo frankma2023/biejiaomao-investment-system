@@ -71,7 +71,10 @@ def load_params():
 # ─── 工具函数 ──────────────────────────────────────────
 
 def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
-    """日线→周线聚合"""
+    """日线→周线聚合。
+
+    date 为该周最后一个实际交易日（信号日期用），week_start 为该周首个实际交易日。
+    """
     weeks = {}
     for k in daily:
         d_str = k['date']
@@ -79,10 +82,12 @@ def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
         monday = dt - timedelta(days=dt.weekday())
         wk = monday.strftime('%Y-%m-%d')
         if wk not in weeks:
-            weeks[wk] = {'date': wk, 'open': k['open'], 'high': k['high'],
+            weeks[wk] = {'date': k['date'], 'week_start': k['date'],
+                         'open': k['open'], 'high': k['high'],
                          'low': k['low'], 'close': k['close'], 'volume': k['volume']}
         else:
             w = weeks[wk]
+            w['date'] = max(w['date'], k['date'])
             w['high'] = max(w['high'], k['high'])
             w['low'] = min(w['low'], k['low'])
             w['close'] = k['close']
@@ -203,7 +208,7 @@ def detect_daily_double(
     volumes_d = [k['volume'] for k in daily]
     signals = []
 
-    for i in range(50, n - 2):  # 跳过前50天（均线未稳定）
+    for i in range(50, n - 1):  # 跳过前50天（均线未稳定）；最后一组 d2 可为当日
         d1 = daily[i]
         d2 = daily[i + 1]
 
@@ -287,7 +292,7 @@ def detect_daily_single(
     volumes_d = [k['volume'] for k in daily]
     signals = []
 
-    for i in range(50, n - 1):
+    for i in range(50, n):
         d = daily[i]
 
         # 位置：上升趋势末端
@@ -317,8 +322,8 @@ def detect_daily_single(
         vol_ok = d['volume'] > vol_ma5 * p['d_single_vol_ratio']
 
         # 后续确认
-        d_next = daily[i + 1]
-        confirmed = d_next['close'] < d['low']
+        d_next = daily[i + 1] if i + 1 < n else None
+        confirmed = d_next is not None and d_next['close'] < d['low']
 
         label = '⚪ 长腿十字星'
         if confirmed:

@@ -125,7 +125,7 @@ def _sma_at(arr: List[float], n: int, idx: int) -> float:
 
 
 def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
-    """日线 → 周线聚合。周一为每周日期标识。"""
+    """日线 → 周线聚合。date 为该周最后一个实际交易日，week_start 为该周首个实际交易日。"""
     weeks = {}
     for k in daily:
         d_str = k['date']
@@ -137,11 +137,13 @@ def _aggr_weekly(daily: List[Dict]) -> List[Dict]:
         wk = monday.strftime('%Y-%m-%d')
         if wk not in weeks:
             weeks[wk] = {
-                'date': wk, 'open': k['open'], 'high': k['high'],
+                'date': k['date'], 'week_start': k['date'],
+                'open': k['open'], 'high': k['high'],
                 'low': k['low'], 'close': k['close'], 'volume': k['volume'],
             }
         else:
             w = weeks[wk]
+            w['date'] = max(w['date'], k['date'])
             w['high'] = max(w['high'], k['high'])
             w['low'] = min(w['low'], k['low'])
             w['close'] = k['close']
@@ -322,14 +324,24 @@ def _judge_confirmation(
     right_peak_price: float,
     as_of_idx: int,
     params: Dict,
+    dates: Optional[List] = None,
+    lows: Optional[List[float]] = None,
+    right_peak_idx: Optional[int] = None,
 ) -> Tuple[str, Optional[str]]:
     """
     判断确认状态及信号级别。
 
     Returns:
         (status, signal_level)
-        status: 'strong_confirmed' | 'weak_confirmed' | 'forming' | 'failed' | 'decayed' | 'dormant'
+        status: 'strong_confirmed' | 'weak_confirmed' | 'forming' | 'failed' | 'dormant' | 'expired'
         signal_level: 'strong_sell' | 'moderate_sell' | 'warning' | None
+
+    信号持久化（PRD §2.4）：确认日 = 右顶之后首个满足强/弱确认条件的交易日。
+    1) 距确认日超过 max_valid_days → 'expired'，信号失效；
+    2) 距最近一次新低（无新低则为确认日）超过 decay_weeks*7 个自然日 →
+       强确认降为弱确认（moderate_sell）；再过同样长的周期仍无新低降为观察中（warning）。
+    新低 = 盘中低点低于此前（自确认日起）的最低点。
+    传入 dates 时启用持久化；不传时保持原有无状态判断。
     """
     neck_break_pct = params['dt_neck_break_pct']
     consecutive_days = params['dt_consecutive_days']
@@ -344,20 +356,59 @@ def _judge_confirmation(
 
     # 强确认：单日收盘跌破颈线 ≥ 3%
     if current_close <= neckline * (1 - neck_break_pct):
-        return 'strong_confirmed', 'strong_sell'
-
+        status, signal_level = 'strong_confirmed', 'strong_sell'
     # 弱确认：连续N天收盘价低于颈线
-    if as_of_idx >= consecutive_days - 1:
+    elif as_of_idx >= consecutive_days - 1:
         last_n = close_series[as_of_idx - consecutive_days + 1:as_of_idx + 1]
         if all(c < neckline for c in last_n):
-            return 'weak_confirmed', 'moderate_sell'
+            status, signal_level = 'weak_confirmed', 'moderate_sell'
+        elif current_close > neckline:
+            # 正在形成：价格仍在颈线上方
+            status, signal_level = 'forming', 'warning'
+        else:
+            # 观察中：价格在颈线附近但未跌破
+            status, signal_level = 'dormant', 'warning'
+    elif current_close > neckline:
+        status, signal_level = 'forming', 'warning'
+    else:
+        status, signal_level = 'dormant', 'warning'
 
-    # 正在形成：价格仍在颈线上方
-    if current_close > neckline:
-        return 'forming', 'warning'
+    if dates is None:
+        return status, signal_level
 
-    # 观察中：价格在颈线附近但未跌破
-    return 'dormant', 'warning'
+    # 找到右顶之后的首个确认日（强确认或弱确认）
+    start = max(1, (right_peak_idx + 1) if right_peak_idx is not None else 1)
+    conf_idx = None
+    for j in range(start, as_of_idx + 1):
+        if close_series[j] <= neckline * (1 - neck_break_pct):
+            conf_idx = j
+            break
+        if j >= consecutive_days - 1 and all(
+                c < neckline for c in close_series[j - consecutive_days + 1:j + 1]):
+            conf_idx = j
+            break
+    if conf_idx is None:
+        return status, signal_level
+
+    age_days = (_parse_date(dates[as_of_idx]) - _parse_date(dates[conf_idx])).days
+    if age_days > max_valid_days:
+        return 'expired', None
+
+    # 确认后无新低 → 每过一个 decay 周期降一级
+    if status in ('strong_confirmed', 'weak_confirmed') and lows is not None:
+        anchor = conf_idx
+        for j in range(conf_idx + 1, as_of_idx + 1):
+            if lows[j] < lows[anchor]:
+                anchor = j
+        quiet_days = (_parse_date(dates[as_of_idx]) - _parse_date(dates[anchor])).days
+        decay_days = decay_weeks * 7
+        if decay_days > 0 and quiet_days > decay_days:
+            spans = quiet_days // decay_days
+            if status == 'strong_confirmed' and spans < 2:
+                return 'weak_confirmed', 'moderate_sell'
+            return 'dormant', 'warning'
+
+    return status, signal_level
 
 
 # ══════════════════════════════════════════════════════════
@@ -439,11 +490,12 @@ def _detect_double_top(
 
         # 判断确认状态
         status, signal_level = _judge_confirmation(
-            closes, neckline, right_peak['price'], as_of_idx, params
+            closes, neckline, right_peak['price'], as_of_idx, params,
+            dates=dates, lows=lows, right_peak_idx=right_peak['idx']
         )
 
-        # 形态失败（价格突破右顶创新高）→ 清除信号，不输出
-        if status == 'failed':
+        # 形态失败（价格突破右顶创新高）或超过最大有效期 → 清除信号，不输出
+        if status in ('failed', 'expired'):
             return None
 
         return {
@@ -559,11 +611,12 @@ def _detect_triple_top(
 
     # 判断确认状态（用右顶判断失败）
     status, signal_level = _judge_confirmation(
-        closes, neckline, right_peak['price'], as_of_idx, params
+        closes, neckline, right_peak['price'], as_of_idx, params,
+        dates=dates, lows=lows, right_peak_idx=right_peak['idx']
     )
 
-    # 形态失败（价格突破右顶创新高）→ 清除信号，不输出
-    if status == 'failed':
+    # 形态失败（价格突破右顶创新高）或超过最大有效期 → 清除信号，不输出
+    if status in ('failed', 'expired'):
         return None
 
     return {
@@ -685,11 +738,12 @@ def _detect_head_shoulders(
     
     # 判断确认状态
     status, signal_level = _judge_confirmation(
-        closes, neckline, right_shoulder['price'], as_of_idx, params
+        closes, neckline, right_shoulder['price'], as_of_idx, params,
+        dates=dates, lows=lows, right_peak_idx=right_shoulder['idx']
     )
 
-    # 形态失败（价格突破右肩创新高）→ 清除信号，不输出
-    if status == 'failed':
+    # 形态失败（价格突破右肩创新高）或超过最大有效期 → 清除信号，不输出
+    if status in ('failed', 'expired'):
         return None
     
     return {
