@@ -1863,6 +1863,21 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2027-01-02 · 口袋支点 V1/V2 按用户逐条确认修订 + 2026 全市场回放</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户定稿</b>：V1 只改三处——均线窗口含当日、删 65 日新高禁令、缺 RPS 跳过；V1 的 close&lt;前收 下跌日与 rs_threshold 30 / 斜率关保留。V2 打开 SMA60 斜率检查、RPS 改 80、下跌日改 close&lt;open、缺 RPS 跳过、修连续口袋支点。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>V2 根因修复</b>：旧 detect 写死 <code>b1_date=None</code>，从不读 <code>mw_signal_daily</code> 的 B1/B2 → 区间永远退到 C 区，continuation 与 b1_overlap 永不触发；且 <code>if c&gt;sma10: base</code> 恒真，三类实测全是 base。v3.3 读 MW 结构（无 MW 退缠论笔），按 base / continuation / 10ma_bounce 各自判定，b1_overlap 可触发。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>10ma_bounce 独立判</b>：PRD 定义「上升趋势中，不限于 C/P 区间」。只在结构区间循环的写法永远走不到它。改为结构区间先判 base/continuation，不成立再看 10ma_bounce；无结构也能出。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>2026 回放（全市场，daily_kline_adj 到 2026-12-31，5,978 只）</b>：V2 <b>5,533 条 / 2,382 只</b>（base 2,485 / continuation 1,751 / 10ma_bounce 1,297 / B1 重合 1,615）；旧库存量 8,978 条 / 3,411 只（旧引擎，不是同一口径）。V1 新规则 <b>68,413 条 / 5,270 只</b>（旧库 42,002 / 5,504）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>参数三处同源</b>：新增 <code>config/market/pocket_pivot_v2.yaml</code>（12 键），与 <code>DEFAULTS</code>、新 PRD v3.3 三列一致。V1 PRD 补第 11 节并注记 rs_threshold 30 与斜率关是用户确认的 V1 实盘配置。V2 PRD 重写为 v3.3，旧 <code>口袋支点识别引擎_产品需求书V3.md</code> 已删除（docs 不入库）。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 460</b>：需求书写 RPS ≥ 90、代码和实盘 80 时，先问哪一处是准的。三处不相等时，「以需求书为准」意味着要把另两处改到同一个值。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 461</b>：信号永远选不出，不一定是阈值太严。先查那条能让它触发的字段有没有被写死成 None。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 462</b>：一个类型宣称「不限于区间」时，只扫该区间就永远看不到它。10ma_bounce 改为独立判定后才从 0 条变 1,297 条。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 463</b>：新旧信号数量的对比要说清数据版本。库里的存量是旧引擎在不同数据时点写的，不能和新回放直接相减。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2026-12-31 · 欧奈尔体系对照审查：7 组 53 条 PRD / 引擎问题，只写文档不改代码</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>需求</b>：用户要求对照《像欧奈尔信徒一样交易》审查 docs/product 下的形态、量价、强势指数 PRD 与引擎，把可改之处写成一份文档，逐项讨论。本轮只审查，不改引擎、不跑回测。</td></tr>

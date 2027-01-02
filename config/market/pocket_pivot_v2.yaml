@@ -1,0 +1,14 @@
+# 口袋支点 V2 参数（pattern-scan「口袋支点V2」，引擎 v3.3）
+pocket_pivot_v2:
+  sma_fast: 10
+  sma_slow: 60
+  sma60_slope_enabled: true
+  sma60_slope_lookback: 10
+  rps_threshold: 80
+  base_min_gain_pct: 3.0
+  close_position_min: 0.5
+  vol_lookback: 10
+  max_pct_from_ma10: 25.0
+  ma10_touch_proximity: 0.02
+  min_days_from_l: 3
+  b1_window_days: 20

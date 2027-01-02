@@ -24,7 +24,7 @@ ENGINE_META = {
     "name": "pocket_pivot",
     "display_name": "口袋支点",
     "category": "pattern",
-    "version": "1.0",
+    "version": "1.1",
     "description": "识别欧奈尔口袋支点买入点，五步规则：趋势基础、日内行为、成交量、延伸区、RS确认"
 }
 
@@ -37,7 +37,7 @@ def load_params():
         'vol_down_lookback': 10, 'vol_fallback_enabled': True,
         'extension_lookback': 65, 'extension_max_pct': 0.50,
         'rs_threshold': 80, 'rs_dual_require': False,
-        'ma10_bounce_proximity': 0.02, 'below_65d_high': True,
+        'ma10_bounce_proximity': 0.02,
         'exclude_limit_up': True, 'min_listing_days': 120,
     }
     if os.path.exists(cfg_path):
@@ -68,21 +68,35 @@ def detect(klines, params=None, rs_info=None):
     RS_THR = params.get('rs_threshold', 80)
     RS_DUAL = params.get('rs_dual_require', False)
     MA10_PROX = params.get('ma10_bounce_proximity', 0.02)
-    BELOW_65H = params.get('below_65d_high', True)
     EXCL_UP = params.get('exclude_limit_up', True)
 
     n = len(klines)
     if n < 120:
         return []
 
-    # 预计算均线
+    # 无 rs_info 时按 klines 的 stock_code 自取逐日 RPS。取不到 RPS 的日子一律不出信号。
+    rs_map = None
+    if rs_info is None:
+        code = next((k.get('stock_code') for k in klines if k.get('stock_code')), None)
+        if not code:
+            return []
+        try:
+            _conn = sqlite3.connect(DB_PATH)
+            _conn.row_factory = sqlite3.Row
+            rs_map = {r['date']: (r['rps_20'], r['rps_250']) for r in _conn.execute(
+                "SELECT date, rps_20, rps_250 FROM stock_rs_daily WHERE stock_code=?", (code,))}
+            _conn.close()
+        except sqlite3.Error:
+            return []
+
+    # 预计算均线（含当日收盘价）
     sma10 = [0]*n; sma50 = [0]*n
     for i in range(n):
-        if i >= 10:
-            cs = [klines[j]['close'] for j in range(i-10, i) if klines[j].get('close') is not None]
+        if i >= 9:
+            cs = [klines[j]['close'] for j in range(i-9, i+1) if klines[j].get('close') is not None]
             sma10[i] = sum(cs)/len(cs) if cs else 0
-        if i >= 50:
-            cs = [klines[j]['close'] for j in range(i-50, i) if klines[j].get('close') is not None]
+        if i >= 49:
+            cs = [klines[j]['close'] for j in range(i-49, i+1) if klines[j].get('close') is not None]
             sma50[i] = sum(cs)/len(cs) if cs else 0
 
     signals = []
@@ -146,22 +160,19 @@ def detect(klines, params=None, rs_info=None):
                 if low_65 > 0 and close > low_65 * (1 + EXT_MAX):
                     continue
 
-        # ── 步骤 4.5: 不高于65日最高收盘 ──
-        if BELOW_65H and EXT_LB > 0:
-            vals_h65 = [klines[j]['close'] for j in range(max(0,i-EXT_LB), i) if klines[j].get('close') is not None]
-            if vals_h65:
-                high_65 = max(vals_h65)
-                if close > high_65:
-                    continue
-
         # ── 步骤 5: RS ──
-        if rs_info:
-            if RS_DUAL:
-                if rs_info['rs_20'] < RS_THR or rs_info['rs_250'] < RS_THR:
-                    continue
-            else:
-                if rs_info['rs_20'] < RS_THR and rs_info['rs_250'] < RS_THR:
-                    continue
+        if rs_info is not None:
+            rs20, rs250 = rs_info.get('rs_20'), rs_info.get('rs_250')
+        else:
+            rs20, rs250 = rs_map.get(k['date'], (None, None))
+        if rs20 is None or rs250 is None:
+            continue
+        if RS_DUAL:
+            if rs20 < RS_THR or rs250 < RS_THR:
+                continue
+        else:
+            if rs20 < RS_THR and rs250 < RS_THR:
+                continue
 
         # ── 类型判定 ──
         ptype = 'continuation'
@@ -175,8 +186,8 @@ def detect(klines, params=None, rs_info=None):
             'close_position': round(pos, 2),
             'vol_ratio': round(vol_ratio, 2) if vol_ratio else 0,
             'sma50': round(sma50[i], 2), 'sma10': round(sma10[i], 2),
-            'rs_20': rs_info['rs_20'] if rs_info else 0,
-            'rs_250': rs_info['rs_250'] if rs_info else 0,
+            'rs_20': rs20,
+            'rs_250': rs250,
             'pivot_type': ptype,
         })
 

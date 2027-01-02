@@ -13,4 +13,3 @@ pocket_pivot:
   rs_threshold: 30
   rs_dual_require: false
   ma10_bounce_proximity: 0.02
-  below_65d_high: true
