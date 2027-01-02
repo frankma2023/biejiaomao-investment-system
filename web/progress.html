@@ -1863,6 +1863,20 @@ function toggleTheme(){var h=document.documentElement,n=h.dataset.theme==='dark'
 </div>
 
 <div class="pg-section">
+<div class="section-title">📌 2027-01-03 · T04 杯柄 V2 切页 + 碟形因果与参数对齐</div>
+<table class="pg-table">
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>用户定稿（2027-01-02）</b>：杯柄独立页切到 V2，两路由传 as_of / record_types；碟形周线截到 t、补 as_of；斜率除均价对比；按 PRD 重写配置键名与默认值；假突破加跌破前高作废；去掉 1.05 反向容忍；不足 150 日拒信号；「1.50/20」按 20 日均量的 50% 口径。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>杯柄 V2 接线</b>：<code>/api/cup-handle</code> 与 <code>/api/cup-handle/diag</code> 改调 <code>cup_handle_v2.detect</code>，按 start 之后逐交易日传 <code>as_of</code>，返回 SIGNAL / CONFIRM / CANDIDATE。旧字段别名 signal_date / pattern_type / drawdown_pct / handle_drawdown_pct 保留，前端表格与图表改用 V2 字段和三类标记。参数面板只读，删「保存配置」。<code>mode=index</code> 返回明确错误（V2 用缠论笔，只支持个股）。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>碟形因果</b>：<code>detect(..., as_of=)</code> 截断日 K。周线改为只用 ≤ t 的日线现算，局部高点窗传 <code>t_week_idx</code>，柄部只用 <code>daily_t</code>。假突破加 <code>low[t] 或 low[t+1] 跌破前高</code> 作废（次日项限 <code>t+1 ≤ as_of</code>）。去掉 1.05。不足 150 日拒信号。API 与 scan_batch 都传 <code>as_of</code>。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>参数三处同源</b>：<code>config/market/saucer_base.yaml</code> 按 PRD v3 §7 重写为 35 键，<code>load_params()</code> DEFAULTS 同值。35 项数值三列一致。PRD v3 的 <code>bottom_slope_max</code> 为 0.0005（相对均价）。杯柄 V2 PRD 增补 §10 网页接线，文档版本 3.4。</td></tr>
+<tr><td><span class="pg-dot dot-done"></span></td><td><b>验证</b>：碟形 60 只样本 2.45 秒 / 信号 0；因果性 56 次检查 0 违规。杯柄 <code>/api/cup-handle?stock=300378&amp;start=2024-01-01&amp;date=2026-12-31</code> 返回 7 条（SIGNAL 2 / CANDIDATE 5）。单日排查 284 个候选·日 / passed_v 4 / v_fail 280。Playwright 0 console error；<code>node --check</code>、<code>py_compile</code> 通过。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 464</b>：一个形态有两条代码路径时，改了引擎不等于页面看到了。改完先 grep 所有接口和页面的消费方，逐个切到同一个版本。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 465</b>：回放出现未来数据时，一次性看全历史看不出来。逐日 as_of 重放，并做「截断前后信号一致」的因果检查，才有证据。</td></tr>
+<tr><td><span class="pg-dot dot-warn"></span></td><td><b>教训 466</b>：配置键名漂移后，旧键或旧默认值会静默生效。要列「需求书 / YAML / DEFAULTS」三列逐项比对数值，三列一致才算完成。</td></tr>
+</table>
+</div>
+
+<div class="pg-section">
 <div class="section-title">📌 2027-01-02 · 口袋支点 V1/V2 按用户逐条确认修订 + 2026 全市场回放</div>
 <table class="pg-table">
 <tr><td><span class="pg-dot dot-done"></span></td><td><b>用户定稿</b>：V1 只改三处——均线窗口含当日、删 65 日新高禁令、缺 RPS 跳过；V1 的 close&lt;前收 下跌日与 rs_threshold 30 / 斜率关保留。V2 打开 SMA60 斜率检查、RPS 改 80、下跌日改 close&lt;open、缺 RPS 跳过、修连续口袋支点。</td></tr>

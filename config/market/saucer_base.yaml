@@ -1,24 +1,37 @@
-# 碟形基部参数
+# 碟形基部参数（2027-01-02 与 PRD v3.1 §7 对齐，三处同源）
 saucer_base:
-  correction_min: 0.08
-  correction_max: 0.25
-  min_descent_weeks: 2
-  cut_pct: 0.2
+  min_prior_advance: 0.30
+  prior_advance_lookback: 120
+  bottom_scan_min_days: 10
+  bottom_scan_max_days: 120
+  bottom_to_t_max_chg: 0.20
+  cut_pct: 0.20
   cut_check_A_pct: 0.05
-  min_bottom_age_days: 5
+  min_descent_weeks: 3
+  correction_min: 0.08
+  correction_max: 0.20
+  bottom_flat_window_days: 5
   bottom_flatness_max: 0.05
+  bottom_flat_window_wide: 10
   bottom_flatness_wide: 0.08
   bottom_flat_wide_required: false
-  bottom_slope_max: 0.0001
+  bottom_slope_max: 0.0005
   arc_smoothness_std: 0.008
   segment_slope_max: 0.004
-  ascent_symmetry_enabled: false
-  vol_bottom_max: 0.5
-  vol_contraction: 0.6
+  ascent_symmetry_enabled: true
+  ascent_symmetry_ratio: 1.5
+  vol_bottom_max: 0.50
+  vol_contraction: 0.60
   vol_spike_check: true
-  breakout_vol_ratio: 1.3
-  close_position_min: 0.5
-  min_prior_advance: 0.3
+  vol_spike_ratio: 1.2
   handle_enabled: true
   handle_required: false
+  handle_min_weeks: 1
   handle_max_drawdown: 0.15
+  handle_vol_ratio: 0.70
+  breakout_buffer: 0.01
+  breakout_vol_ratio: 1.3
+  false_breakout_vol_ratio: 1.3
+  close_position_min: 0.50
+  min_market_cap_strict: 50
+  min_market_cap_warn: 200

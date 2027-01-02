@@ -14,7 +14,7 @@
 参考：碟形基部识别引擎_产品需求书_v3.md
 """
 
-import sys, os, argparse, sqlite3, yaml, math
+import sys, os, argparse, sqlite3, yaml, math, json
 from datetime import datetime, date as dt_date, timedelta
 from typing import Optional, Dict, List, Tuple
 
@@ -28,7 +28,7 @@ ENGINE_META = {
     "name": "saucer_base",
     "display_name": "碟形基部",
     "category": "pattern",
-    "version": "1.0",
+    "version": "1.1",
     "description": "识别欧奈尔碟形基部（Saucer Base）突破信号，形态切割法定位前高，日线精细验证"
 }
 
@@ -40,7 +40,7 @@ def load_params():
     defaults = {
         'min_prior_advance': 0.30, 'prior_advance_lookback': 120,
         'min_market_cap_strict': 50, 'min_market_cap_warn': 200,
-        'min_bottom_age_days': 10, 'bottom_scan_max_days': 120,
+        'bottom_scan_min_days': 10, 'bottom_scan_max_days': 120,
         'bottom_to_t_max_chg': 0.20,
         'cut_pct': 0.20, 'cut_check_A_pct': 0.05, 'min_descent_weeks': 3,
         'correction_min': 0.08, 'correction_max': 0.20,
@@ -55,6 +55,7 @@ def load_params():
         'handle_min_weeks': 1, 'handle_max_drawdown': 0.15,
         'handle_vol_ratio': 0.70,
         'breakout_buffer': 0.01, 'breakout_vol_ratio': 1.3,
+        'false_breakout_vol_ratio': 1.3,
         'close_position_min': 0.50,
     }
     if os.path.exists(cfg_path):
@@ -132,10 +133,13 @@ def _linear_regression(y: List[float]) -> Tuple[float, float]:
     return slope, intercept
 
 
-def _is_local_high(values: List[float], idx: int, window: int = 13) -> bool:
-    """判断 idx 是否在 ±window 范围内为局部高点"""
+def _is_local_high(values: List[float], idx: int, window: int = 13,
+                   right_limit: Optional[int] = None) -> bool:
+    """判断 idx 是否在 ±window 范围内为局部高点（right_limit 可截断右侧窗口）"""
     left = max(0, idx - window)
     right = min(len(values) - 1, idx + window)
+    if right_limit is not None:
+        right = min(right, right_limit)
     peak = values[idx]
     for i in range(left, right + 1):
         if values[i] > peak:
@@ -149,6 +153,7 @@ def detect(
     daily_klines: List[Dict],
     params: Optional[Dict] = None,
     market_cap: Optional[float] = None,
+    as_of: Optional[str] = None,
 ) -> List[Dict]:
     """
     检测碟形基部突破信号。
@@ -157,6 +162,8 @@ def detect(
         daily_klines: 日K线列表 [{'date','open','high','low','close','volume'}, ...] 升序
         params: 参数字典，None 则从 YAML 加载
         market_cap: 流通市值（亿），用于市值过滤
+        as_of: 截止日期 YYYY-MM-DD。给定时只用该日及之前的数据，
+               返回截至该日的全部信号（不限于 as_of 当天）。
 
     Returns:
         信号列表 [{'signal_date':..., 'stock_code':..., 'pattern_type':..., ...}, ...]
@@ -164,23 +171,20 @@ def detect(
     """
     if params is None:
         params = load_params()
-    
+
+    if as_of is not None:
+        daily_klines = [k for k in daily_klines if k['date'] <= as_of]
+
     if len(daily_klines) < 120:
         return []
 
-    # ── 聚合周线 ──
-    weekly = _aggregate_weekly(daily_klines)
-    weekly_closes = [w['close'] for w in weekly]
-    weekly_dates = [w['date'] for w in weekly]
-
     signals = []
+    weekly: List[Dict] = []
+    cur_week_key = None
+    week_row = None
 
-    # ── 遍历每个交易日的后60天寻找突破日 ──
-    # 实际上我们检查每日数据，看是否满足突破条件
-    # 优化：只检查最近 N 天的突破
-    lookback_days = params['bottom_scan_max_days'] + 60
-    
-    for t_idx in range(len(daily_klines) - 1, -1, -1):
+    # ── 从最早一天向后遍历：每个 t 只用 t 及之前的数据 ──
+    for t_idx in range(len(daily_klines)):
         t_row = daily_klines[t_idx]
         t_close = t_row['close']
         t_date = t_row['date']
@@ -188,32 +192,48 @@ def detect(
         t_high = t_row['high']
         t_low = t_row['low']
         t_volume = t_row['volume']
-        
+
+        # ── 周线增量聚合（只含 t 及之前的日线）──
+        d_obj = datetime.strptime(t_date, '%Y-%m-%d').date() if isinstance(t_date, str) else t_date
+        iso = d_obj.isocalendar()
+        week_key = (iso[0], iso[1])
+        if week_key != cur_week_key:
+            cur_week_key = week_key
+            week_row = {
+                'date': t_date, 'open': t_open, 'high': t_high,
+                'low': t_low, 'close': t_close, 'volume': t_volume,
+            }
+            weekly.append(week_row)
+        else:
+            week_row['high'] = max(week_row['high'], t_high)
+            week_row['low'] = min(week_row['low'], t_low)
+            week_row['close'] = t_close
+            week_row['volume'] += t_volume
+            week_row['date'] = t_date
+
         # ── 趋势确认：close > SMA50 ──
         if t_idx < 50:
             continue
         sma50 = _sma([k['close'] for k in daily_klines[t_idx-49:t_idx+1]], 50)
         if t_close <= sma50:
             continue
-        
+
         # ── 条件5.4：收盘位置在当日区间上50% ──
         if t_high > t_low:
             close_pos = (t_close - t_low) / (t_high - t_low)
             if close_pos < params['close_position_min']:
                 continue
-        
+
         # ── 条件5.3：阳线 ──
         if t_close <= t_open:
             continue
-        
-        # ── 步骤1：形态切割法找碟底和前高（周线） ──
-        weekly_t_idx = len(weekly) - 1  # 突破日对应的周
-        # 找到检测日所在的周索引
-        for wi in range(len(weekly)):
-            if weekly[wi]['date'] >= t_date:
-                weekly_t_idx = wi
-                break
-        
+
+        # ── 步骤1：形态切割法找碟底和前高（周线，已截到 t） ──
+        weekly_closes = [w['close'] for w in weekly]
+        weekly_dates = [w['date'] for w in weekly]
+        weekly_t_idx = len(weekly) - 1  # 突破日所在的周（最后一根）
+        daily_t = daily_klines[:t_idx + 1]
+
         bottom_result = _find_bottom_and_prior_high(
             weekly_closes, weekly_dates, weekly_t_idx, t_close, params
         )
@@ -223,7 +243,7 @@ def detect(
         bottom_price, bottom_week_idx, prior_high, prior_high_week_idx, prior_high_date = bottom_result
         
         # ── 前置上涨验证 ──
-        if not _check_prior_advance(daily_klines, prior_high_date, prior_high, params):
+        if not _check_prior_advance(daily_t, prior_high_date, prior_high, params):
             continue
         
         # ── 条件5.1：收盘 ≥ 前高 + breakout_buffer ──
@@ -231,15 +251,16 @@ def detect(
             continue
         
         # ── 条件5.2：突破日成交量 ≥ 50日均量 × breakout_vol_ratio ──
-        sma50_vol = _sma([k['volume'] for k in daily_klines[max(0,t_idx-49):t_idx+1]], 50)
+        sma50_vol = _sma([k['volume'] for k in daily_t[max(0,t_idx-49):t_idx+1]], 50)
         if t_volume < sma50_vol * params['breakout_vol_ratio']:
             continue
         
-        # ── 条件5.5：收盘 > SMA150 ──
-        if t_idx >= 150:
-            sma150 = _sma([k['close'] for k in daily_klines[t_idx-149:t_idx+1]], 150)
-            if t_close <= sma150:
-                continue
+        # ── 条件5.5：收盘 > SMA150（历史不足 150 日 → 不输出信号）──
+        if t_idx < 150:
+            continue
+        sma150 = _sma([k['close'] for k in daily_t[t_idx-149:t_idx+1]], 150)
+        if t_close <= sma150:
+            continue
         
         # ── 市值过滤 ──
         if market_cap is not None and params['min_market_cap_strict'] > 0:
@@ -247,14 +268,14 @@ def detect(
                 continue
         
         # ── 步骤2：碟底平坦性验证（日线） ──
-        flat_result = _check_bottom_flatness(daily_klines, bottom_price, bottom_week_idx, weekly_dates, params)
+        flat_result = _check_bottom_flatness(daily_t, bottom_price, bottom_week_idx, weekly_dates, params)
         if flat_result is None:
             continue
         bottom_amp_5d, bottom_amp_10d, bottom_quality = flat_result
         
         # ── 步骤3：弧线圆润性验证（日线） ──
         arc_result = _check_arc_smoothness(
-            daily_klines, prior_high_date, prior_high, weekly_dates[bottom_week_idx], bottom_price, t_date, t_close, params
+            daily_t, prior_high_date, prior_high, weekly_dates[bottom_week_idx], bottom_price, t_date, t_close, params
         )
         if arc_result is None:
             continue
@@ -262,21 +283,21 @@ def detect(
         
         # ── 步骤4：成交量验证（日线） ──
         vol_result = _check_volume(
-            daily_klines, prior_high_date, weekly_dates[bottom_week_idx], bottom_price, sma50_vol, params
+            daily_t, prior_high_date, weekly_dates[bottom_week_idx], bottom_price, sma50_vol, params
         )
         if vol_result is None:
             continue
         vol_bottom_ratio, vol_contraction_val = vol_result
         
         # ── 步骤5：虚假突破排除 ──
-        if _check_false_breakout(daily_klines, t_idx, t_close, prior_high, sma50_vol):
+        if _check_false_breakout(daily_klines, t_idx, t_close, prior_high, sma50_vol, params):
             continue
         
         # ── 步骤6：柄部检测 ──
         handle_result = None
         if params.get('handle_enabled', True):
             handle_result = _check_handle(
-                daily_klines, weekly_closes, weekly_dates, bottom_week_idx, prior_high_week_idx,
+                daily_t, weekly_closes, weekly_dates, bottom_week_idx, prior_high_week_idx,
                 prior_high, bottom_price, t_date, sma50, params
             )
 
@@ -293,8 +314,8 @@ def detect(
             'bottom_date': weekly_dates[bottom_week_idx],
             'bottom_price': round(float(bottom_price), 2),
             'drawdown_pct': round((prior_high - bottom_price) / prior_high * 100, 1),
-            'descent_days': _count_trading_days(daily_klines, prior_high_date, weekly_dates[bottom_week_idx]),
-            'ascent_days': _count_trading_days(daily_klines, weekly_dates[bottom_week_idx], t_date),
+            'descent_days': _count_trading_days(daily_t, prior_high_date, weekly_dates[bottom_week_idx]),
+            'ascent_days': _count_trading_days(daily_t, weekly_dates[bottom_week_idx], t_date),
             'bottom_amp_5d': round(bottom_amp_5d * 100, 1),
             'bottom_amp_10d': round(bottom_amp_10d * 100, 1) if bottom_amp_10d is not None else None,
             'bottom_quality': bottom_quality,
@@ -307,7 +328,7 @@ def detect(
             'buy_point': round(float(prior_high) + params['breakout_buffer'], 2),
             'handle_flag': has_handle,
             'handle_high_price': round(float(handle_result['handle_high_price']), 2) if has_handle else None,
-            'prior_advance_pct': round(_get_prior_advance(daily_klines, prior_high_date, prior_high, params), 1),
+            'prior_advance_pct': round(_get_prior_advance(daily_t, prior_high_date, prior_high, params), 1),
             'market_cap': round(float(market_cap), 1) if market_cap else None,
             'close_vs_sma50': round(t_close / sma50, 3) if sma50 > 0 else 0,
             'close_vs_sma150': round(t_close / sma150, 3) if t_idx >= 150 and sma150 > 0 else 0,
@@ -337,13 +358,13 @@ def _find_bottom_and_prior_high(
     correction_max = params['correction_max']
     cut_pct = params['cut_pct']
     cut_check_A_pct = params['cut_check_A_pct']
-    min_bottom_age_days = params['min_bottom_age_days']
+    min_bottom_scan_days = params['bottom_scan_min_days']
     max_scan_days = params['bottom_scan_max_days']
     bottom_to_t_max_chg = params['bottom_to_t_max_chg']
     local_window = 13  # 局部极值窗口（周）
     
     max_scan_weeks = min(t_week_idx, max_scan_days // 5)
-    min_scan_weeks = max(2, min_bottom_age_days // 5)
+    min_scan_weeks = max(2, min_bottom_scan_days // 5)
     
     # 1.1 定位碟底：在 [t-max_scan_weeks, t-min_scan_weeks] 范围内找最低周收盘价
     bottom_price = float('inf')
@@ -381,7 +402,7 @@ def _find_bottom_and_prior_high(
             candidate_idx = i
         
         # b) 遇到局部高点时执行三切割
-        if _is_local_high(weekly_closes, i, local_window):
+        if _is_local_high(weekly_closes, i, local_window, t_week_idx):
             # 切割A：candidate不能比突破日高太多
             if candidate_price > t_close * (1 + cut_check_A_pct):
                 continue  # 太高，属于另一个形态周期
@@ -538,10 +559,12 @@ def _check_bottom_flatness(
     high_5 = max(closes_5)
     amp_5 = (high_5 - low_5) / low_5 if low_5 > 0 else 1.0
     
-    # 线性回归斜率
+    # 线性回归斜率 → 除以均价，换算为相对均价的日均涨跌幅（比例/天）
     slope, _ = _linear_regression(closes_5)
-    
-    if amp_5 > flatness_max or abs(slope) > slope_max:
+    mean_close = sum(closes_5) / len(closes_5)
+    rel_slope = slope / mean_close if mean_close > 0 else 0.0
+
+    if amp_5 > flatness_max or abs(rel_slope) > slope_max:
         return None  # 必要条件不满足
     
     # 扩展窗口（±10天，共21天）
@@ -634,11 +657,9 @@ def _check_arc_smoothness(
     if slope_A > seg_slope_max or slope_M > seg_slope_max or slope_B > seg_slope_max:
         return None
     
-    # 3.3: 三段递减 A ≥ M ≥ B
+    # 3.3: 三段递减 A ≥ M ≥ B（严格，无容忍）
     if not (slope_A >= slope_M >= slope_B):
-        # 允许小幅误差（5% tolerance）
-        if slope_M > slope_A * 1.05 or slope_B > slope_M * 1.05:
-            return None
+        return None
     
     # 3.5: 上行段对称性（可选）
     ascent_std = None
@@ -728,7 +749,8 @@ def _check_false_breakout(
     t_idx: int,
     t_close: float,
     prior_high: float,
-    sma50_vol: float
+    sma50_vol: float,
+    params: Optional[Dict] = None
 ) -> bool:
     """
     步骤5：虚假突破排除。
@@ -737,13 +759,22 @@ def _check_false_breakout(
     # 检测日成交量 < 50日均量
     if daily_klines[t_idx]['volume'] < sma50_vol:
         return True
-    
+
+    # 检测日盘中跌破前高（以最低价计）
+    if daily_klines[t_idx]['low'] < prior_high:
+        return True
+
+    # 次日盘中跌破前高（仅当 t+1 在 as_of 内）
+    if t_idx + 1 < len(daily_klines) and daily_klines[t_idx + 1]['low'] < prior_high:
+        return True
+
     # 检测日前5天有放量下跌
+    vol_ratio = (params or {}).get('false_breakout_vol_ratio', 1.3)
     for i in range(max(0, t_idx - 5), t_idx):
         row = daily_klines[i]
-        if row['close'] < row['open'] and row['volume'] > sma50_vol * 1.3:
+        if row['close'] < row['open'] and row['volume'] > sma50_vol * vol_ratio:
             return True
-    
+
     return False
 
 
@@ -936,10 +967,12 @@ def scan_batch(
         
         # 检测
         try:
-            sigs = detect(daily, params, market_cap)
-            for s in sigs:
-                s['stock_code'] = code
-                results.append(s)
+            sigs = detect(daily, params, market_cap, as_of=date_str)
+            for sig in sigs:
+                if sig['signal_date'] != date_str:
+                    continue
+                sig['stock_code'] = code
+                results.append(sig)
         except Exception as e:
             continue
         
@@ -991,7 +1024,7 @@ if __name__ == '__main__':
             sys.exit(1)
         
         daily = [dict(r) for r in klines]
-        sigs = detect(daily, params)
+        sigs = detect(daily, params, as_of=args.date)
         
         print(f"{args.stock} @ {args.date}")
         print(f"   碟形基部突破信号: {len(sigs)} 个")

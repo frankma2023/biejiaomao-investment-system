@@ -101,56 +101,15 @@
     </div>
 
     <div class="chart-wrap" id="chart"></div>
+    <div style="font-size:11px;color:var(--muted);padding:0 4px 8px">杯柄 V2：粉色菱形 = 突破信号 · 橙色三角 = 次日确认加仓 · 灰色圆点 = 观察候选。V1 引擎不在本页展示。</div>
 
     <div class="bottom-layout">
       <div class="bottom-left">
-        <div class="param-card" id="c1"><div class="param-card-hd" onclick="tc('c1')"><span class="dot" style="background:#FE2C55"></span>🔴 基础+形态切割</div><div class="param-card-bd" id="c1-bd">
-          <div class="sr"><span class="sl">回溯天数</span><input type="range" id="p-lb" min="60" max="250" value="120" oninput="svn('p-lb')"><span class="sv" id="p-lb-v">120</span></div>
-          <div class="sr"><span class="sl">前置涨幅</span><input type="range" id="p-pa" min="20" max="50" value="30" oninput="svp('p-pa')"><span class="sv" id="p-pa-v">30%</span></div>
-          <div class="sr"><span class="sl">切割阈值</span><input type="range" id="p-cut" min="5" max="30" value="20" oninput="svp('p-cut')"><span class="sv" id="p-cut-v">20%</span></div>
-          <div class="sr"><span class="sl">切割A上限</span><input type="range" id="p-ca" min="1" max="5" value="2" oninput="svp('p-ca')"><span class="sv" id="p-ca-v">2%</span></div>
-          <div class="sr"><span class="sl">局部峰值窗口</span><input type="range" id="p-lw" min="8" max="20" value="13" oninput="svn('p-lw')"><span class="sv" id="p-lw-v">13</span></div>
+        <div class="param-card" id="c1"><div class="param-card-hd" onclick="tc('c1')"><span class="dot" style="background:#FE2C55"></span>📋 杯柄 V2 参数（只读）</div><div class="param-card-bd" id="c1-bd">
+          <div id="v2-params" style="font-size:0.62rem;color:var(--muted);padding:2px 0">载入中…</div>
+          <div style="font-size:0.58rem;color:var(--muted);line-height:1.5;margin-top:8px">数据源：<code>config/market/cup_handle_v2.yaml</code>。改参数请修改该文件后重启 API。本页只跑 V2 引擎，不改写任何配置。</div>
         </div></div>
-
-        <div class="param-card" id="c2"><div class="param-card-hd" onclick="tc('c2')"><span class="dot" style="background:#FF9800"></span>🟠 杯身</div><div class="param-card-bd" id="c2-bd">
-          <div class="sr"><span class="sl">杯最少天</span><input type="range" id="p-cma" min="20" max="60" value="35" oninput="svn('p-cma')"><span class="sv" id="p-cma-v">35</span></div>
-          <div class="sr"><span class="sl">杯最多天</span><input type="range" id="p-cmx" min="100" max="400" value="325" oninput="svn('p-cmx')"><span class="sv" id="p-cmx-v">325</span></div>
-          <div class="sr"><span class="sl">杯回撤下限</span><input type="range" id="p-dmin" min="8" max="20" value="12" oninput="svp('p-dmin')"><span class="sv" id="p-dmin-v">12%</span></div>
-          <div class="sr"><span class="sl">杯回撤上限</span><input type="range" id="p-dmax" min="25" max="40" value="33" oninput="svp('p-dmax')"><span class="sv" id="p-dmax-v">33%</span></div>
-          <div class="sr"><span class="sl">回升到前高</span><input type="range" id="p-rec" min="80" max="95" value="90" oninput="svp('p-rec')"><span class="sv" id="p-rec-v">90%</span></div>
-          <div class="tog-row"><span class="sl">杯底非尖底</span><button class="tsw on" id="p-cbc-on" onclick="tog('p-cbc-on')"></button></div>
-          <div class="sr"><span class="sl">杯底平坦度</span><input type="range" id="p-cba" min="5" max="12" value="8" oninput="svp('p-cba')"><span class="sv" id="p-cba-v">8%</span></div>
-          <div class="tog-row"><span class="sl">回升不短于下行</span><button class="tsw on" id="p-adc-on" onclick="tog('p-adc-on')"></button></div>
-          <div class="sr"><span class="sl">回升/下行比</span><input type="range" id="p-adr" min="30" max="80" value="50" oninput="svp('p-adr')"><span class="sv" id="p-adr-v">50%</span></div>
-        </div></div>
-
-        <div class="param-card" id="c4"><div class="param-card-hd" onclick="tc('c4')"><span class="dot" style="background:#4CAF50"></span>🟢 成交量</div><div class="param-card-bd" id="c4-bd">
-          <div class="sr"><span class="sl">杯底量上限</span><input type="range" id="p-vb" min="40" max="80" value="60" oninput="svp('p-vb')"><span class="sv" id="p-vb-v">60%</span></div>
-          <div class="sr"><span class="sl">下行缩量</span><input type="range" id="p-vc" min="50" max="85" value="65" oninput="svp('p-vc')"><span class="sv" id="p-vc-v">65%</span></div>
-        </div></div>
-
-        <div class="param-card" id="c5"><div class="param-card-hd" onclick="tc('c5')"><span class="dot" style="background:#9C27B0"></span>🟣 柄部</div><div class="param-card-bd" id="c5-bd">
-          <div class="tog-row"><span class="sl">必须带柄</span><button class="tsw on" id="p-hr-on" onclick="tog('p-hr-on')"></button></div>
-          <div class="sr"><span class="sl">柄最少天</span><input type="range" id="p-hmin" min="3" max="10" value="5" oninput="svn('p-hmin')"><span class="sv" id="p-hmin-v">5</span></div>
-          <div class="sr"><span class="sl">柄最多天</span><input type="range" id="p-hmax" min="15" max="40" value="30" oninput="svn('p-hmax')"><span class="sv" id="p-hmax-v">30</span></div>
-          <div class="sr"><span class="sl">柄最大回撤</span><input type="range" id="p-hdd" min="8" max="15" value="12" oninput="svp('p-hdd')"><span class="sv" id="p-hdd-v">12%</span></div>
-          <div class="sr"><span class="sl">柄位置</span><input type="range" id="p-hp" min="40" max="60" value="50" oninput="svp('p-hp')"><span class="sv" id="p-hp-v">50%</span></div>
-          <div class="sr"><span class="sl">柄量比</span><input type="range" id="p-hv" min="30" max="70" value="50" oninput="svp('p-hv')"><span class="sv" id="p-hv-v">50%</span></div>
-        </div></div>
-
-        <div class="param-card" id="c6"><div class="param-card-hd" onclick="tc('c6')"><span class="dot" style="background:#00BCD4"></span>🩵 突破</div><div class="param-card-bd" id="c6-bd">
-          <div class="sr"><span class="sl">量比下限</span><input type="range" id="p-bv" min="10" max="18" value="14" oninput="svs('p-bv',0.1)"><span class="sv" id="p-bv-v">1.4</span></div>
-          <div class="tog-row"><span class="sl">要求阳线</span><button class="tsw on" id="p-gr-on" onclick="tog('p-gr-on')"></button></div>
-          <div class="sr"><span class="sl">收盘位置</span><input type="range" id="p-cp" min="40" max="70" value="50" oninput="svp('p-cp')"><span class="sv" id="p-cp-v">50%</span></div>
-        </div></div>
-
-        <div class="param-card" id="c7"><div class="param-card-hd" onclick="tc('c7')"><span class="dot" style="background:#795548"></span>🟤 RS+其他</div><div class="param-card-bd" id="c7-bd">
-          <div class="tog-row"><span class="sl">RS必须</span><button class="tsw off" id="p-rsr-on" onclick="tog('p-rsr-on')"></button></div>
-          <div class="sr"><span class="sl">RS阈值</span><input type="range" id="p-rst" min="70" max="95" value="80" oninput="svn('p-rst')"><span class="sv" id="p-rst-v">80</span></div>
-        </div></div>
-
         <button class="btn-run" id="btn-run">🔍 运行识别</button>
-        <button class="btn-save" id="btn-save">💾 保存配置</button>
       </div>
       <div class="bottom-right">
         <div class="xhs-card"><div class="xhs-card-header"><span class="xhs-card-label">📋 信号明细</span></div><div class="table-wrapper" id="table"></div></div>
@@ -164,7 +123,7 @@
 
   <script src="../shared/js/api-client.js"></script>
   <script>
-    const ST='cup_handle';
+    const ST='cup_handle_v2';
     function tc(id){document.getElementById(id+'-bd').classList.toggle('collapsed')}
     function tog(id){const b=document.getElementById(id);b.classList.toggle('on');b.classList.toggle('off')}
     function svp(id){const e=document.getElementById(id),v=document.getElementById(id+'-v');if(e&&v)v.textContent=e.value+'%'}
@@ -178,7 +137,6 @@
       document.getElementById('date-start').value=ago.toISOString().split('T')[0];
       chart=echarts.init(document.getElementById('chart'));
       document.getElementById('btn-run').addEventListener('click',run);
-      document.getElementById('btn-save').addEventListener('click',saveCfg);
       document.querySelector('.theme-toggle').addEventListener('click',function(){var h=document.documentElement;h.dataset.theme=h.dataset.theme==='light'?'dark':'light';this.textContent=h.dataset.theme==='light'?'🌙':'☀️';if(ck.length){chart.dispose();chart=echarts.init(document.getElementById('chart'));renderChart();}});
       await loadCfg();setTimeout(run,500);
     });
@@ -190,45 +148,16 @@
       var result=[],cur=null;
       raw.forEach(function(k){
         var d=k.date;
-        var dt=new Date(d.substr(0,4)+'-'+d.substr(4,2)+'-'+d.substr(6,2));
+        var _p=d.slice(0,10).split('-');
+        var dt=new Date(+_p[0],+_p[1]-1,+_p[2]);
         var key;
-        if(period==='week'){var s=new Date(dt);s.setDate(dt.getDate()-dt.getDay());key=s.toISOString().split('T')[0];}
+        if(period==='week'){var s=new Date(dt);s.setDate(dt.getDate()-((s.getDay()+6)%7));key=s.getFullYear()+'-'+('0'+(s.getMonth()+1)).slice(-2)+'-'+('0'+s.getDate()).slice(-2);}
         else{key=dt.getFullYear()+'-'+(dt.getMonth()+1);}
         if(key!==cur){if(result.length)result[result.length-1]._done=true;cur=key;result.push({date:d,open:k.open,close:k.close,high:k.high,low:k.low,volume:k.volume,_done:false});}
         else{var r=result[result.length-1];r.high=Math.max(r.high,k.high);r.low=Math.min(r.low,k.low);r.close=k.close;r.volume+=k.volume;r.date=d;}
       });
       return result;
     }
-
-    function gp(){return {cup_handle:{
-      lookback:parseInt(document.getElementById('p-lb').value),
-      min_prior_advance:parseInt(document.getElementById('p-pa').value)/100,
-      cut_pct:parseInt(document.getElementById('p-cut').value)/100,
-      cut_check_A_pct:parseInt(document.getElementById('p-ca').value)/100,
-      local_extreme_window:parseInt(document.getElementById('p-lw').value),
-      cup_min_age:parseInt(document.getElementById('p-cma').value),
-      cup_max_age:parseInt(document.getElementById('p-cmx').value),
-      cup_drawdown_min:parseInt(document.getElementById('p-dmin').value)/100,
-      cup_drawdown_max:parseInt(document.getElementById('p-dmax').value)/100,
-      cup_recovery:parseInt(document.getElementById('p-rec').value)/100,
-      cup_bottom_check:document.getElementById('p-cbc-on').classList.contains('on'),
-      cup_bottom_flatness:parseInt(document.getElementById('p-cba').value)/100,
-      ascent_descent_check:document.getElementById('p-adc-on').classList.contains('on'),
-      ascent_descent_ratio:parseInt(document.getElementById('p-adr').value)/100,
-      vol_bottom_max:parseInt(document.getElementById('p-vb').value)/100,
-      vol_contraction:parseInt(document.getElementById('p-vc').value)/100,
-      handle_required:document.getElementById('p-hr-on').classList.contains('on'),
-      handle_min_days:parseInt(document.getElementById('p-hmin').value),
-      handle_max_days:parseInt(document.getElementById('p-hmax').value),
-      handle_max_drawdown:parseInt(document.getElementById('p-hdd').value)/100,
-      handle_position_ratio:parseInt(document.getElementById('p-hp').value)/100,
-      handle_vol_ratio:parseInt(document.getElementById('p-hv').value)/100,
-      breakout_vol_ratio:parseInt(document.getElementById('p-bv').value)/10,
-      require_green:document.getElementById('p-gr-on').classList.contains('on'),
-      close_position_min:parseInt(document.getElementById('p-cp').value)/100,
-      rs_required:document.getElementById('p-rsr-on').classList.contains('on'),
-      rs_threshold:parseInt(document.getElementById('p-rst').value),
-    }}}
 
     async function run(){
       var btn=document.getElementById('btn-run');btn.disabled=true;btn.textContent='⏳';
@@ -243,10 +172,11 @@
         var url='http://'+window.location.hostname+':8788/api/cup-handle?stock='+code+'&date='+end+'&start='+start+'&mode='+mode;
         var resp=await fetch(url);
         var data=await resp.json();
+        if(data.error){rawKlines=[];ck=[];cs=[];if(chart)chart.clear();document.getElementById('table').innerHTML='<div class="loading-row">'+data.error+'</div>';btn.textContent='🔄';btn.disabled=false;return}
         rawKlines=data.klines||[];
+        cs=(data.signals||[]).filter(function(s){return s.signal_date>=start&&s.signal_date<=end});
         ck=aggregate(rawKlines,period);
         renderChart();
-        cs=(data.signals||[]).filter(function(s){return s.signal_date>=start&&s.signal_date<=end});
         renderTable();
         btn.textContent='🔄';
       }catch(e){console.error(e);btn.textContent='❌'}
@@ -260,11 +190,15 @@
       var ma50=ma(50),ma150=ma(150);
       var ckData=ck.map(function(k){return[k.open,k.close,k.low,k.high]});
       var pts=[];
+      var per=document.getElementById('period').value;
+      function dIdx(d){var i=dates.indexOf(d);if(i>=0||per==='day')return i;for(var j=0;j<dates.length;j++){if(dates[j]>=d)return j}return -1}
+      var MK={SIGNAL:{symbol:'diamond',symbolSize:18,color:'#E91E63'},CONFIRM:{symbol:'triangle',symbolSize:16,color:'#FFB300'},CANDIDATE:{symbol:'circle',symbolSize:10,color:'#90A4AE'}};
       cs.forEach(function(s){
-        var si=dates.indexOf(s.signal_date);if(si<0)return;
-        pts.push({value:[si,s.buy_point],symbol:'diamond',symbolSize:18,symbolRotate:45,itemStyle:{color:'#E91E63',borderColor:'#FFF',borderWidth:1}});
-        var pi=dates.indexOf(s.prior_high_date);if(pi>=0)pts.push({value:[pi,s.prior_high_price],symbol:'circle',symbolSize:11,itemStyle:{color:'#FF9800',borderColor:'#FFF',borderWidth:1}});
-        var bi=dates.indexOf(s.bottom_date);if(bi>=0)pts.push({value:[bi,s.bottom_price],symbol:'circle',symbolSize:11,itemStyle:{color:'#4CAF50',borderColor:'#FFF',borderWidth:1}});
+        var m=MK[s.record_type]||MK.CANDIDATE;
+        var si=dIdx(s.signal_date);if(si<0)return;
+        pts.push({value:[si,s.buy_point],symbol:m.symbol,symbolSize:m.symbolSize,symbolRotate:m.symbol==='diamond'?45:0,itemStyle:{color:m.color,borderColor:'#FFF',borderWidth:1}});
+        var pi=dIdx(s.prior_high_date);if(pi>=0)pts.push({value:[pi,s.prior_high_price],symbol:'circle',symbolSize:11,itemStyle:{color:'#FF9800',borderColor:'#FFF',borderWidth:1}});
+        var bi=dIdx(s.bottom_date);if(bi>=0)pts.push({value:[bi,s.bottom_price],symbol:'circle',symbolSize:11,itemStyle:{color:'#4CAF50',borderColor:'#FFF',borderWidth:1}});
       });
       var volData=ck.map(function(k,i){var color=ck[i].close>=ck[i].open?'rgba(229,57,53,0.35)':'rgba(38,198,218,0.35)';return{value:k.volume,itemStyle:{color:color}}});
 
@@ -307,33 +241,24 @@
 
     function renderTable(){
       var div=document.getElementById('table');
-      if(!cs.length){div.innerHTML='<div class="loading-row">无杯柄形态突破信号</div>';return}
+      if(!cs.length){div.innerHTML='<div class="loading-row">无杯柄 V2 信号（本段区间）</div>';return}
+      var TN={SIGNAL:'突破信号',CONFIRM:'确认加仓',CANDIDATE:'观察候选'};
       var h='<table><thead><tr><th>#</th><th>日期</th><th>类型</th><th>前高</th><th>杯底</th><th>回调</th><th>买点</th><th>量比</th><th>柄回撤</th></tr></thead><tbody>';
-      [].concat(cs).reverse().forEach(function(s,i){h+='<tr><td>'+(cs.length-i)+'</td><td style="font-weight:700">'+s.signal_date+'</td><td>'+s.pattern_type+'</td><td class="t-up">'+s.prior_high_price+'</td><td>'+s.bottom_price+'</td><td>'+s.drawdown_pct+'%</td><td>'+s.buy_point+'</td><td>'+s.breakout_vol_ratio+'</td><td>'+(s.handle_drawdown_pct!=null?s.handle_drawdown_pct+'%':'—')+'</td></tr>'});
+      [].concat(cs).reverse().forEach(function(s,i){var br=(s.record_type==='CANDIDATE'||s.breakout_vol_ratio==null)?'—':s.breakout_vol_ratio;h+='<tr><td>'+(cs.length-i)+'</td><td style="font-weight:700">'+s.date+'</td><td>'+(TN[s.record_type]||s.record_type||'')+'</td><td class="t-up">'+s.prior_high_price+'</td><td>'+s.bottom_price+'</td><td>'+s.depth_pct+'%</td><td>'+s.buy_point+'</td><td>'+br+'</td><td>'+(s.handle_dd_pct!=null?s.handle_dd_pct+'%':'—')+'</td></tr>'});
       div.innerHTML=h+'</tbody></table>';
     }
 
+    var V2_LABELS={min_prior_advance:'前置涨幅下限',require_bottom_above_origin:'杯底须高于起涨点',advance_origin_tolerance:'起涨点容差',mouth_vs_high_max:'杯口 / 前高上限',mouth_span_max:'前高→杯口最长天数',depth_min:'杯身深度下限',depth_max:'杯身深度上限',recovery_dd_max:'回升段最大回撤',bottom_zone_pct:'杯底区幅度',bottom_zone_days_max:'杯底区最多天数',bottom_zone_before_min:'杯底区前侧最少天数',mouth_lock_pullback:'杯口回落锁定幅度',handle_pm_min:'柄低 / 杯口下限',handle_position_ratio:'柄低位置下限',mouth_to_signal_min:'杯口→突破最短天数',mouth_to_signal_max:'杯口→突破最长天数',buy_point_buffer:'买点缓冲',breakout_vol_ratio:'突破量比下限',vol_ma_window:'放量均量窗口',require_breakout_confirm:'次日确认加仓',cup_invalidate_tolerance:'候选失效容差',suggested_tp:'参考止盈',suggested_sl:'参考止损',suggested_max_hold:'参考持有上限（交易日）',voodoo_vol_ratio:'巫毒日量比',bottom_amp_window:'杯底振幅窗口',min_market_cap:'最小流通市值（亿）',speed_rule_days:'加速规则天数',speed_rule_gain:'加速规则涨幅'};
     async function loadCfg(){try{
-      var r=await fetch('http://'+window.location.hostname+':8788/api/config?signal_type='+ST,{cache:'no-store'});var c=await r.json();if(!c||!c.cup_handle)return;var b=c.cup_handle;
-      svs2('p-lb',b.lookback||120);svn('p-lb');svs2('p-pa',Math.round((b.min_prior_advance||0.30)*100));svp('p-pa');
-      svs2('p-cut',Math.round((b.cut_pct||0.20)*100));svp('p-cut');svs2('p-ca',Math.round((b.cut_check_A_pct||0.02)*100));svp('p-ca');
-      svs2('p-lw',b.local_extreme_window||13);svn('p-lw');
-      svs2('p-cma',b.cup_min_age||35);svn('p-cma');svs2('p-cmx',b.cup_max_age||325);svn('p-cmx');
-      svs2('p-dmin',Math.round((b.cup_drawdown_min||0.12)*100));svp('p-dmin');svs2('p-dmax',Math.round((b.cup_drawdown_max||0.33)*100));svp('p-dmax');
-      svs2('p-rec',Math.round((b.cup_recovery||0.90)*100));svp('p-rec');
-      stog('p-cbc-on',b.cup_bottom_check!==false);svs2('p-cba',Math.round((b.cup_bottom_flatness||0.08)*100));svp('p-cba');
-      stog('p-adc-on',b.ascent_descent_check!==false);svs2('p-adr',Math.round((b.ascent_descent_ratio||0.50)*100));svp('p-adr');
-      svs2('p-vb',Math.round((b.vol_bottom_max||0.60)*100));svp('p-vb');svs2('p-vc',Math.round((b.vol_contraction||0.65)*100));svp('p-vc');
-      stog('p-hr-on',b.handle_required!==false);svs2('p-hmin',b.handle_min_days||5);svn('p-hmin');svs2('p-hmax',b.handle_max_days||30);svn('p-hmax');
-      svs2('p-hdd',Math.round((b.handle_max_drawdown||0.12)*100));svp('p-hdd');svs2('p-hp',Math.round((b.handle_position_ratio||0.50)*100));svp('p-hp');
-      svs2('p-hv',Math.round((b.handle_vol_ratio||0.50)*100));svp('p-hv');
-      svs2('p-bv',Math.round((b.breakout_vol_ratio||1.4)*10));svs('p-bv',0.1);
-      stog('p-gr-on',b.require_green!==false);svs2('p-cp',Math.round((b.close_position_min||0.50)*100));svp('p-cp');
-      stog('p-rsr-on',b.rs_required===true);svs2('p-rst',b.rs_threshold||80);svn('p-rst');
-    }catch(e){}}
-    function svs2(id,v){var e=document.getElementById(id);if(e)e.value=v}
-    function stog(id,on){var b=document.getElementById(id);if(b)b.className='tsw '+(on?'on':'off')}
+      var r=await fetch('http://'+window.location.hostname+':8788/api/config?signal_type='+ST,{cache:'no-store'});var c=await r.json();var b=c.cup_handle_v2||c[ST]||{};
+      var keys=Object.keys(b);
+      if(!keys.length){document.getElementById('v2-params').textContent='未读取到 cup_handle_v2 配置';return}
+      var h='<table style="font-size:0.62rem"><tbody>';
+      keys.forEach(function(k){h+='<tr><td style="text-align:left;font-weight:400">'+(V2_LABELS[k]||k)+'</td><td style="text-align:right;font-weight:700">'+b[k]+'</td></tr>'});
+      document.getElementById('v2-params').innerHTML=h+'</tbody></table>';
+    }catch(e){document.getElementById('v2-params').textContent='配置读取失败'}}
 
+    function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
     async function runDiag(){
       var date=document.getElementById('diag-date').value;
       var div=document.getElementById('diag-result');
@@ -345,42 +270,33 @@
       try{
         var resp=await fetch('http://'+window.location.hostname+':8788/api/cup-handle/diag?stock='+code+'&date='+date+'&mode='+mode);
         var d=await resp.json();
-        if(d.error){div.innerHTML='<div style="font-size:0.7rem;color:#FF6B6B">'+d.error+'</div>';return}
-        var all=d.all_pass,r=d.results;
+        if(d.error){div.innerHTML='<div style="font-size:0.7rem;color:#FF6B6B">'+esc(d.error)+'</div>';return}
+        var TN={SIGNAL:'突破信号',CONFIRM:'确认加仓',CANDIDATE:'观察候选'};
         var h='<div style="font-size:0.6rem;color:var(--muted);margin-bottom:6px">'+date;
         if(d.ohlc)h+=' O='+d.ohlc.open.toFixed(2)+' H='+d.ohlc.high.toFixed(2)+' L='+d.ohlc.low.toFixed(2)+' C='+d.ohlc.close.toFixed(2);
         h+='</div>';
-        if(d.cup&&d.cup.prior_high)h+='<div style="font-size:0.58rem;color:var(--muted);margin-bottom:4px">前高='+d.cup.prior_high.toFixed(2)+'('+d.cup.prior_high_date+') 杯底='+d.cup.bottom.toFixed(2)+'('+d.cup.bottom_date+') 回调='+d.cup.drawdown_pct+'%</div>';
-        else if(d.cup===null)h+='<div style="font-size:0.58rem;color:#FF6B6B;margin-bottom:4px">前高未找到（形态切割法无法定位）</div>';
-        h+='<table style="margin:0;font-size:0.68rem"><thead><tr><th>条件</th><th>实际值</th><th>阈值</th><th>判定</th></tr></thead><tbody>';
-        r.forEach(function(c){var cc=c.pass?'<td style="color:#4CAF50">✅ '+(c.note||'')+'</td>':'<td style="color:#FF6B6B">❌ '+(c.note||'')+'</td>';h+='<tr><td>'+c.condition+'</td><td>'+c.value+'</td><td>'+c.threshold+'</td>'+cc+'</tr>'});
-        h+='<tr style="border-top:2px solid var(--divider)"><td style="font-weight:900">综合</td><td colspan=2></td><td style="font-weight:900;font-size:0.85rem;color:'+(all?'#4CAF50':'#FF6B6B')+'">'+(all?'🎯 应为杯柄突破日':'❌ 不满足')+'</td></tr></tbody></table>';
+        if(d.note)h+='<div style="font-size:0.62rem;color:#FFB300;margin-bottom:4px">'+esc(d.note)+'</div>';
+        if(d.records&&d.records.length){
+          d.records.forEach(function(r){
+            h+='<div style="font-size:0.64rem;padding:5px 7px;margin-bottom:4px;border:1px solid var(--divider);border-radius:8px">';
+            h+='<b>'+(TN[r.record_type]||r.record_type)+'</b> · 买点 '+r.buy_point+' · 杯口 '+r.mouth_price+' ('+r.mouth_date+') · 杯底 '+r.bottom_price+' ('+r.bottom_date+') · 深度 '+r.depth_pct+'%';
+            h+='</div>';
+          });
+        }else{
+          h+='<div style="font-size:0.64rem;color:#FF6B6B;margin-bottom:4px">该日无杯柄 V2 记录</div>';
+        }
+        var st=d.stats||{};
+        h+='<div style="font-size:0.6rem;color:var(--muted);margin:6px 0">检查 '+(st.points||0)+' 个候选·日 · 通过结构 '+(st.passed_v||0)+' · 否决 '+(st.v_fail||0)+' · SIGNAL '+(st.SIGNAL||0)+' · CANDIDATE '+(st.CANDIDATE||0)+'</div>';
+        var fn=st.funnel||{};var fk=Object.keys(fn);
+        if(fk.length){
+          h+='<table style="margin:0;font-size:0.6rem"><thead><tr><th style="text-align:left">漏斗（被否决的规则）</th><th style="text-align:right">次数</th></tr></thead><tbody>';
+          fk.sort(function(a,b){return fn[b]-fn[a]}).forEach(function(k){h+='<tr><td style="text-align:left">'+esc(k)+'</td><td style="text-align:right">'+fn[k]+'</td></tr>'});
+          h+='</tbody></table>';
+        }
         div.innerHTML=h;
       }catch(e){div.innerHTML='<div style="font-size:0.7rem;color:#FF6B6B">请求失败: '+e+'</div>'}
     }
 
-    async function saveCfg(){
-      var btn=document.getElementById('btn-save');btn.textContent='⏳';btn.disabled=true;
-      var p=gp().cup_handle;
-      var t=prompt('确认保存配置到服务端？参数将覆盖 cup_handle.yaml。输入 "yes" 确认。');
-      if(t!=='yes'){btn.textContent='💾';btn.disabled=false;return}
-      var y=['# 杯柄形态参数','cup_handle:',
-        '  lookback: '+p.lookback,'  cup_min_age: '+p.cup_min_age,'  cup_max_age: '+p.cup_max_age,
-        '  min_descent_days: '+p.min_descent_days,'  min_ascent_days: '+p.min_ascent_days,
-        '  min_prior_advance: '+p.min_prior_advance,'  cut_pct: '+p.cut_pct,'  cut_check_A_pct: '+p.cut_check_A_pct,
-        '  local_extreme_window: '+p.local_extreme_window,'  cup_drawdown_min: '+p.cup_drawdown_min,'  cup_drawdown_max: '+p.cup_drawdown_max,
-        '  cup_recovery: '+p.cup_recovery,'  cup_bottom_check: '+(p.cup_bottom_check?'true':'false'),
-        '  cup_bottom_flatness: '+p.cup_bottom_flatness,'  ascent_descent_check: '+(p.ascent_descent_check?'true':'false'),
-        '  ascent_descent_ratio: '+p.ascent_descent_ratio,'  vol_bottom_max: '+p.vol_bottom_max,'  vol_contraction: '+p.vol_contraction,
-        '  handle_required: '+(p.handle_required?'true':'false'),'  handle_min_days: '+p.handle_min_days,'  handle_max_days: '+p.handle_max_days,
-        '  handle_max_drawdown: '+p.handle_max_drawdown,'  handle_position_ratio: '+p.handle_position_ratio,'  handle_vol_ratio: '+p.handle_vol_ratio,
-        '  breakout_vol_ratio: '+p.breakout_vol_ratio,'  require_green: '+(p.require_green?'true':'false'),
-        '  close_position_min: '+p.close_position_min,'  rs_required: '+(p.rs_required?'true':'false'),'  rs_threshold: '+p.rs_threshold,''
-      ].join('\n');
-      try{var r=await fetch('http://'+window.location.hostname+':8788/api/config?signal_type='+ST,{method:'POST',headers:{'Content-Type':'text/plain'},body:y});var d=await r.json();
-      if(d.ok){btn.textContent='✅';btn.classList.add('saved');setTimeout(function(){btn.textContent='💾';btn.classList.remove('saved');btn.disabled=false},2000)}}
-      catch(e){btn.textContent='❌';btn.disabled=false}
-    }
   </script>
   <script src="../shared/js/nav.js"></script>
   <script>Nav.init({brandIcon:"☕",brandText:"杯柄形态回测",currentPage:"cup-handle-backtest"})
